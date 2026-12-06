@@ -1,0 +1,709 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T12:17:10.654Z",
+  "title": "Design System: Strata Timeline",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Staff Paper",
+        "canonical": "oklch(0.995 0.002 85)",
+        "tonalRamp": [
+          "oklch(0.15 0.002 85)",
+          "oklch(0.26 0.002 85)",
+          "oklch(0.38 0.002 85)",
+          "oklch(0.49 0.002 85)",
+          "oklch(0.61 0.002 85)",
+          "oklch(0.72 0.002 85)",
+          "oklch(0.84 0.002 85)",
+          "oklch(0.95 0.002 85)"
+        ]
+      },
+      "paper-dark": {
+        "role": "neutral",
+        "displayName": "Staff Paper (dark scheme)",
+        "canonical": "oklch(0.19 0.008 62)",
+        "tonalRamp": [
+          "oklch(0.15 0.002 85)",
+          "oklch(0.26 0.002 85)",
+          "oklch(0.38 0.002 85)",
+          "oklch(0.49 0.002 85)",
+          "oklch(0.61 0.002 85)",
+          "oklch(0.72 0.002 85)",
+          "oklch(0.84 0.002 85)",
+          "oklch(0.95 0.002 85)"
+        ]
+      },
+      "paper-2": {
+        "role": "neutral",
+        "displayName": "Rail Ground",
+        "canonical": "oklch(0.965 0.006 80)",
+        "tonalRamp": [
+          "oklch(0.15 0.006 80)",
+          "oklch(0.26 0.006 80)",
+          "oklch(0.38 0.006 80)",
+          "oklch(0.49 0.006 80)",
+          "oklch(0.61 0.006 80)",
+          "oklch(0.72 0.006 80)",
+          "oklch(0.84 0.006 80)",
+          "oklch(0.95 0.006 80)"
+        ]
+      },
+      "paper-2-dark": {
+        "role": "neutral",
+        "displayName": "Rail Ground (dark scheme)",
+        "canonical": "oklch(0.155 0.008 62)",
+        "tonalRamp": [
+          "oklch(0.15 0.006 80)",
+          "oklch(0.26 0.006 80)",
+          "oklch(0.38 0.006 80)",
+          "oklch(0.49 0.006 80)",
+          "oklch(0.61 0.006 80)",
+          "oklch(0.72 0.006 80)",
+          "oklch(0.84 0.006 80)",
+          "oklch(0.95 0.006 80)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Sheet",
+        "canonical": "oklch(1 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.26 0 0)",
+          "oklch(0.38 0 0)",
+          "oklch(0.49 0 0)",
+          "oklch(0.61 0 0)",
+          "oklch(0.72 0 0)",
+          "oklch(0.84 0 0)",
+          "oklch(0.95 0 0)"
+        ]
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Sheet (dark scheme)",
+        "canonical": "oklch(0.245 0.009 62)",
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.26 0 0)",
+          "oklch(0.38 0 0)",
+          "oklch(0.49 0 0)",
+          "oklch(0.61 0 0)",
+          "oklch(0.72 0 0)",
+          "oklch(0.84 0 0)",
+          "oklch(0.95 0 0)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(0.895 0.008 80)",
+        "tonalRamp": [
+          "oklch(0.15 0.008 80)",
+          "oklch(0.26 0.008 80)",
+          "oklch(0.38 0.008 80)",
+          "oklch(0.49 0.008 80)",
+          "oklch(0.61 0.008 80)",
+          "oklch(0.72 0.008 80)",
+          "oklch(0.84 0.008 80)",
+          "oklch(0.95 0.008 80)"
+        ]
+      },
+      "line-dark": {
+        "role": "neutral",
+        "displayName": "Hairline (dark scheme)",
+        "canonical": "oklch(0.33 0.01 62)",
+        "tonalRamp": [
+          "oklch(0.15 0.008 80)",
+          "oklch(0.26 0.008 80)",
+          "oklch(0.38 0.008 80)",
+          "oklch(0.49 0.008 80)",
+          "oklch(0.61 0.008 80)",
+          "oklch(0.72 0.008 80)",
+          "oklch(0.84 0.008 80)",
+          "oklch(0.95 0.008 80)"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Major Graduation",
+        "canonical": "oklch(0.6 0.012 70)",
+        "tonalRamp": [
+          "oklch(0.15 0.012 70)",
+          "oklch(0.26 0.012 70)",
+          "oklch(0.38 0.012 70)",
+          "oklch(0.49 0.012 70)",
+          "oklch(0.61 0.012 70)",
+          "oklch(0.72 0.012 70)",
+          "oklch(0.84 0.012 70)",
+          "oklch(0.95 0.012 70)"
+        ]
+      },
+      "line-strong-dark": {
+        "role": "neutral",
+        "displayName": "Major Graduation (dark scheme)",
+        "canonical": "oklch(0.58 0.012 70)",
+        "tonalRamp": [
+          "oklch(0.15 0.012 70)",
+          "oklch(0.26 0.012 70)",
+          "oklch(0.38 0.012 70)",
+          "oklch(0.49 0.012 70)",
+          "oklch(0.61 0.012 70)",
+          "oklch(0.72 0.012 70)",
+          "oklch(0.84 0.012 70)",
+          "oklch(0.95 0.012 70)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Warm Ink",
+        "canonical": "oklch(0.21 0.014 60)",
+        "tonalRamp": [
+          "oklch(0.15 0.014 60)",
+          "oklch(0.26 0.014 60)",
+          "oklch(0.38 0.014 60)",
+          "oklch(0.49 0.014 60)",
+          "oklch(0.61 0.014 60)",
+          "oklch(0.72 0.014 60)",
+          "oklch(0.84 0.014 60)",
+          "oklch(0.95 0.014 60)"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Warm Ink (dark scheme)",
+        "canonical": "oklch(0.955 0.006 85)",
+        "tonalRamp": [
+          "oklch(0.15 0.014 60)",
+          "oklch(0.26 0.014 60)",
+          "oklch(0.38 0.014 60)",
+          "oklch(0.49 0.014 60)",
+          "oklch(0.61 0.014 60)",
+          "oklch(0.72 0.014 60)",
+          "oklch(0.84 0.014 60)",
+          "oklch(0.95 0.014 60)"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Second Ink",
+        "canonical": "oklch(0.4 0.012 60)",
+        "tonalRamp": [
+          "oklch(0.15 0.012 60)",
+          "oklch(0.26 0.012 60)",
+          "oklch(0.38 0.012 60)",
+          "oklch(0.49 0.012 60)",
+          "oklch(0.61 0.012 60)",
+          "oklch(0.72 0.012 60)",
+          "oklch(0.84 0.012 60)",
+          "oklch(0.95 0.012 60)"
+        ]
+      },
+      "ink-2-dark": {
+        "role": "neutral",
+        "displayName": "Second Ink (dark scheme)",
+        "canonical": "oklch(0.8 0.008 80)",
+        "tonalRamp": [
+          "oklch(0.15 0.012 60)",
+          "oklch(0.26 0.012 60)",
+          "oklch(0.38 0.012 60)",
+          "oklch(0.49 0.012 60)",
+          "oklch(0.61 0.012 60)",
+          "oklch(0.72 0.012 60)",
+          "oklch(0.84 0.012 60)",
+          "oklch(0.95 0.012 60)"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Faint Ink",
+        "canonical": "oklch(0.5 0.01 60)",
+        "tonalRamp": [
+          "oklch(0.15 0.01 60)",
+          "oklch(0.26 0.01 60)",
+          "oklch(0.38 0.01 60)",
+          "oklch(0.49 0.01 60)",
+          "oklch(0.61 0.01 60)",
+          "oklch(0.72 0.01 60)",
+          "oklch(0.84 0.01 60)",
+          "oklch(0.95 0.01 60)"
+        ]
+      },
+      "ink-3-dark": {
+        "role": "neutral",
+        "displayName": "Faint Ink (dark scheme)",
+        "canonical": "oklch(0.68 0.008 80)",
+        "tonalRamp": [
+          "oklch(0.15 0.01 60)",
+          "oklch(0.26 0.01 60)",
+          "oklch(0.38 0.01 60)",
+          "oklch(0.49 0.01 60)",
+          "oklch(0.61 0.01 60)",
+          "oklch(0.72 0.01 60)",
+          "oklch(0.84 0.01 60)",
+          "oklch(0.95 0.01 60)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Survey Orange",
+        "canonical": "oklch(0.72 0.18 50)",
+        "tonalRamp": [
+          "oklch(0.15 0.18 50)",
+          "oklch(0.26 0.18 50)",
+          "oklch(0.38 0.18 50)",
+          "oklch(0.49 0.18 50)",
+          "oklch(0.61 0.18 50)",
+          "oklch(0.72 0.18 50)",
+          "oklch(0.84 0.18 50)",
+          "oklch(0.95 0.18 50)"
+        ]
+      },
+      "accent-dark": {
+        "role": "primary",
+        "displayName": "Survey Orange (dark scheme)",
+        "canonical": "oklch(0.75 0.165 54)",
+        "tonalRamp": [
+          "oklch(0.15 0.18 50)",
+          "oklch(0.26 0.18 50)",
+          "oklch(0.38 0.18 50)",
+          "oklch(0.49 0.18 50)",
+          "oklch(0.61 0.18 50)",
+          "oklch(0.72 0.18 50)",
+          "oklch(0.84 0.18 50)",
+          "oklch(0.95 0.18 50)"
+        ]
+      },
+      "accent-ink": {
+        "role": "primary",
+        "displayName": "Burnt Orange Ink",
+        "canonical": "oklch(0.5 0.15 42)",
+        "tonalRamp": [
+          "oklch(0.15 0.15 42)",
+          "oklch(0.26 0.15 42)",
+          "oklch(0.38 0.15 42)",
+          "oklch(0.49 0.15 42)",
+          "oklch(0.61 0.15 42)",
+          "oklch(0.72 0.15 42)",
+          "oklch(0.84 0.15 42)",
+          "oklch(0.95 0.15 42)"
+        ]
+      },
+      "accent-ink-dark": {
+        "role": "primary",
+        "displayName": "Burnt Orange Ink (dark scheme)",
+        "canonical": "oklch(0.82 0.13 60)",
+        "tonalRamp": [
+          "oklch(0.15 0.15 42)",
+          "oklch(0.26 0.15 42)",
+          "oklch(0.38 0.15 42)",
+          "oklch(0.49 0.15 42)",
+          "oklch(0.61 0.15 42)",
+          "oklch(0.72 0.15 42)",
+          "oklch(0.84 0.15 42)",
+          "oklch(0.95 0.15 42)"
+        ]
+      },
+      "on-accent": {
+        "role": "primary",
+        "displayName": "Ink on Orange",
+        "canonical": "oklch(0.2 0.03 50)",
+        "tonalRamp": [
+          "oklch(0.15 0.03 50)",
+          "oklch(0.26 0.03 50)",
+          "oklch(0.38 0.03 50)",
+          "oklch(0.49 0.03 50)",
+          "oklch(0.61 0.03 50)",
+          "oklch(0.72 0.03 50)",
+          "oklch(0.84 0.03 50)",
+          "oklch(0.95 0.03 50)"
+        ]
+      },
+      "accent-wash": {
+        "role": "primary",
+        "displayName": "Lineage Wash",
+        "canonical": "oklch(0.95 0.045 68)",
+        "tonalRamp": [
+          "oklch(0.15 0.045 68)",
+          "oklch(0.26 0.045 68)",
+          "oklch(0.38 0.045 68)",
+          "oklch(0.49 0.045 68)",
+          "oklch(0.61 0.045 68)",
+          "oklch(0.72 0.045 68)",
+          "oklch(0.84 0.045 68)",
+          "oklch(0.95 0.045 68)"
+        ]
+      },
+      "accent-wash-dark": {
+        "role": "primary",
+        "displayName": "Lineage Wash (dark scheme)",
+        "canonical": "oklch(0.31 0.055 56)",
+        "tonalRamp": [
+          "oklch(0.15 0.045 68)",
+          "oklch(0.26 0.045 68)",
+          "oklch(0.38 0.045 68)",
+          "oklch(0.49 0.045 68)",
+          "oklch(0.61 0.045 68)",
+          "oklch(0.72 0.045 68)",
+          "oklch(0.84 0.045 68)",
+          "oklch(0.95 0.045 68)"
+        ]
+      },
+      "accent-line": {
+        "role": "primary",
+        "displayName": "Lineage Edge",
+        "canonical": "oklch(0.8 0.11 60)",
+        "tonalRamp": [
+          "oklch(0.15 0.11 60)",
+          "oklch(0.26 0.11 60)",
+          "oklch(0.38 0.11 60)",
+          "oklch(0.49 0.11 60)",
+          "oklch(0.61 0.11 60)",
+          "oklch(0.72 0.11 60)",
+          "oklch(0.84 0.11 60)",
+          "oklch(0.95 0.11 60)"
+        ]
+      },
+      "accent-line-dark": {
+        "role": "primary",
+        "displayName": "Lineage Edge (dark scheme)",
+        "canonical": "oklch(0.5 0.1 54)",
+        "tonalRamp": [
+          "oklch(0.15 0.11 60)",
+          "oklch(0.26 0.11 60)",
+          "oklch(0.38 0.11 60)",
+          "oklch(0.49 0.11 60)",
+          "oklch(0.61 0.11 60)",
+          "oklch(0.72 0.11 60)",
+          "oklch(0.84 0.11 60)",
+          "oklch(0.95 0.11 60)"
+        ]
+      },
+      "danger": {
+        "role": "neutral",
+        "displayName": "Field Red",
+        "canonical": "oklch(0.5 0.17 28)",
+        "tonalRamp": [
+          "oklch(0.15 0.17 28)",
+          "oklch(0.26 0.17 28)",
+          "oklch(0.38 0.17 28)",
+          "oklch(0.49 0.17 28)",
+          "oklch(0.61 0.17 28)",
+          "oklch(0.72 0.17 28)",
+          "oklch(0.84 0.17 28)",
+          "oklch(0.95 0.17 28)"
+        ]
+      },
+      "danger-dark": {
+        "role": "neutral",
+        "displayName": "Field Red (dark scheme)",
+        "canonical": "oklch(0.78 0.12 30)",
+        "tonalRamp": [
+          "oklch(0.15 0.17 28)",
+          "oklch(0.26 0.17 28)",
+          "oklch(0.38 0.17 28)",
+          "oklch(0.49 0.17 28)",
+          "oklch(0.61 0.17 28)",
+          "oklch(0.72 0.17 28)",
+          "oklch(0.84 0.17 28)",
+          "oklch(0.95 0.17 28)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The summary headline; one per period, capped at 22em and balanced."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Summary text at --read-size and --read-leading, capped at 66ch."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Lead measured values in tabular numerals; 1.0625rem for secondary figures."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Buttons, segments and switches."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Panel titles, field labels and definition terms in sentence case, second ink."
+      },
+      "rail-label": {
+        "displayName": "Rail label",
+        "purpose": "Period names on the rail, condensed with --grad-stretch; size and weight interpolate with the row weight from 0.75rem/540 to 0.875rem/660, 700 when selected."
+      },
+      "graduation": {
+        "displayName": "Graduation",
+        "purpose": "Chart axes, brush ticks and the today flag, condensed with --grad-stretch."
+      }
+    },
+    "shadows": [
+      {
+        "name": "popover",
+        "value": "0 14px 36px -10px var(--shadow), 0 2px 6px -2px var(--shadow)",
+        "purpose": "Date-range and options popovers. The only other cast shadow is the stage's scroll edge."
+      },
+      {
+        "name": "shadow-color",
+        "value": "light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55))",
+        "purpose": "The --shadow colour used by the popover shadow in each scheme."
+      },
+      {
+        "name": "inset-hairline",
+        "value": "inset 0 0 0 1px var(--line)",
+        "purpose": "A drawn edge for tracks, quiet chips and the brush track; a line, not elevation."
+      },
+      {
+        "name": "selected-edge",
+        "value": "inset 0 0 0 1.5px var(--accent-ink)",
+        "purpose": "The edge that carries selection on the orange rail block."
+      },
+      {
+        "name": "lineage-edge",
+        "value": "inset 0 0 0 1px var(--accent-line)",
+        "purpose": "The edge of the selected period's ancestors on the rail."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "--ease-out: quick to answer, slow to settle. Popover open, switch thumb, pinned level change."
+      },
+      {
+        "name": "hover",
+        "value": "120ms ease-out",
+        "purpose": "Background and colour changes on buttons, crumbs and list rows; press scales to 0.97."
+      },
+      {
+        "name": "segment",
+        "value": "140ms ease-out",
+        "purpose": "Segment and switch track colour."
+      },
+      {
+        "name": "arrive",
+        "value": "160ms ease-out, opacity only",
+        "purpose": "The summary body when the period changes."
+      },
+      {
+        "name": "popover-open",
+        "value": "180ms var(--ease-out), opacity and scale from 0.96",
+        "purpose": "Popover entry; a 140ms fade under reduced motion."
+      },
+      {
+        "name": "level-change",
+        "value": "280ms var(--ease-out) on --strata-w and --strata-tilt",
+        "purpose": "Rail rows easing to a pinned level; in Auto they follow the zoom directly."
+      },
+      {
+        "name": "rail-depth",
+        "value": "perspective 760px; translateZ(-40px) and -8% opacity per level",
+        "purpose": "Rows receding behind the active level; off under reduced motion."
+      },
+      {
+        "name": "breathe",
+        "value": "1.5s ease-in-out infinite alternate, opacity 1 to 0.45",
+        "purpose": "Skeleton lines while a summary loads."
+      },
+      {
+        "name": "sheen",
+        "value": "1.3s linear infinite",
+        "purpose": "A passing highlight on a rail block that is loading."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "measures-two-up",
+        "value": "640px"
+      },
+      {
+        "name": "controls-minimal",
+        "value": "700px"
+      },
+      {
+        "name": "controls-short-labels",
+        "value": "900px"
+      },
+      {
+        "name": "aside",
+        "value": "960px"
+      },
+      {
+        "name": "wide",
+        "value": "1180px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default action in the control strip and in empty states; here as the custom-range trigger.",
+      "html": "<div class=\"ds-strata\"><button class=\"ds-button\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2.25\" y=\"3.25\" width=\"11.5\" height=\"10.5\" rx=\"2\"/><path d=\"M2.25 6.75h11.5M5.5 1.75v3M10.5 1.75v3\"/></svg>Custom</button></div>",
+      "css": ".ds-strata { color-scheme: light dark; --paper: var(--strata-paper, light-dark(oklch(0.995 0.002 85), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.965 0.006 80), oklch(0.155 0.008 62))); --surface: var(--strata-surface, light-dark(oklch(1 0 0), oklch(0.245 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.895 0.008 80), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.6 0.012 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.21 0.014 60), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.012 60), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.01 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.72 0.18 50), oklch(0.75 0.165 54))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.15 42), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, oklch(0.2 0.03 50)); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.95 0.045 68), oklch(0.31 0.055 56))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.8 0.11 60), oklch(0.5 0.1 54))); --shadow: light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --grad-stretch: 80%; --target: 36px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); font-size: 1rem; line-height: 1.45; } .ds-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--target); padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--paper); color: inherit; font: inherit; font-size: 0.875rem; font-weight: 540; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color 120ms ease-out, scale 120ms ease-out; } .ds-button:hover { background: var(--paper-2); } .ds-button:active { scale: 0.97; } .ds-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } "
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one confirming action in a popover, and the active state of the custom-range trigger. Ink, not orange.",
+      "html": "<div class=\"ds-strata\"><button class=\"ds-button ds-button-primary\">Show this range</button></div>",
+      "css": ".ds-strata { color-scheme: light dark; --paper: var(--strata-paper, light-dark(oklch(0.995 0.002 85), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.965 0.006 80), oklch(0.155 0.008 62))); --surface: var(--strata-surface, light-dark(oklch(1 0 0), oklch(0.245 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.895 0.008 80), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.6 0.012 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.21 0.014 60), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.012 60), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.01 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.72 0.18 50), oklch(0.75 0.165 54))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.15 42), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, oklch(0.2 0.03 50)); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.95 0.045 68), oklch(0.31 0.055 56))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.8 0.11 60), oklch(0.5 0.1 54))); --shadow: light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --grad-stretch: 80%; --target: 36px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); font-size: 1rem; line-height: 1.45; } .ds-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--target); padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--paper); color: inherit; font: inherit; font-size: 0.875rem; font-weight: 540; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color 120ms ease-out, scale 120ms ease-out; } .ds-button:hover { background: var(--paper-2); } .ds-button:active { scale: 0.97; } .ds-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .ds-button-primary { border-color: var(--ink); background: var(--ink); color: var(--paper); } .ds-button-primary:hover { background: color-mix(in oklab, var(--ink) 86%, var(--paper)); }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Quick-range shortcuts inside the date popover.",
+      "html": "<div class=\"ds-strata\"><button class=\"ds-button ds-button-quiet\">Last 90 days</button><button class=\"ds-button ds-button-quiet\">Year to date</button></div>",
+      "css": ".ds-strata { color-scheme: light dark; --paper: var(--strata-paper, light-dark(oklch(0.995 0.002 85), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.965 0.006 80), oklch(0.155 0.008 62))); --surface: var(--strata-surface, light-dark(oklch(1 0 0), oklch(0.245 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.895 0.008 80), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.6 0.012 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.21 0.014 60), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.012 60), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.01 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.72 0.18 50), oklch(0.75 0.165 54))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.15 42), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, oklch(0.2 0.03 50)); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.95 0.045 68), oklch(0.31 0.055 56))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.8 0.11 60), oklch(0.5 0.1 54))); --shadow: light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --grad-stretch: 80%; --target: 36px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); font-size: 1rem; line-height: 1.45; } .ds-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--target); padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--paper); color: inherit; font: inherit; font-size: 0.875rem; font-weight: 540; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color 120ms ease-out, scale 120ms ease-out; } .ds-button:hover { background: var(--paper-2); } .ds-button:active { scale: 0.97; } .ds-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .ds-button-quiet { padding: 0 9px; border-color: var(--line); color: var(--ink-2); font-size: 0.8125rem; }"
+    },
+    {
+      "name": "Icon Button Group",
+      "kind": "button",
+      "refersTo": "icon-button",
+      "description": "Borderless square targets for stepping and zoom; the zoom pair shares one hairline frame.",
+      "html": "<div class=\"ds-strata\"><div class=\"ds-zoom\"><button class=\"ds-icon-button\" aria-label=\"Zoom out\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.25 8h9.5\"/></svg></button><button class=\"ds-icon-button\" aria-label=\"Zoom in\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 3.25v9.5M3.25 8h9.5\"/></svg></button></div></div>",
+      "css": ".ds-strata { color-scheme: light dark; --paper: var(--strata-paper, light-dark(oklch(0.995 0.002 85), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.965 0.006 80), oklch(0.155 0.008 62))); --surface: var(--strata-surface, light-dark(oklch(1 0 0), oklch(0.245 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.895 0.008 80), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.6 0.012 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.21 0.014 60), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.012 60), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.01 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.72 0.18 50), oklch(0.75 0.165 54))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.15 42), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, oklch(0.2 0.03 50)); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.95 0.045 68), oklch(0.31 0.055 56))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.8 0.11 60), oklch(0.5 0.1 54))); --shadow: light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --grad-stretch: 80%; --target: 36px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); font-size: 1rem; line-height: 1.45; } .ds-zoom { display: inline-flex; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); } .ds-icon-button { display: inline-flex; align-items: center; justify-content: center; width: var(--target); height: var(--target); padding: 0; border: 0; border-radius: 9px; background: none; color: var(--ink-2); cursor: pointer; transition: background-color 120ms ease-out, color 120ms ease-out, scale 120ms ease-out; } .ds-icon-button:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); color: var(--ink); } .ds-icon-button:active { scale: 0.97; } .ds-icon-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "nav",
+      "refersTo": "segmented",
+      "description": "Range and level pickers. Checked is ink on paper; the level Auto has reached carries an accent-ink underline.",
+      "html": "<div class=\"ds-strata\"><div class=\"ds-segmented\" role=\"radiogroup\" aria-label=\"Level\"><span class=\"ds-segment\" data-checked tabindex=\"0\">Auto</span><span class=\"ds-segment\" data-current tabindex=\"0\">Month</span><span class=\"ds-segment\" tabindex=\"0\">Quarter</span><span class=\"ds-segment\" tabindex=\"0\">Half-year</span><span class=\"ds-segment\" tabindex=\"0\">Year</span></div></div>",
+      "css": ".ds-strata { color-scheme: light dark; --paper: var(--strata-paper, light-dark(oklch(0.995 0.002 85), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.965 0.006 80), oklch(0.155 0.008 62))); --surface: var(--strata-surface, light-dark(oklch(1 0 0), oklch(0.245 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.895 0.008 80), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.6 0.012 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.21 0.014 60), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.012 60), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.01 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.72 0.18 50), oklch(0.75 0.165 54))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.15 42), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, oklch(0.2 0.03 50)); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.95 0.045 68), oklch(0.31 0.055 56))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.8 0.11 60), oklch(0.5 0.1 54))); --shadow: light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --grad-stretch: 80%; --target: 36px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); font-size: 1rem; line-height: 1.45; } .ds-segmented { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); } .ds-segment { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: var(--target); min-height: calc(var(--target) - 6px); padding: 0 12px; border-radius: 7px; color: var(--ink-2); font-size: 0.875rem; font-weight: 540; white-space: nowrap; cursor: pointer; transition: background-color 140ms ease-out, color 140ms ease-out; } .ds-segment:hover:not([data-checked]) { color: var(--ink); background: color-mix(in oklab, var(--ink) 7%, transparent); } .ds-segment[data-checked] { background: var(--ink); color: var(--paper); } .ds-segment[data-current] { color: var(--ink); } .ds-segment[data-current]::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 3px; height: 2px; border-radius: 1px; background: var(--accent-ink); } .ds-segment:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }"
+    },
+    {
+      "name": "Status Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "A fact about the period beside its dates: in progress (wash) or a quiet neutral note. Not interactive.",
+      "html": "<div class=\"ds-strata\"><span class=\"ds-chip\">In progress, through 6 Dec 2026</span><span class=\"ds-chip\" data-quiet>Nothing recorded</span></div>",
+      "css": ".ds-strata { color-scheme: light dark; --paper: var(--strata-paper, light-dark(oklch(0.995 0.002 85), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.965 0.006 80), oklch(0.155 0.008 62))); --surface: var(--strata-surface, light-dark(oklch(1 0 0), oklch(0.245 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.895 0.008 80), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.6 0.012 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.21 0.014 60), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.012 60), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.01 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.72 0.18 50), oklch(0.75 0.165 54))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.15 42), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, oklch(0.2 0.03 50)); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.95 0.045 68), oklch(0.31 0.055 56))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.8 0.11 60), oklch(0.5 0.1 54))); --shadow: light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --grad-stretch: 80%; --target: 36px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); font-size: 1rem; line-height: 1.45; } .ds-chip { padding: 2px 9px; border-radius: 999px; background: var(--accent-wash); color: var(--accent-ink); font-size: 0.8125rem; font-weight: 560; } .ds-chip[data-quiet] { background: var(--paper-2); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }"
+    },
+    {
+      "name": "Rail Row",
+      "kind": "custom",
+      "refersTo": "rail-block",
+      "description": "One level of the rail at full weight: resting blocks, a major graduation, a lineage block, and the selected period with its hatched unfinished part and the today marker.",
+      "html": "<div class=\"ds-strata\"><div class=\"ds-rail\"><button class=\"ds-block\" style=\"--volume:0.8\"><span class=\"ds-block-label\">Sep</span><span class=\"ds-block-volume\"></span></button><button class=\"ds-block\" data-major style=\"--volume:0.95\"><span class=\"ds-block-label\">Oct</span><span class=\"ds-block-volume\"></span></button><button class=\"ds-block\" data-state=\"lineage\" style=\"--volume:0.7\"><span class=\"ds-block-label\">Nov</span><span class=\"ds-block-volume\"></span></button><button class=\"ds-block\" data-state=\"selected\" data-partial style=\"--volume:0.3;--done:0.2\"><span class=\"ds-block-label\">Dec</span><span class=\"ds-block-volume\"></span></button><span class=\"ds-today\"><span>Today</span></span></div></div>",
+      "css": ".ds-strata { color-scheme: light dark; --paper: var(--strata-paper, light-dark(oklch(0.995 0.002 85), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.965 0.006 80), oklch(0.155 0.008 62))); --surface: var(--strata-surface, light-dark(oklch(1 0 0), oklch(0.245 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.895 0.008 80), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.6 0.012 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.21 0.014 60), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.012 60), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.01 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.72 0.18 50), oklch(0.75 0.165 54))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.15 42), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, oklch(0.2 0.03 50)); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.95 0.045 68), oklch(0.31 0.055 56))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.8 0.11 60), oklch(0.5 0.1 54))); --shadow: light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --grad-stretch: 80%; --target: 36px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); font-size: 1rem; line-height: 1.45; } .ds-rail { position: relative; display: flex; width: 420px; height: 58px; margin-top: 18px; } .ds-block { position: relative; flex: 1 1 0; display: flex; align-items: center; padding: 0 10px; overflow: hidden; border: 0; border-radius: 0; --block-fill: var(--surface); --block-start: var(--line); background-color: var(--block-fill); color: var(--ink); font: inherit; font-size: 0.875rem; font-weight: 660; font-stretch: var(--grad-stretch); font-variant-numeric: tabular-nums; line-height: 1; text-align: start; white-space: nowrap; cursor: pointer; box-shadow: inset 1px 0 0 var(--block-start), inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line); } .ds-block:first-child { border-radius: 5px 0 0 5px; } .ds-block[data-major] { --block-start: var(--line-strong); } .ds-block:hover { box-shadow: inset 0 0 0 1px var(--line-strong); } .ds-block:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; } .ds-block[data-state='lineage'] { --block-fill: var(--accent-wash); box-shadow: inset 0 0 0 1px var(--accent-line); } .ds-block[data-state='selected'] { --block-fill: var(--accent); color: var(--on-accent); font-weight: 700; border-radius: 0 5px 5px 0; box-shadow: inset 0 0 0 1.5px var(--accent-ink); } .ds-block-label { position: relative; z-index: 3; margin: -3px -4px; padding: 3px 4px; border-radius: 3px; background-color: var(--block-fill); } .ds-block-volume { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: currentColor; opacity: 0.34; scale: var(--volume, 0) 1; transform-origin: 0 50%; } .ds-block[data-partial]::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; left: calc(var(--done) * 100%); background: repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in oklab, currentColor 20%, transparent) 4px 5px); pointer-events: none; } .ds-today { position: absolute; top: -2px; bottom: -2px; left: 80%; z-index: 2; width: 0; border-left: 1.5px solid var(--accent-ink); pointer-events: none; } .ds-today span { position: absolute; bottom: 100%; right: -1.5px; padding: 0 5px; border-radius: 3px 3px 0 3px; background: var(--accent-ink); color: var(--paper); font-size: 0.6875rem; font-weight: 660; font-stretch: var(--grad-stretch); line-height: 15px; white-space: nowrap; }"
+    },
+    {
+      "name": "Share Bars",
+      "kind": "custom",
+      "description": "Themes by share: a label, a tabular value and a 3px bar. Only the lead bar takes the accent ink.",
+      "html": "<div class=\"ds-strata\"><ul class=\"ds-bars\"><li><span class=\"ds-bar-label\">Dosing interval</span><span class=\"ds-bar-value\">24%</span><span class=\"ds-bar\" style=\"--share:24%\"></span></li><li><span class=\"ds-bar-label\">Access and coverage</span><span class=\"ds-bar-value\">24%</span><span class=\"ds-bar\" style=\"--share:24%\"></span></li><li><span class=\"ds-bar-label\">Real-world evidence</span><span class=\"ds-bar-value\">21%</span><span class=\"ds-bar\" style=\"--share:21%\"></span></li></ul></div>",
+      "css": ".ds-strata { color-scheme: light dark; --paper: var(--strata-paper, light-dark(oklch(0.995 0.002 85), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.965 0.006 80), oklch(0.155 0.008 62))); --surface: var(--strata-surface, light-dark(oklch(1 0 0), oklch(0.245 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.895 0.008 80), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.6 0.012 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.21 0.014 60), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.012 60), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.01 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.72 0.18 50), oklch(0.75 0.165 54))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.15 42), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, oklch(0.2 0.03 50)); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.95 0.045 68), oklch(0.31 0.055 56))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.8 0.11 60), oklch(0.5 0.1 54))); --shadow: light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --grad-stretch: 80%; --target: 36px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); font-size: 1rem; line-height: 1.45; } .ds-bars { display: grid; gap: 11px; width: 260px; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; } .ds-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 5px 10px; } .ds-bar-label { font-weight: 540; } .ds-bar-value { font-variant-numeric: tabular-nums; color: var(--ink-2); } .ds-bar { grid-column: 1 / -1; height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--line-strong) var(--share), var(--line) 0); } .ds-bars li:first-child .ds-bar { background: linear-gradient(to right, var(--accent-ink) var(--share), var(--line) 0); }"
+    },
+    {
+      "name": "Date Field",
+      "kind": "input",
+      "refersTo": "popover",
+      "description": "Label over a bordered field on paper, inside the date-range popover. Invalid fields take the danger border.",
+      "html": "<div class=\"ds-strata\"><div class=\"ds-popover\"><div class=\"ds-field\"><label for=\"ds-from\">From</label><input id=\"ds-from\" value=\"8 Sep 2026\"></div><div class=\"ds-field\"><label for=\"ds-to\">To</label><input id=\"ds-to\" value=\"6 Dec 2026\"></div></div></div>",
+      "css": ".ds-strata { color-scheme: light dark; --paper: var(--strata-paper, light-dark(oklch(0.995 0.002 85), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.965 0.006 80), oklch(0.155 0.008 62))); --surface: var(--strata-surface, light-dark(oklch(1 0 0), oklch(0.245 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.895 0.008 80), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.6 0.012 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.21 0.014 60), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.012 60), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.01 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.72 0.18 50), oklch(0.75 0.165 54))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.15 42), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, oklch(0.2 0.03 50)); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.95 0.045 68), oklch(0.31 0.055 56))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.8 0.11 60), oklch(0.5 0.1 54))); --shadow: light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --grad-stretch: 80%; --target: 36px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); font-size: 1rem; line-height: 1.45; } .ds-popover { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 300px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 14px 36px -10px var(--shadow), 0 2px 6px -2px var(--shadow); } .ds-field { display: grid; gap: 4px; min-width: 0; } .ds-field label { font-size: 0.8125rem; font-weight: 560; color: var(--ink-2); } .ds-field input { width: 100%; min-width: 0; min-height: 40px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: inherit; font: inherit; font-size: 1rem; font-variant-numeric: tabular-nums; } .ds-field input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }"
+    },
+    {
+      "name": "Switch",
+      "kind": "input",
+      "refersTo": "popover",
+      "description": "An option row in the options popover: label, hint and a pill switch that turns ink when on.",
+      "html": "<div class=\"ds-strata\"><label class=\"ds-switch\"><span>Depth on the timeline<span class=\"ds-switch-hint\">Levels recede as you zoom</span></span><input type=\"checkbox\" role=\"switch\" checked></label></div>",
+      "css": ".ds-strata { color-scheme: light dark; --paper: var(--strata-paper, light-dark(oklch(0.995 0.002 85), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.965 0.006 80), oklch(0.155 0.008 62))); --surface: var(--strata-surface, light-dark(oklch(1 0 0), oklch(0.245 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.895 0.008 80), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.6 0.012 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.21 0.014 60), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.012 60), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.01 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.72 0.18 50), oklch(0.75 0.165 54))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.15 42), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, oklch(0.2 0.03 50)); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.95 0.045 68), oklch(0.31 0.055 56))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.8 0.11 60), oklch(0.5 0.1 54))); --shadow: light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --grad-stretch: 80%; --target: 36px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); font-size: 1rem; line-height: 1.45; } .ds-switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 300px; min-height: var(--target); padding: 7px 0; border-top: 1px solid var(--line); line-height: 1.3; font-size: 0.9375rem; font-weight: 540; cursor: pointer; } .ds-switch-hint { display: block; font-size: 0.8125rem; font-weight: 400; color: var(--ink-2); } .ds-switch input { position: relative; flex: none; width: 40px; height: 24px; margin: 0; appearance: none; border-radius: 999px; background: var(--line-strong); cursor: inherit; transition: background-color 140ms ease-out; } .ds-switch input::before { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--paper); transition: translate 160ms var(--ease-out); } .ds-switch input:checked { background: var(--ink); } .ds-switch input:checked::before { translate: 16px 0; } .ds-switch input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Surveyor's Staff",
+    "overview": "Strata Timeline is drawn like a graduated measuring staff laid along the bottom of a sheet of white paper. The ground is paper, the text is warm ink, divisions are hairlines, and one survey orange is kept for the reading: the period in hand, the periods it belongs to, and today. Every level of the hierarchy (month, quarter, half-year, year) is on the rail at once; the active level is a tall band and the others shrink toward tick marks behind it.\n\nThe surface is an operating tool, not a page. There is no header, navigation or footer. The summary owns the top of the screen, one control strip sits directly above the rail, and the rail is a fixed band at the bottom. Controls are ink, never orange, so the accent always means \"this is what you are reading\". Both themes come from the same tokens through `light-dark()`; the dark theme is warm near-black paper with the same roles, not an inverted palette.\n\nEvery colour and the typeface read a host property first (`--strata-paper`, `--strata-ink`, `--strata-accent` and so on, plus `--strata-font`), so a host can re-ink the component without editing the stylesheet. The internal names (`--paper`, `--ink`, `--accent`) are what component styles use.",
+    "keyCharacteristics": [
+      "White paper, warm ink, hairline divisions; no cards and no top chrome.",
+      "One accent, reserved for selection, lineage, today and the single lead datum of a measure.",
+      "One typeface, Archivo Variable: condensed for graduations, regular for reading.",
+      "A fixed-height rail of four stacked rows; the active row is tall, the rest recede.",
+      "Sized for touch: a 36px target that becomes 44px on coarse pointers."
+    ],
+    "rules": [
+      {
+        "name": "The Reading Rule",
+        "body": "Orange marks what is being read and nothing else: the selected period, its lineage, today, and at most one lead datum per measure. A control is never orange.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Controls Rule",
+        "body": "Checked, active and primary states are a `--ink` fill with `--paper` text. Focus is a 2px `--ink` outline offset 2px (inset 2px on rail blocks). Native form controls take `accent-color: var(--ink)`.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dark Ink On Orange Rule",
+        "body": "Text on a `--accent` fill is `--on-accent`, never white. As built, the one paper-coloured label on an orange tone is the today flag, which sits on the deeper `--accent-ink`.",
+        "section": "colors"
+      },
+      {
+        "name": "The Edge Carries State Rule",
+        "body": "The orange fill alone is under 3:1 against white, so the selected block also carries a 1.5px `--accent-ink` inset edge and weight 700. Never signal selection by fill alone.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Face Rule",
+        "body": "Archivo Variable is the only typeface. Hierarchy comes from weight, size and width, never from a second family, uppercase or letter-spaced labels.",
+        "section": "typography"
+      },
+      {
+        "name": "The Condensed Graduation Rule",
+        "body": "`--grad-stretch` applies to scale labels only: rail blocks, chart axes, brush ticks, the today flag. Sentences are never condensed; the note inside a wide rail block returns to 100%.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Any number that can change in place (figures, dates, shares, range buttons) uses `font-variant-numeric: tabular-nums`.",
+        "section": "typography"
+      },
+      {
+        "name": "The Fixed Rail Rule",
+        "body": "Nothing below the summary changes height when the range, level or data changes. New controls go in the strip or a popover, never in a new band.",
+        "section": "layout"
+      },
+      {
+        "name": "The Own-Width Rule",
+        "body": "Size with `cqi` and `@container strata`, not viewport units or media queries. Media queries are for input and preference only (pointer, hover, reduced motion, forced colours).",
+        "section": "layout"
+      },
+      {
+        "name": "The Front Row Is Flat Rule",
+        "body": "The active row carries no transform, so its text sits on the pixel grid. Rows go straight back and are never tilted, because a tilted row shears its text. Depth is transform and opacity only, and is off under reduced motion.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Never Cut Dead Rule",
+        "body": "Where content continues past an edge it is never cut dead. The stage keeps its text fully legible and shows a soft 14px shadow at whichever edge has more to scroll to; the rail fades through a 32px mask at whichever end runs on.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do set colours through the tokens and give both schemes with `light-dark()`; expose anything a host may need as `--strata-*` with the internal token as its reader.",
+      "Do keep orange for the reading: the selected period, its lineage, today, and one lead datum per measure.",
+      "Do pair every orange fill with an `--accent-ink` edge or rule so state does not rest on a sub-3:1 fill.",
+      "Do make checked, active and primary controls ink on paper, with a 2px ink focus outline.",
+      "Do size interactive things from `--target`, and rail rows from `--row-min` and `--row-max`.",
+      "Do condense scale labels with `--grad-stretch` and use tabular numerals for figures.",
+      "Do divide content with 1px hairlines and space; keep the stage, strip and rail as the only three bands.",
+      "Do gate hover styles behind `(hover: hover) and (pointer: fine)` and decorative motion behind `prefers-reduced-motion: no-preference`."
+    ],
+    "donts": [
+      "Don't put white or paper-coloured text on `--accent`; use `--on-accent`.",
+      "Don't use orange for buttons, switches, focus rings or links.",
+      "Don't add a second accent or a second typeface; the brief rules out green.",
+      "Don't wrap measures in cards, add drop shadows outside popovers and the stage's scroll edges, or add a header, toolbar or footer.",
+      "Don't tilt or transform the active rail row, and don't animate layout properties in the rail.",
+      "Don't let the rail or control strip change height with the data.",
+      "Don't use viewport units or width media queries for layout; the component may not be full-window in a host.",
+      "Don't set sentences in the condensed width or label sections in uppercase."
+    ]
+  }
+}
