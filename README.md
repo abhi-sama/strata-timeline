@@ -88,6 +88,7 @@ export function Page() {
 ```
 
 The component fills its parent, so give the parent a height.
+See the [implementation guide](docs/IMPLEMENTATION-GUIDE.md) to generate and store summaries from your own records.
 
 ### Props
 
