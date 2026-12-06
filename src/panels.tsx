@@ -3,9 +3,10 @@ import { SentimentRing, toneOf } from './components/Sentiment';
 import { TrendDown, TrendFlat, TrendUp } from './components/icons';
 import { formatNumber } from './lib/format';
 import { bandsOf, signedScore, wholePercents } from './lib/sentiment';
-import type { Figure, PanelContext, TimelinePanel, Trend } from './types';
+import type { Figure, PanelContext, PeriodMetrics, TimelinePanel, Trend } from './types';
 
 const TREND_WORD: Record<Trend, string> = { up: 'rising', down: 'falling', flat: 'steady' };
+export const CARD_ITEM_LIMIT = 3;
 
 function TrendMark({ trend }: { trend: Trend }) {
   return (
@@ -113,14 +114,10 @@ export const seriesPanel: TimelinePanel = {
   },
 };
 
-/** Key themes with their share and direction. */
-export const themesPanel: TimelinePanel = {
-  id: 'themes',
-  title: 'Top themes',
-  when: ({ summary }) => Boolean(summary.metrics?.themes?.length),
-  render: ({ summary }) => (
+function ThemeList({ themes }: { themes: NonNullable<PeriodMetrics['themes']> }) {
+  return (
     <ul className="strata-bars" data-themes>
-      {summary.metrics!.themes!.map((theme) => (
+      {themes.map((theme) => (
         <li key={theme.label}>
           <span className="strata-bar-label">{theme.label}</span>
           {theme.share !== undefined ? <span className="strata-bar-value">{Math.round(theme.share * 100)}%</span> : null}
@@ -135,7 +132,51 @@ export const themesPanel: TimelinePanel = {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Key themes with their share and direction. */
+export const themesPanel: TimelinePanel = {
+  id: 'themes',
+  title: 'Top themes',
+  when: ({ summary }) => Boolean(summary.metrics?.themes?.length),
+  render: ({ summary }) => <ThemeList themes={summary.metrics!.themes!} />,
+};
+
+function countChanges({ summary }: PanelContext) {
+  return summary.metrics?.stats?.slice(0, CARD_ITEM_LIMIT).filter((stat) => stat.change !== undefined) ?? [];
+}
+
+const changesPanel: TimelinePanel = {
+  id: 'changes',
+  title: 'Change from previous period',
+  when: (context) => countChanges(context).length > 0,
+  render: (context) => (
+    <dl className="strata-figures">
+      {countChanges(context).map((stat) => (
+        <div key={stat.label}>
+          <dt>{stat.label}</dt>
+          <dd><Change change={stat.change!} /></dd>
+        </div>
+      ))}
+    </dl>
   ),
+};
+
+const additionalStatsPanel: TimelinePanel = {
+  id: 'additional-stats',
+  title: 'Additional counts',
+  when: ({ summary }) => (summary.metrics?.stats?.length ?? 0) > CARD_ITEM_LIMIT,
+  render: ({ summary, locale }) => (
+    <FigureList items={summary.metrics!.stats!.slice(CARD_ITEM_LIMIT)} locale={locale} />
+  ),
+};
+
+const additionalThemesPanel: TimelinePanel = {
+  id: 'additional-themes',
+  title: 'Additional themes',
+  when: ({ summary }) => (summary.metrics?.themes?.length ?? 0) > CARD_ITEM_LIMIT,
+  render: ({ summary }) => <ThemeList themes={summary.metrics!.themes!.slice(CARD_ITEM_LIMIT)} />,
 };
 
 /** Groups of labelled figures, each under its own title. */
@@ -188,9 +229,9 @@ export const breakdownsPanel: TimelinePanel = {
 
 /** The panels shown when a host supplies none. */
 export const defaultPanels: TimelinePanel[] = [
-  sentimentPanel,
-  themesPanel,
-  statsPanel,
+  changesPanel,
+  additionalStatsPanel,
+  additionalThemesPanel,
   seriesPanel,
   figuresPanel,
   breakdownsPanel,

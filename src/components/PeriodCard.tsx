@@ -3,6 +3,7 @@ import type { SummaryStatus } from '../hooks';
 import { formatDay, formatNumber, formatPeriodTitle } from '../lib/format';
 import { MONTHS_PER_LEVEL, type Period } from '../lib/periods';
 import { bandsOf } from '../lib/sentiment';
+import { CARD_ITEM_LIMIT } from '../panels';
 import type { Figure, PeriodSummary, TimelineLabels } from '../types';
 import { Distribution, TonePill, toneOf } from './Sentiment';
 import { Sparkline } from './Sparkline';
@@ -138,8 +139,8 @@ export const PeriodCard = memo(function PeriodCard({
   const metrics = status === 'ready' && showMeasures ? summary?.metrics : undefined;
   const sentiment = metrics?.sentiment;
   const bands = bandsOf(sentiment?.distribution);
-  const stats = metrics?.stats?.slice(0, 3) ?? [];
-  const themes = metrics?.themes?.slice(0, 3) ?? [];
+  const stats = metrics?.stats?.slice(0, CARD_ITEM_LIMIT) ?? [];
+  const themes = metrics?.themes?.slice(0, CARD_ITEM_LIMIT) ?? [];
   const curve = metrics?.trend?.points ?? metrics?.series?.points.map((point) => point.value) ?? [];
   const curveLabel = metrics?.trend?.label ?? metrics?.series?.label;
   const paragraphs = summary?.summary ? summary.summary.split(/\n{2,}/).filter(Boolean) : [];

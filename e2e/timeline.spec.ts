@@ -263,16 +263,14 @@ test.describe('cards', () => {
     await check('month:2026-06', 'Positive');
     expect(new Set(seen.values()).size).toBe(3);
 
-    // The detail of a period uses the same colour again.
+    // The detail adds changes and further themes to the figures on the card.
     await card(page, 'month:2026-08').click();
     await page.getByRole('button', { name: 'Show the full summary' }).click();
     const detail = page.locator('.strata-detail');
-    await expect(detail.locator('.strata-tone')).toHaveText(/^Negative, score −0\.\d\d$/);
-    expect(await colour(detail.locator('.strata-tone-dot'), 'background-color')).toBe(seen.get('Negative'));
-    const ring = detail.locator('.strata-ring circle:not(.strata-ring-track)');
-    await expect(ring).toHaveCount(3);
-    expect(await colour(ring.last(), 'stroke')).toBe(seen.get('Negative'));
-    await expect(detail.getByRole('img', { name: /Positive \d+%, Mixed \d+%, Negative \d+%/ })).toBeVisible();
+    await expect(detail.locator('.strata-tone, .strata-ring, [data-panel="stats"]')).toHaveCount(0);
+    await expect(detail.locator('[data-panel="changes"] dd')).toHaveText(['+up 12%', '+up 6%']);
+    await expect(detail.locator('[data-panel="additional-themes"] .strata-bar-label')).toHaveText('Patient selection');
+    await expect(detail.locator('[data-panel="provenance"]')).toContainText('field notes');
   });
 
   test('page with the arrows at the edges of the row', async ({ page }) => {

@@ -1731,7 +1731,7 @@
   margin-inline-start: auto;
 }
 
-/* Narrow: the name, the sentiment and what it is part of stay on one line; the dates are in the name. */
+/* Narrow: the name and what it is part of stay on one line; the dates are in the name. */
 @container strata (inline-size < 820px) {
   .strata-crumbs-label,
   .strata-when > span:not(.strata-badge),
@@ -1793,6 +1793,12 @@
 
 .strata-reading-text p + p {
   margin-block-start: 0.7em;
+}
+
+.strata-detail-note {
+  margin-block-start: 14px;
+  color: var(--ink-2);
+  font-size: 0.875rem;
 }
 
 /* Where the measures can spare it the text takes more of the width, so the longest summary still fits. */
@@ -1931,6 +1937,11 @@
   letter-spacing: 0;
   color: var(--ink-2);
   white-space: nowrap;
+}
+
+.strata-measure[data-panel='changes'] .strata-change {
+  color: inherit;
+  font: inherit;
 }
 
 /* Sentiment: the ring of its distribution, its score, and each band's share. */
