@@ -421,6 +421,12 @@ export function OptionsMenu({ options, labels, sources, sourceId, container, onC
               onChange={(showMeasures) => onChange({ showMeasures })}
             />
             <Switch
+              label="Full summaries in cards"
+              hint="Start each card expanded"
+              checked={options.showFullCardSummaries ?? false}
+              onChange={(showFullCardSummaries) => onChange({ showFullCardSummaries })}
+            />
+            <Switch
               label="Full summary"
               hint="Open under the cards for the selected period"
               checked={options.showDetail}

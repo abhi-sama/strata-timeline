@@ -1111,6 +1111,59 @@
   text-indent: 1.25em;
 }
 
+.strata-card-copy {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.strata-card-summary-toggle {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  align-self: start;
+  min-block-size: 24px;
+  padding: 0 4px;
+  margin-inline-start: -4px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--accent-ink);
+  font-size: 0.8125rem;
+  font-weight: 620;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .strata-card-summary-toggle {
+    min-block-size: var(--target);
+  }
+}
+
+.strata-card-text[data-card-scroll] {
+  position: relative;
+  z-index: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  user-select: text;
+  cursor: auto;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.strata-card-text[data-card-scroll]:focus-visible {
+  outline-offset: -2px;
+}
+
+.strata-card-text[data-card-scroll] > div {
+  max-block-size: none;
+  overflow: visible;
+  mask-image: none;
+}
+
 .strata-card-measures {
   display: grid;
   flex: none;
@@ -1365,6 +1418,35 @@
 
   .strata-card {
     padding-block-end: var(--card-pad);
+  }
+}
+
+.strata-card[data-summary-expanded] .strata-chips {
+  max-block-size: none;
+}
+
+/* In a short card the reader can also scroll down to the supporting measures. */
+@container card (block-size < 350px) {
+  .strata-card-body[data-card-scroll] {
+    position: relative;
+    z-index: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+
+  .strata-card-body[data-card-scroll] .strata-card-words {
+    min-block-size: 7rem;
+  }
+
+  .strata-card-body[data-card-scroll] .strata-card-measures,
+  .strata-card-body[data-card-scroll] .strata-counts {
+    display: grid;
+  }
+
+  .strata-card-body[data-card-scroll] .strata-card-themes,
+  .strata-card[data-summary-expanded] .strata-spark {
+    display: block;
   }
 }
 

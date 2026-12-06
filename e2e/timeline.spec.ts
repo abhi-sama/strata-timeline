@@ -124,7 +124,7 @@ test.describe('the page', () => {
     const december = card(page, 'month:2026-12');
     await expect(december).toHaveAttribute('data-selected', 'true');
     await expect(december.locator('.strata-badge')).toHaveText('In progress');
-    await expect(december.getByRole('button', { name: /Dec 2026/ })).toHaveAttribute('aria-current', 'true');
+    await expect(december.getByRole('button', { name: /^Dec 2026/ })).toHaveAttribute('aria-current', 'true');
     await expect(page.locator('.strata-when')).toContainText('In progress, through 6 Dec 2026');
 
     await expect(dots(page)).toHaveCount(12);
@@ -192,6 +192,52 @@ test.describe('the page', () => {
 });
 
 test.describe('cards', () => {
+  test('reads to the end of a full summary in its card and collapses it again', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 650 });
+    await open(page);
+    await page.getByRole('button', { name: 'Hide the full summary' }).click();
+    const december = card(page, 'month:2026-12');
+    const toggle = december.getByRole('button', { name: /Read full summary|Show less/ });
+    await december.getByRole('button', { name: /^Dec 2026/ }).focus();
+    await page.keyboard.press('Tab');
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await page.keyboard.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('.strata-detail-body')).toHaveCount(0);
+
+    const text = december.getByRole('group', { name: 'Summary for Dec 2026' });
+    await page.keyboard.press('Tab');
+    await expect(text).toBeFocused();
+    await text.hover();
+    await page.mouse.wheel(0, 1600);
+    await expect.poll(() => text.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    await page.keyboard.press('End');
+    await expect.poll(() => text.evaluate((element) => {
+      const bounds = element.getBoundingClientRect();
+      const last = element.querySelector('p:last-child')!.getBoundingClientRect();
+      return last.bottom <= bounds.bottom + 1 && window.scrollY === 0;
+    })).toBe(true);
+
+    await page.keyboard.press('Shift+Tab');
+    await expect(toggle).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(text).toHaveCount(0);
+    await expect(page.locator('.strata-detail-body')).toHaveCount(0);
+  });
+
+  test('remembers the full-card preference independently of the detail panel', async ({ page }) => {
+    await open(page, '/?today=2026-12-06&speed=0');
+    await page.getByRole('button', { name: 'Hide the full summary' }).click();
+    await page.getByRole('button', { name: 'Options' }).click();
+    await page.getByRole('switch', { name: /Full summaries in cards/ }).check();
+    await page.reload();
+    const december = card(page, 'month:2026-12');
+    await expect(december.getByRole('button', { name: /Show less/ })).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('.strata-detail-body')).toHaveCount(0);
+  });
+
   test('say each sentiment in a word and a figure, in one colour throughout', async ({ page }) => {
     await open(page);
     await page.getByRole('button', { name: 'Hide the full summary' }).click();
@@ -281,7 +327,7 @@ test.describe('cards', () => {
 
   test('move with the keyboard: across periods, up and down levels, in and out', async ({ page }) => {
     await open(page);
-    await card(page, 'month:2026-12').getByRole('button', { name: /Dec 2026/ }).focus();
+    await card(page, 'month:2026-12').getByRole('button', { name: /^Dec 2026/ }).focus();
     await page.keyboard.press('ArrowLeft');
     await expect(selected(page)).toHaveText('November 2026');
     await page.keyboard.press('Home');
@@ -515,6 +561,28 @@ test.describe('the timeline', () => {
 
 test.describe('touch', () => {
   test.use({ hasTouch: true, viewport: { width: 1024, height: 768 } });
+
+  test('swipes through an expanded card summary without moving the row', async ({ page }) => {
+    await open(page);
+    const december = card(page, 'month:2026-12');
+    await december.getByRole('button', { name: /^Read full summary/ }).tap();
+    const text = december.getByRole('group', { name: 'Summary for Dec 2026' });
+    const box = (await text.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    const client = await page.context().newCDPSession(page);
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let step = 1; step <= 6; step += 1) {
+      await client.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x, y: y - step * 12 }],
+      });
+    }
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect.poll(() => text.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    await expect(row(page)).toHaveAttribute('data-level', 'month');
+    await expect(selected(page)).toHaveText('December 2026');
+  });
 
   test('pinching with two fingers changes level, a swipe pans, and a tap selects', async ({ page }) => {
     await open(page);

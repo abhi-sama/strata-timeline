@@ -1,4 +1,4 @@
-import { type MouseEvent, type ReactNode, memo, useId } from 'react';
+import { type MouseEvent, type ReactNode, memo, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { SummaryStatus } from '../hooks';
 import { formatDay, formatNumber, formatPeriodTitle } from '../lib/format';
 import { MONTHS_PER_LEVEL, type Period } from '../lib/periods';
@@ -16,6 +16,7 @@ interface PeriodCardProps {
   /** The card that takes focus when the reader tabs into the row. */
   tabbable: boolean;
   showMeasures: boolean;
+  showFullCardSummaries: boolean;
   labels: TimelineLabels;
   locale: string | undefined;
   onSelect(period: Period): void;
@@ -38,6 +39,75 @@ function Skeleton() {
   );
 }
 
+function CardSummary({
+  children,
+  expanded,
+  headline,
+  onToggle,
+  periodName,
+  tabbable,
+}: {
+  children: ReactNode;
+  expanded: boolean;
+  headline: string | undefined;
+  onToggle(): void;
+  periodName: string;
+  tabbable: boolean;
+}) {
+  const id = useId();
+  const copyRef = useRef<HTMLDivElement>(null);
+  const proseRef = useRef<HTMLDivElement>(null);
+  const [cutOff, setCutOff] = useState(false);
+
+  useLayoutEffect(() => {
+    const copy = copyRef.current!;
+    const prose = proseRef.current!;
+    const measure = () => {
+      const lineHeight = parseFloat(getComputedStyle(prose).lineHeight);
+      // The toggle shares this space with the excerpt. Measure as if the
+      // toggle were absent so showing it cannot change whether it is needed.
+      const available = Math.floor((copy.getBoundingClientRect().height + 0.01) / lineHeight) * lineHeight;
+      setCutOff(prose.getBoundingClientRect().height > available + 0.01);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(copy);
+    observer.observe(prose);
+    measure();
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div className="strata-card-words">
+      {headline ? <p className="strata-card-headline">{headline}</p> : null}
+      <div className="strata-card-copy" ref={copyRef}>
+        {cutOff || expanded ? (
+          <button
+            type="button"
+            className="strata-card-summary-toggle"
+            aria-expanded={expanded}
+            aria-controls={id}
+            tabIndex={tabbable ? 0 : -1}
+            onClick={onToggle}
+          >
+            {expanded ? 'Show less' : 'Read full summary'}
+            <span className="strata-sr-only"> for {periodName}</span>
+          </button>
+        ) : null}
+        <div
+          className="strata-card-text"
+          id={id}
+          data-card-scroll={expanded || undefined}
+          role={expanded ? 'group' : undefined}
+          aria-label={expanded ? `Summary for ${periodName}` : undefined}
+          tabIndex={expanded ? (tabbable ? 0 : -1) : undefined}
+        >
+          <div><div ref={proseRef}>{children}</div></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /**
  * One period in the row: what it was called, how it felt, what happened, and
  * the measures behind that. Every state of a summary is drawn here, so a row
@@ -50,13 +120,20 @@ export const PeriodCard = memo(function PeriodCard({
   selected,
   tabbable,
   showMeasures,
+  showFullCardSummaries,
   labels,
   locale,
   onSelect,
   onRetry,
 }: PeriodCardProps) {
   const titleId = useId();
+  const [summaryView, setSummaryView] = useState({ preference: showFullCardSummaries, expanded: showFullCardSummaries });
+  if (summaryView.preference !== showFullCardSummaries) {
+    setSummaryView({ preference: showFullCardSummaries, expanded: showFullCardSummaries });
+  }
+  const expanded = summaryView.expanded && Boolean(summary?.summary) && status === 'ready';
   const format = { locale };
+  const periodName = formatPeriodTitle(period, format);
   const levelName = labels.levels[period.level];
   const metrics = status === 'ready' && showMeasures ? summary?.metrics : undefined;
   const sentiment = metrics?.sentiment;
@@ -70,7 +147,7 @@ export const PeriodCard = memo(function PeriodCard({
 
   // A click anywhere on the card selects it; controls inside the card keep their own click.
   const handleClick = (event: MouseEvent<HTMLElement>) => {
-    if ((event.target as HTMLElement).closest('button, a, input')) return;
+    if ((event.target as HTMLElement).closest('button, a, input, .strata-card-text[data-card-scroll]')) return;
     onSelect(period);
   };
 
@@ -80,6 +157,7 @@ export const PeriodCard = memo(function PeriodCard({
       data-period={period.id}
       data-status={status}
       data-selected={selected || undefined}
+      data-summary-expanded={expanded || undefined}
       data-tone={sentiment ? toneOf(sentiment) : undefined}
       aria-labelledby={titleId}
       aria-busy={status === 'loading' || undefined}
@@ -95,7 +173,7 @@ export const PeriodCard = memo(function PeriodCard({
             aria-current={selected ? 'true' : undefined}
             onClick={() => onSelect(period)}
           >
-            {formatPeriodTitle(period, format)}
+            {periodName}
             <span className="strata-sr-only">
               , {levelName.toLowerCase()}
               {status === 'loading' ? ', loading' : status === 'empty' ? ', nothing recorded' : status === 'failed' ? ', could not be loaded' : ''}
@@ -116,17 +194,18 @@ export const PeriodCard = memo(function PeriodCard({
       {status === 'ready' && summary ? (
         <>
           {sentiment ? <TonePill sentiment={sentiment} labels={labels} /> : null}
-          <div className="strata-card-body">
-            <div className="strata-card-words">
-              {summary.headline ? <p className="strata-card-headline">{summary.headline}</p> : null}
-              <div className="strata-card-text">
-                <div>
-                  {paragraphs.map((paragraph, index) => (
-                    <p key={index}>{paragraph}</p>
-                  ))}
-                </div>
-              </div>
-            </div>
+          <div className="strata-card-body" data-card-scroll={expanded || undefined}>
+            <CardSummary
+              expanded={expanded}
+              headline={summary.headline}
+              onToggle={() => setSummaryView({ preference: showFullCardSummaries, expanded: !expanded })}
+              periodName={periodName}
+              tabbable={tabbable}
+            >
+              {paragraphs.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+            </CardSummary>
             {metrics ? (
               <div className="strata-card-measures">
                 {bands.length > 0 ? <Distribution bands={bands} /> : null}
