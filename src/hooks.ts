@@ -1,12 +1,19 @@
-import { type RefObject, useEffect, useEffectEvent, useState, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { type Period, type PeriodTree, inBuildOrder } from './lib/periods';
 import type { PeriodSummary, SummaryLoader, TimelineOptions } from './types';
 
 /** Width of an element's content box, kept current with a ResizeObserver. */
-export function useElementWidth(ref: RefObject<HTMLElement | null>): number {
+export function useElementWidth(element: HTMLElement | null): number {
   const [width, setWidth] = useState(0);
   useEffect(() => {
-    const element = ref.current;
     if (!element) return;
     const observer = new ResizeObserver((entries) => {
       const entry = entries[entries.length - 1];
@@ -14,8 +21,22 @@ export function useElementWidth(ref: RefObject<HTMLElement | null>): number {
     });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [ref]);
+  }, [element]);
   return width;
+}
+
+/**
+ * A function that keeps one identity for the life of the component and always
+ * calls the latest `callback`. For handlers given to memoised children.
+ */
+export function useStableCallback<Args extends unknown[], Result>(
+  callback: (...args: Args) => Result,
+): (...args: Args) => Result {
+  const latest = useRef(callback);
+  useLayoutEffect(() => {
+    latest.current = callback;
+  });
+  return useCallback((...args: Args) => latest.current(...args), []);
 }
 
 function subscribeToMedia(query: string) {
@@ -43,9 +64,12 @@ export const DEFAULT_OPTIONS: TimelineOptions = {
   includeCurrentMonth: true,
   density: 'comfortable',
   showMeasures: true,
-  depth: true,
-  theme: 'system',
+  showDetail: true,
+  theme: 'light',
 };
+
+/** Bumped when the stored options change meaning, so an older visit's choices are not read as today's. */
+const OPTIONS_VERSION = 2;
 
 function readStoredOptions(key: string | null, defaults: TimelineOptions): TimelineOptions {
   if (!key || typeof window === 'undefined') return defaults;
@@ -54,6 +78,7 @@ function readStoredOptions(key: string | null, defaults: TimelineOptions): Timel
     if (!raw) return defaults;
     const stored: unknown = JSON.parse(raw);
     if (typeof stored !== 'object' || stored === null) return defaults;
+    if ((stored as Record<string, unknown>).version !== OPTIONS_VERSION) return defaults;
     // Keep only keys this version knows, with the type it expects.
     const result: Record<string, unknown> = { ...defaults };
     for (const [name, fallback] of Object.entries(defaults)) {
@@ -77,7 +102,7 @@ export function useStoredOptions(
     setOptions(next);
     if (!key) return;
     try {
-      window.localStorage.setItem(key, JSON.stringify(next));
+      window.localStorage.setItem(key, JSON.stringify({ ...next, version: OPTIONS_VERSION }));
     } catch {
       // Storage can be full or blocked; the choice still applies for this visit.
     }
@@ -156,6 +181,8 @@ export function useSummaries(tree: PeriodTree, loader: SummaryLoader, sourceId: 
 
   const failed = sameRequest(failure, current);
   const done = sameRequest(settled, current);
+  // Stable, so a card that takes it does not redraw on every frame of a gesture.
+  const retry = useCallback(() => setAttempt((value) => value + 1), []);
 
   return {
     get: (id) => summaries.get(id),
@@ -166,6 +193,6 @@ export function useSummaries(tree: PeriodTree, loader: SummaryLoader, sourceId: 
       return done ? 'empty' : 'loading';
     },
     error: failed ? failure!.error : null,
-    retry: () => setAttempt((value) => value + 1),
+    retry,
   };
 }

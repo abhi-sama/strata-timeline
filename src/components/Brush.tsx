@@ -8,7 +8,6 @@ import {
 } from 'react';
 import { civilFromDay, clamp, monthIndex, monthStartDay } from '../lib/dates';
 import { formatDay, formatDayRange, monthNames } from '../lib/format';
-import { RAIL_PADDING } from '../lib/zoom';
 
 interface BrushProps {
   /** First and last day that can be chosen. */
@@ -17,6 +16,8 @@ interface BrushProps {
   startDay: number;
   endDay: number;
   width: number;
+  /** Space kept clear at both ends, the same as beside the cards. */
+  pad: number;
   locale: string | undefined;
   /** Called when a drag settles or keyboard changes pause. */
   onCommit(startDay: number, endDay: number): void;
@@ -35,8 +36,8 @@ function adjust(part: Part, from: Span, delta: number, minDay: number, maxDay: n
   return { start: from.start + shift, end: from.end + shift };
 }
 
-/** The rail in custom mode: a window over the available history that can be dragged or resized. */
-export function Brush({ minDay, maxDay, startDay, endDay, width, locale, onCommit }: BrushProps) {
+/** The timeline for a custom range: a window over the available history that can be dragged or resized. */
+export function Brush({ minDay, maxDay, startDay, endDay, width, pad, locale, onCommit }: BrushProps) {
   const [draft, setDraft] = useState<Span | null>(null);
   const drag = useRef<{ part: Part; originX: number; from: Span } | null>(null);
   const timer = useRef<number | null>(null);
@@ -47,8 +48,8 @@ export function Brush({ minDay, maxDay, startDay, endDay, width, locale, onCommi
   }, []);
 
   const totalDays = maxDay - minDay + 1;
-  const scale = Math.max(width - RAIL_PADDING * 2, 1) / totalDays;
-  const x = (day: number) => RAIL_PADDING + (day - minDay) * scale;
+  const scale = Math.max(width - pad * 2, 1) / totalDays;
+  const x = (day: number) => pad + (day - minDay) * scale;
   const format = { locale };
 
   const commit = (next: Span) => {
@@ -125,8 +126,8 @@ export function Brush({ minDay, maxDay, startDay, endDay, width, locale, onCommi
   const days = span.end - span.start + 1;
 
   return (
-    <div className="strata-rail" role="group" aria-label="Custom range">
-      <div className="strata-rail-viewport strata-brush">
+    <div className="strata-timeline" role="group" aria-label="Custom range">
+      <div className="strata-brush">
         {width > 0 ? (
           <>
             <div className="strata-brush-track" style={{ left: x(minDay), width: totalDays * scale }}>

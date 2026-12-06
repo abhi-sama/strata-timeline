@@ -1,286 +1,391 @@
 import { describe, expect, it } from 'vitest';
-import { type HierarchyLevel, type RangePreset, anchorDay, buildPeriodTree, periodAt, periodsAt } from './periods';
+import { type HierarchyLevel, MONTHS_PER_LEVEL, type RangePreset, buildPeriodTree, periodAt, periodsAt } from './periods';
 import {
-  MIN_UNIT_PX,
-  dayToX,
-  fitScale,
-  handOverScale,
+  CARD_GAP,
+  type CardView,
+  MIN_CARD_SLOT,
+  type ZoomStop,
+  cardX,
+  countLimits,
+  dayOfIndex,
+  drawnZoom,
   hierarchyLevels,
-  layoutRail,
-  levelForScale,
-  levelPosition,
+  indexOfDay,
+  keepDayInView,
+  layoutLevel,
+  layoutRow,
+  nearestStop,
   openingView,
-  panBy,
-  resolveLevel,
+  panRow,
+  positionOf,
+  relatedPeriod,
+  resolveView,
+  revealIndex,
   revealPeriod,
-  rowWeights,
-  scaleForLevel,
-  scaleLimits,
-  unitDays,
-  xToDay,
-  zoomAt,
+  rowPadding,
+  settleView,
+  showsDay,
+  stopOfLevel,
+  viewAtPosition,
+  viewOnStop,
+  visibleRange,
+  zoomRow,
+  zoomStops,
 } from './zoom';
 
 const ALL: HierarchyLevel[] = ['month', 'quarter', 'half', 'year'];
+const TODAY = '2026-12-06';
+const WIDE = 1440;
 
 function tree(preset: RangePreset = '1y') {
-  return buildPeriodTree({ kind: 'preset', preset }, { today: '2026-12-06' });
+  return buildPeriodTree({ kind: 'preset', preset }, { today: TODAY });
 }
 
-describe('scale to level', () => {
-  it('shows a level while one of its units is at least the minimum width', () => {
-    const justWide = (level: HierarchyLevel) => (MIN_UNIT_PX + 0.01) / unitDays(level);
-    const justNarrow = (level: HierarchyLevel) => (MIN_UNIT_PX - 0.01) / unitDays(level);
-    expect(levelForScale(justWide('month'), ALL)).toBe('month');
-    expect(levelForScale(justNarrow('month'), ALL)).toBe('quarter');
-    expect(levelForScale(justWide('quarter'), ALL)).toBe('quarter');
-    expect(levelForScale(justNarrow('quarter'), ALL)).toBe('half');
-    expect(levelForScale(justNarrow('half'), ALL)).toBe('year');
-    expect(levelForScale(0.0001, ALL)).toBe('year');
-    expect(levelForScale(1000, ALL)).toBe('month');
+const name = (stop: ZoomStop) => `${stop.level}:${stop.count}`;
+
+describe('row geometry', () => {
+  it('keeps a margin that grows with the row, within limits', () => {
+    expect(rowPadding(320)).toBe(24);
+    expect(rowPadding(1200)).toBe(26);
+    expect(rowPadding(1440)).toBe(32);
+    expect(rowPadding(2560)).toBe(32);
   });
 
-  it('never leaves the levels a range has', () => {
-    const levels: HierarchyLevel[] = ['month', 'quarter'];
-    expect(levelForScale(0.0001, levels)).toBe('quarter');
-    expect(levelForScale(1000, levels)).toBe('month');
+  it('shows at least two cards on a wide row and as many as stay readable', () => {
+    expect(countLimits(12, WIDE)).toEqual({ min: 2, max: 5 });
+    expect(countLimits(12, 1920)).toEqual({ min: 2, max: 7 });
+    expect(countLimits(12, 768)).toEqual({ min: 2, max: 3 });
+    expect(countLimits(12, 420)).toEqual({ min: 1, max: 1 });
+    // Never more cards than there are periods.
+    expect(countLimits(1, WIDE)).toEqual({ min: 1, max: 1 });
+    expect(countLimits(3, 1920)).toEqual({ min: 2, max: 3 });
   });
 
-  it('steps up one level at a time as the scale falls', () => {
-    const seen: HierarchyLevel[] = [];
-    for (let scale = 20; scale > 0.01; scale *= 0.97) {
-      const level = levelForScale(scale, ALL);
-      if (seen[seen.length - 1] !== level) seen.push(level);
+  it('fills the row exactly with the cards it shows', () => {
+    const range = tree();
+    const layout = layoutLevel('month', 4, range.startDay, range, WIDE);
+    expect(layout.slot * layout.count - CARD_GAP).toBeCloseTo(WIDE - layout.pad * 2, 6);
+    expect(layout.cardWidth).toBeCloseTo(layout.slot - CARD_GAP, 9);
+    expect(cardX(layout, 0)).toBe(layout.pad);
+    expect(cardX(layout, 3) + layout.cardWidth).toBeCloseTo(WIDE - layout.pad, 6);
+  });
+
+  it('never leaves a gap at either end of the row', () => {
+    const range = tree();
+    expect(layoutLevel('month', 4, range.startDay - 400, range, WIDE).first).toBe(0);
+    expect(layoutLevel('month', 4, range.endDay + 400, range, WIDE).first).toBe(8);
+    // Asked for more cards than there are, it shows them all.
+    expect(layoutLevel('quarter', 9, range.startDay, range, WIDE).count).toBe(periodsAt(range, 'quarter').length);
+  });
+
+  it('turns a day into a place among the periods and back', () => {
+    const range = tree();
+    for (const level of ALL) {
+      const periods = periodsAt(range, level);
+      periods.forEach((period, index) => {
+        expect(indexOfDay(range, level, period.startDay)).toBeCloseTo(index, 9);
+        expect(dayOfIndex(range, level, index)).toBe(period.startDay);
+      });
+      const day = range.startDay + 100.25;
+      expect(dayOfIndex(range, level, indexOfDay(range, level, day))).toBeCloseTo(day, 6);
     }
-    expect(seen).toEqual(ALL);
+  });
+
+  it('draws only the cards on screen and one either side', () => {
+    expect(visibleRange({ first: 0, count: 4, total: 12 })).toEqual({ from: 0, to: 4 });
+    expect(visibleRange({ first: 3.4, count: 4, total: 12 })).toEqual({ from: 2, to: 8 });
+    expect(visibleRange({ first: 8, count: 4, total: 12 })).toEqual({ from: 7, to: 11 });
   });
 });
 
-describe('level position', () => {
-  it('is monotonic in scale and agrees with the level shown', () => {
-    let previous = -1;
-    for (let scale = 30; scale > 0.005; scale *= 0.98) {
-      const position = levelPosition(scale, ALL);
-      expect(position).toBeGreaterThanOrEqual(previous);
-      expect(position).toBeGreaterThanOrEqual(0);
-      expect(position).toBeLessThanOrEqual(3);
-      const shown = ALL.indexOf(levelForScale(scale, ALL));
-      expect(Math.abs(position - shown)).toBeLessThanOrEqual(0.5 + 1e-9);
-      previous = position;
-    }
-    expect(levelPosition(1000, ALL)).toBe(0);
-    expect(levelPosition(0.00001, ALL)).toBe(3);
+describe('zoom stops', () => {
+  it('fit more cards of a level, then hand over to the level above', () => {
+    const range = tree();
+    expect(zoomStops(range, ALL, WIDE).map(name)).toEqual([
+      'month:2',
+      'month:3',
+      'month:4',
+      'month:5',
+      'quarter:2',
+      'quarter:3',
+      'quarter:4',
+      'half:2',
+      'year:1',
+    ]);
   });
 
-  it('sits exactly halfway at each hand-over point', () => {
-    expect(levelPosition(handOverScale('month'), ALL)).toBeCloseTo(0.5, 9);
-    expect(levelPosition(handOverScale('quarter'), ALL)).toBeCloseTo(1.5, 9);
-    expect(levelPosition(handOverScale('half'), ALL)).toBeCloseTo(2.5, 9);
-  });
-
-  it('is zero when there is nothing to step between', () => {
-    expect(levelPosition(1, ['month'])).toBe(0);
-    expect(levelPosition(1, [])).toBe(0);
-  });
-});
-
-describe('row weights', () => {
-  it('sum to one and peak on the level shown', () => {
-    for (let position = 0; position <= 3; position += 0.05) {
-      const weights = rowWeights(position, 4);
-      expect(weights.reduce((sum, weight) => sum + weight, 0)).toBeCloseTo(1, 9);
-      const peak = weights.indexOf(Math.max(...weights));
-      expect(Math.abs(peak - position)).toBeLessThanOrEqual(0.5 + 1e-9);
-    }
-    expect(rowWeights(1, 4)).toEqual([0, 1, 0, 0]);
-    expect(rowWeights(1.1, 4)).toEqual([0, 1, 0, 0]);
-  });
-});
-
-describe('asking for a level by name', () => {
-  it('lands inside that level for every range and viewport', () => {
+  it('never show less time on the way out, and give every level a stop', () => {
     for (const preset of ['3m', '6m', '1y', '2y'] as const) {
-      const periods = tree(preset);
-      const levels = hierarchyLevels(periods);
-      for (const width of [360, 768, 1024, 1440, 2560]) {
-        const fit = fitScale(periods, width);
-        const limits = scaleLimits(levels, fit, width);
-        for (const level of levels) {
-          const scale = scaleForLevel(level, levels, fit);
-          expect(levelForScale(scale, levels)).toBe(level);
-          expect(scale).toBeGreaterThanOrEqual(limits.min - 1e-12);
-          expect(scale).toBeLessThanOrEqual(limits.max + 1e-12);
-          expect(Math.abs(levelPosition(scale, levels) - levels.indexOf(level))).toBeLessThan(0.5);
+      const range = tree(preset);
+      const levels = hierarchyLevels(range);
+      for (const width of [420, 768, 1024, 1440, 1920, 2560]) {
+        const stops = zoomStops(range, levels, width);
+        const where = `${preset} at ${width}`;
+        expect(new Set(stops.map((stop) => stop.level)), where).toEqual(new Set(levels));
+        // Levels come in order, finest first.
+        const order = stops.map((stop) => levels.indexOf(stop.level));
+        expect([...order].sort((a, b) => a - b), where).toEqual(order);
+        for (let index = 1; index < stops.length; index += 1) {
+          const before = stops[index - 1]!;
+          const stop = stops[index]!;
+          if (stop.level === before.level) expect(stop.count, where).toBe(before.count + 1);
+          const total = (s: ZoomStop) => Math.min(s.count, periodsAt(range, s.level).length) * MONTHS_PER_LEVEL[s.level];
+          expect(total(stop), where).toBeGreaterThanOrEqual(total(before));
+        }
+        for (const stop of stops) {
+          expect(stop.count, where).toBeLessThanOrEqual(periodsAt(range, stop.level).length);
         }
       }
     }
   });
 
-  it('uses the fit when the whole range fits at that level', () => {
-    const periods = tree('1y');
-    const levels = hierarchyLevels(periods);
-    const fit = fitScale(periods, 1440);
-    expect(levelForScale(fit, levels)).toBe('month');
-    expect(scaleForLevel('month', levels, fit)).toBe(fit);
-    expect(scaleForLevel('quarter', levels, fit)).toBeLessThan(fit);
-  });
-
-  it('reaches the coarsest level by zooming out past the fit', () => {
-    const periods = tree('1y');
-    const levels = hierarchyLevels(periods);
-    const fit = fitScale(periods, 1440);
-    const limits = scaleLimits(levels, fit, 1440);
-    expect(limits.min).toBeLessThan(fit);
-    expect(levelForScale(limits.min, levels)).toBe('year');
-    expect(levelPosition(limits.min, levels)).toBeCloseTo(3, 9);
-    expect(levelForScale(limits.max, levels)).toBe('month');
-  });
-});
-
-describe('rail layout', () => {
-  const width = 1000;
-
-  it('never draws the range smaller than the viewport', () => {
-    const periods = tree('1y');
-    const fit = fitScale(periods, width);
-    const layout = layoutRail({ scale: fit / 8, center: periods.startDay }, periods, width);
-    expect(layout.scale).toBe(fit);
-    expect(layout.scrollX).toBe(0);
-    expect(layout.contentWidth).toBeCloseTo(width, 6);
-  });
-
-  it('converts between days and pixels both ways', () => {
-    const periods = tree('2y');
-    const view = { scale: 4, center: periods.startDay + 300 };
-    const layout = layoutRail(view, periods, width);
-    for (const day of [periods.startDay, periods.startDay + 123.5, periods.endDay]) {
-      expect(xToDay(dayToX(day, periods, layout), periods, layout)).toBeCloseTo(day, 9);
+  it('keep every card readable', () => {
+    for (const width of [768, 1024, 1440, 1920]) {
+      const range = tree('2y');
+      for (const stop of zoomStops(range, ALL, width)) {
+        const layout = layoutLevel(stop.level, stop.count, range.startDay, range, width);
+        if (stop.count > countLimits(layout.total, width).min) expect(layout.slot).toBeGreaterThanOrEqual(MIN_CARD_SLOT);
+      }
     }
-    expect(dayToX(view.center, periods, layout)).toBeCloseTo(width / 2, 6);
   });
 
-  it('keeps the day under the pointer still while zooming', () => {
-    const periods = tree('2y');
-    const levels = hierarchyLevels(periods);
-    const view = { scale: 3, center: periods.startDay + 365 };
-    const anchorX = 640;
-    const before = xToDay(anchorX, periods, layoutRail(view, periods, width));
-    const zoomed = zoomAt(view, 5, anchorX, periods, width, levels);
-    const after = xToDay(anchorX, periods, layoutRail(zoomed, periods, width));
-    expect(after).toBeCloseTo(before, 6);
-    expect(zoomed.scale).toBe(5);
-  });
-
-  it('clamps zoom to its limits', () => {
-    const periods = tree('1y');
-    const levels = hierarchyLevels(periods);
-    const limits = scaleLimits(levels, fitScale(periods, width), width);
-    const view = openingView(periods, levels, 'month', width);
-    expect(zoomAt(view, 1e9, 500, periods, width, levels).scale).toBe(limits.max);
-    expect(zoomAt(view, 1e-9, 500, periods, width, levels).scale).toBe(limits.min);
-  });
-
-  it('pans by pixels and stops at both ends without storing hidden travel', () => {
-    const periods = tree('2y');
-    const start = { scale: 4, center: periods.startDay + 365 };
-    const moved = panBy(start, -200, periods, width);
-    expect(moved.center - start.center).toBeCloseTo(50, 6);
-
-    const pinned = panBy(start, 1e7, periods, width);
-    expect(layoutRail(pinned, periods, width).scrollX).toBe(0);
-    const back = panBy(pinned, -100, periods, width);
-    expect(layoutRail(back, periods, width).scrollX).toBeCloseTo(100, 6);
-
-    const end = panBy(start, -1e7, periods, width);
-    const endLayout = layoutRail(end, periods, width);
-    expect(endLayout.scrollX).toBeCloseTo(endLayout.contentWidth - width, 6);
-  });
-
-  it('opens at the preferred level on the most recent period', () => {
-    const periods = tree('2y');
-    const levels = hierarchyLevels(periods);
-    const view = openingView(periods, levels, 'month', width);
-    expect(levelForScale(view.scale, levels)).toBe('month');
-    const layout = layoutRail(view, periods, width);
-    expect(layout.scrollX).toBeCloseTo(layout.contentWidth - width, 6);
-
+  it('are one level alone when that level is pinned', () => {
+    const range = tree('2y');
+    expect(zoomStops(range, ALL, WIDE, 'quarter').map(name)).toEqual(['quarter:2', 'quarter:3', 'quarter:4', 'quarter:5']);
+    expect(zoomStops(range, ALL, WIDE, 'year').map(name)).toEqual(['year:2']);
+    // A pin on a level the range does not have is no pin.
     const short = tree('3m');
-    const fallback = openingView(short, hierarchyLevels(short), 'year', width);
-    expect(levelForScale(fallback.scale, hierarchyLevels(short))).toBe('quarter');
+    expect(zoomStops(short, hierarchyLevels(short), WIDE, 'year')).toEqual(zoomStops(short, hierarchyLevels(short), WIDE));
   });
 
-  it('reveals a period that is off screen and leaves a visible one alone', () => {
-    const periods = tree('2y');
-    const levels = hierarchyLevels(periods);
-    const view = openingView(periods, levels, 'month', width);
-    const months = periodsAt(periods, 'month');
-    expect(revealPeriod(view, months[23]!, periods, width)).toBe(view);
-
-    const revealed = revealPeriod(view, months[0]!, periods, width);
-    const layout = layoutRail(revealed, periods, width);
-    expect(dayToX(months[0]!.startDay, periods, layout)).toBeGreaterThanOrEqual(0);
-    expect(dayToX(months[0]!.spanEndDay + 1, periods, layout)).toBeLessThanOrEqual(width);
-  });
-});
-
-describe('a pinned level', () => {
-  it('holds across the whole zoom range, and Auto follows the scale', () => {
-    const periods = tree('2y');
-    const levels = hierarchyLevels(periods);
-    const width = 1024;
-    const limits = scaleLimits(levels, fitScale(periods, width), width);
-    for (let scale = limits.max; scale >= limits.min; scale *= 0.9) {
-      for (const level of levels) expect(resolveLevel(scale, levels, level)).toBe(level);
-      expect(resolveLevel(scale, levels, null)).toBe(levelForScale(scale, levels));
-    }
-  });
-
-  it('falls back to the coarsest level when the range does not have the pinned one', () => {
-    expect(resolveLevel(5, ['month', 'quarter'], 'year')).toBe('quarter');
-  });
-
-  it('never zooms out past the fit, so zoom only scales the rail', () => {
-    const periods = tree('1y');
-    const levels = hierarchyLevels(periods);
-    const width = 1440;
-    const fit = fitScale(periods, width);
-    const view = openingView(periods, levels, 'month', width);
-    const out = zoomAt(view, 1e-9, 700, periods, width, levels, true);
-    expect(out.scale).toBe(fit);
-    expect(layoutRail(out, periods, width).scale).toBe(fit);
-    const auto = zoomAt(view, 1e-9, 700, periods, width, levels);
-    expect(auto.scale).toBeLessThan(fit);
-    const closer = zoomAt(view, fit * 3, 700, periods, width, levels, true);
-    expect(closer.scale).toBeCloseTo(fit * 3, 9);
+  it('find the stop nearest to a level and count', () => {
+    const stops = zoomStops(tree(), ALL, WIDE);
+    expect(name(stops[nearestStop(stops, 'month', 4)]!)).toBe('month:4');
+    expect(name(stops[nearestStop(stops, 'month', 40)]!)).toBe('month:5');
+    expect(name(stops[nearestStop(stops, 'quarter', 1)]!)).toBe('quarter:2');
+    expect(stopOfLevel(stops, 'quarter', 0)).toBe(4);
+    expect(stopOfLevel(stops, 'quarter', 5.4)).toBe(5);
+    expect(stopOfLevel(stops, 'quarter', 8)).toBe(6);
+    const months = zoomStops(tree(), ALL, WIDE, 'month');
+    expect(stopOfLevel(months, 'quarter', 1)).toBeNull();
+    // A level the list does not have resolves to the stop showing the nearest stretch of time.
+    expect(name(months[nearestStop(months, 'quarter', 1)]!)).toBe('month:3');
   });
 });
 
-describe('zooming keeps the reader in place', () => {
-  it('walks month → quarter → half → year and back to the same month', () => {
-    const periods = tree('1y');
-    const levels = hierarchyLevels(periods);
-    const width = 1440;
-    const october = periodsAt(periods, 'month')[9]!;
-    const focus = anchorDay(october);
-    let view = openingView(periods, levels, 'month', width);
-    const path: string[] = [];
-    const record = () => {
-      const level = levelForScale(view.scale, levels);
-      const id = periodAt(periods, level, focus)!.id;
-      if (path[path.length - 1] !== id) path.push(id);
-    };
-    record();
-    for (let step = 0; step < 80; step += 1) {
-      view = zoomAt(view, view.scale * 0.93, 700, periods, width, levels);
-      record();
+describe('zoom position', () => {
+  const range = tree();
+  const stops = zoomStops(range, ALL, WIDE);
+
+  it('is the index of the stop a view rests on', () => {
+    stops.forEach((stop, index) => {
+      const view = viewAtPosition(stops, index, range.startDay);
+      expect(view).toEqual({ level: stop.level, count: stop.count, nudge: 0, edge: range.startDay });
+      expect(positionOf(stops, view)).toBe(index);
+    });
+  });
+
+  it('round-trips between two stops', () => {
+    for (let position = 0; position <= stops.length - 1; position += 0.07) {
+      const view = viewAtPosition(stops, position, range.startDay);
+      expect(positionOf(stops, view)).toBeCloseTo(position, 9);
     }
-    for (let step = 0; step < 80; step += 1) {
-      view = zoomAt(view, view.scale / 0.93, 700, periods, width, levels);
-      record();
+    expect(positionOf(stops, viewAtPosition(stops, -3, 0))).toBe(0);
+    expect(positionOf(stops, viewAtPosition(stops, 99, 0))).toBe(stops.length - 1);
+  });
+
+  it('shows more time, smoothly, all the way out', () => {
+    let before = 0;
+    let level: HierarchyLevel = 'month';
+    const seen: HierarchyLevel[] = [level];
+    for (let position = 0; position <= stops.length - 1; position += 0.01) {
+      const drawn = drawnZoom(stops, viewAtPosition(stops, position, range.startDay));
+      const months = drawn.count * MONTHS_PER_LEVEL[drawn.level];
+      expect(months).toBeGreaterThanOrEqual(before - 1e-9);
+      // No jump in the time shown, even where the level changes.
+      if (before > 0) expect(months / before).toBeLessThan(1.02);
+      before = months;
+      if (drawn.level !== level) {
+        level = drawn.level;
+        seen.push(level);
+      }
     }
-    const quarter = periodsAt(periods, 'quarter')[3]!.id;
-    const half = periodsAt(periods, 'half')[1]!.id;
-    const year = periodsAt(periods, 'year')[0]!.id;
-    expect(path).toEqual([october.id, quarter, half, year, half, quarter, october.id]);
+    expect(seen).toEqual(ALL);
+  });
+
+  it('swaps the level half-way across a hand-over, with the parent on its children', () => {
+    const at = stops.findIndex((stop) => stop.level === 'quarter') - 1;
+    const justBefore = drawnZoom(stops, viewAtPosition(stops, at + 0.4999, range.startDay));
+    const justAfter = drawnZoom(stops, viewAtPosition(stops, at + 0.5001, range.startDay));
+    expect(justBefore.level).toBe('month');
+    expect(justAfter.level).toBe('quarter');
+    expect(justBefore.count / 3).toBeCloseTo(justAfter.count, 2);
+    const children = layoutLevel('month', justBefore.count, range.startDay, range, WIDE);
+    const parent = layoutLevel('quarter', justAfter.count, range.startDay, range, WIDE);
+    // One quarter card covers its three month cards.
+    expect(parent.slot).toBeCloseTo(children.slot * 3, 0);
+  });
+
+  it('holds a view to what the stops allow', () => {
+    const narrow = zoomStops(range, ALL, 768);
+    expect(resolveView(narrow, { level: 'month', count: 5, nudge: 0, edge: 7 })).toEqual({ level: 'month', count: 3, nudge: 0, edge: 7 });
+    const resting: CardView = { level: 'quarter', count: 3, nudge: 0, edge: 7 };
+    expect(resolveView(stops, resting)).toBe(resting);
+    // Pinned to months, a view on quarters lands on the months showing about as much.
+    const months = zoomStops(range, ALL, WIDE, 'month');
+    expect(resolveView(months, { level: 'quarter', count: 2, nudge: 0, edge: 7 })).toEqual({ level: 'month', count: 5, nudge: 0, edge: 7 });
+    // No hand-over past the last stop.
+    expect(resolveView(months, { level: 'month', count: 5, nudge: 0.3, edge: 7 }).nudge).toBe(0);
+  });
+});
+
+describe('moving the row', () => {
+  const range = tree();
+  const stops = zoomStops(range, ALL, WIDE);
+  const months = periodsAt(range, 'month');
+  const at = (first: number, count = 4): CardView => ({ level: 'month', count, nudge: 0, edge: months[first]!.startDay });
+
+  it('pans one card for one slot of travel and stops at the ends', () => {
+    const view = at(4);
+    const layout = layoutRow(view, range, stops, WIDE);
+    expect(layout.first).toBe(4);
+    expect(layoutRow(panRow(view, layout, layout.slot, range), range, stops, WIDE).first).toBeCloseTo(3, 9);
+    expect(layoutRow(panRow(view, layout, -layout.slot * 2.5, range), range, stops, WIDE).first).toBeCloseTo(6.5, 9);
+    expect(layoutRow(panRow(view, layout, 1e6, range), range, stops, WIDE).first).toBe(0);
+    expect(layoutRow(panRow(view, layout, -1e6, range), range, stops, WIDE).first).toBe(8);
+  });
+
+  it('zooms about the pointer: the day under it stays under it', () => {
+    const view = at(4);
+    const before = layoutRow(view, range, stops, WIDE);
+    const anchorX = 700;
+    const dayAt = (layout: typeof before) => dayOfIndex(range, layout.level, layout.first + (anchorX - layout.pad) / layout.slot);
+    const anchorDay = dayAt(before);
+    for (const position of [1.3, 2.6, 3.2, 3.49, 3.51, 4.4, 5]) {
+      const next = zoomRow(view, position, anchorX, range, stops, WIDE);
+      expect(positionOf(stops, next)).toBeCloseTo(position, 9);
+      const after = layoutRow(next, range, stops, WIDE);
+      if (after.first > 0.001 && after.first < after.total - after.count - 0.001) {
+        // Months differ in length, so allow a day either way across a change of level.
+        expect(Math.abs(dayAt(after) - anchorDay)).toBeLessThan(after.level === before.level ? 0.01 : 1.6);
+      }
+    }
+  });
+
+  it('comes to rest on whole cards at the nearest stop', () => {
+    const drifting: CardView = { level: 'month', count: 3.4, nudge: 0, edge: months[4]!.startDay + 11 };
+    const rest = settleView(drifting, range, stops, WIDE);
+    expect(rest.level).toBe('month');
+    expect(rest.count).toBe(3);
+    expect(rest.nudge).toBe(0);
+    expect(Number.isInteger(layoutRow(rest, range, stops, WIDE).first)).toBe(true);
+    // Past half-way across a hand-over it settles on the level above.
+    const across = viewAtPosition(stops, 3.7, months[4]!.startDay);
+    expect(settleView(across, range, stops, WIDE)).toMatchObject({ level: 'quarter', count: 2, nudge: 0 });
+    expect(settleView(viewAtPosition(stops, 3.3, months[4]!.startDay), range, stops, WIDE)).toMatchObject({ level: 'month', count: 5 });
+  });
+
+  it('keeps a period that is on screen on screen while zooming', () => {
+    const december = months[11]!.startDay + 3;
+    const view = at(8);
+    expect(showsDay(view, december, range, stops, WIDE)).toBe(true);
+    expect(showsDay(at(4), december, range, stops, WIDE)).toBe(false);
+    // Zooming in about a point near the left edge would push December off the right.
+    const zoomed = zoomRow(view, 0, 80, range, stops, WIDE);
+    expect(showsDay(zoomed, december, range, stops, WIDE)).toBe(false);
+    const kept = keepDayInView(zoomed, december, range, stops, WIDE);
+    expect(showsDay(kept, december, range, stops, WIDE)).toBe(true);
+    expect(positionOf(stops, kept)).toBe(0);
+    // Nothing moves when the period is already in view, at any level.
+    expect(keepDayInView(view, december, range, stops, WIDE)).toBe(view);
+    const quarters = viewAtPosition(stops, 5, range.startDay);
+    expect(keepDayInView(quarters, range.startDay + 40, range, stops, WIDE)).toBe(quarters);
+    expect(showsDay(keepDayInView(quarters, december, range, stops, WIDE), december, range, stops, WIDE)).toBe(true);
+  });
+
+  it('shifts just far enough to show a period', () => {
+    expect(revealIndex(4, 4, 5)).toBe(4);
+    expect(revealIndex(4, 4, 2)).toBe(2);
+    expect(revealIndex(4, 4, 9)).toBe(6);
+    const view = at(4);
+    expect(revealPeriod(view, months[6]!, range, stops, WIDE)).toBe(view);
+    expect(layoutRow(revealPeriod(view, months[1]!, range, stops, WIDE), range, stops, WIDE).first).toBe(1);
+    expect(layoutRow(revealPeriod(view, months[11]!, range, stops, WIDE), range, stops, WIDE).first).toBe(8);
+    // A period of another level is not this row's to show.
+    expect(revealPeriod(view, periodsAt(range, 'quarter')[0]!, range, stops, WIDE)).toBe(view);
+  });
+
+  it('opens on the most recent periods at the level asked for', () => {
+    const opening = openingView(range, ALL, 'month', WIDE);
+    expect(opening).toMatchObject({ level: 'month', count: 4, nudge: 0 });
+    const layout = layoutRow(opening, range, stops, WIDE);
+    expect(layout.first + layout.count).toBe(layout.total);
+    expect(openingView(range, ALL, 'quarter', WIDE).level).toBe('quarter');
+    // Three months have no years, so the coarsest level they do have stands in.
+    const short = tree('3m');
+    expect(openingView(short, hierarchyLevels(short), 'year', WIDE).level).toBe('quarter');
+    expect(openingView(range, ALL, 'month', WIDE, 'half')).toMatchObject({ level: 'half', count: 2 });
+  });
+});
+
+describe('keeping the place', () => {
+  it('keeps the selected period on screen through every stop, out and back', () => {
+    for (const preset of ['1y', '2y'] as const) {
+      const range = tree(preset);
+      const levels = hierarchyLevels(range);
+      for (const width of [768, 1024, 1440, 1920]) {
+        const stops = zoomStops(range, levels, width);
+        const months = periodsAt(range, 'month');
+        for (const focusAt of [0, 5, months.length - 1]) {
+          const focusDay = months[focusAt]!.startDay + 9;
+          let view = revealPeriod(openingView(range, levels, 'month', width), months[focusAt]!, range, stops, width);
+          const start = Math.round(positionOf(stops, view));
+          const path = [
+            ...stops.map((_, index) => index).filter((index) => index > start),
+            ...stops.map((_, index) => index).reverse().filter((index) => index >= start).slice(1),
+          ];
+          for (const index of path) {
+            view = viewOnStop(view, stops[index]!, focusDay, range, stops, width);
+            const layout = layoutRow(view, range, stops, width);
+            const where = `${preset} at ${width}, month ${focusAt}, stop ${name(stops[index]!)}`;
+            expect(layout.level, where).toBe(stops[index]!.level);
+            expect(Number.isInteger(layout.first), where).toBe(true);
+            const focus = periodsAt(range, layout.level).indexOf(periodAt(range, layout.level, focusDay)!);
+            expect(focus, where).toBeGreaterThanOrEqual(layout.first);
+            expect(focus, where).toBeLessThan(layout.first + layout.count);
+          }
+          expect(Math.round(positionOf(stops, view))).toBe(start);
+        }
+      }
+    }
+  });
+
+  it('keeps the middle of the row when the selected period is out of sight', () => {
+    const range = tree('2y');
+    const stops = zoomStops(range, ALL, WIDE);
+    const months = periodsAt(range, 'month');
+    const view: CardView = { level: 'month', count: 4, nudge: 0, edge: months[2]!.startDay };
+    const next = viewOnStop(view, stops[nearestStop(stops, 'quarter', 2)]!, months[20]!.startDay, range, stops, WIDE);
+    const layout = layoutRow(next, range, stops, WIDE);
+    const middle = dayOfIndex(range, 'month', 4);
+    expect(dayOfIndex(range, layout.level, layout.first)).toBeLessThanOrEqual(middle);
+    expect(dayOfIndex(range, layout.level, layout.first + layout.count)).toBeGreaterThan(middle);
+  });
+
+  it('finds the parent and the child a period shares its place with', () => {
+    const range = tree();
+    const month = periodsAt(range, 'month')[7]!;
+    const quarter = relatedPeriod(range, month, 'quarter')!;
+    expect(quarter.level).toBe('quarter');
+    expect(month.startDay).toBeGreaterThanOrEqual(quarter.startDay);
+    expect(month.spanEndDay).toBeLessThanOrEqual(quarter.spanEndDay);
+    expect(relatedPeriod(range, quarter, 'year')!.level).toBe('year');
+  });
+
+  it('has no hierarchy for a custom range', () => {
+    const custom = buildPeriodTree({ kind: 'custom', start: '2026-09-14', end: '2026-11-02' }, { today: TODAY });
+    expect(hierarchyLevels(custom)).toEqual([]);
+    expect(hierarchyLevels(tree())).toEqual(ALL);
+    expect(hierarchyLevels(tree('3m'))).toEqual(['month', 'quarter']);
   });
 });

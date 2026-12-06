@@ -57,7 +57,7 @@ describe('demonstration summaries', () => {
     const tree = buildPeriodTree({ kind: 'preset', preset: '1y' }, { today });
     for (const dataset of DATASETS) {
       for (const period of tree.byId.values()) {
-        const { metrics, activity, empty } = composeSummary(dataset, period, isoToDay(today));
+        const { metrics, empty } = composeSummary(dataset, period, isoToDay(today));
         if (empty) continue;
         const bands = metrics!.sentiment!.distribution!;
         expect(bands.reduce((sum, band) => sum + band.share, 0)).toBeCloseTo(1, 9);
@@ -75,7 +75,9 @@ describe('demonstration summaries', () => {
         const shares = metrics!.themes!.map((theme) => theme.share!);
         expect(shares.reduce((sum, share) => sum + share, 0)).toBeLessThanOrEqual(1 + 1e-9);
         expect([...shares].sort((a, b) => b - a)).toEqual(shares);
-        expect(activity).toBeGreaterThan(0);
+        expect(metrics!.trend!.points.length).toBeGreaterThanOrEqual(2);
+        expect(Math.max(...metrics!.trend!.points)).toBeGreaterThan(0);
+        expect(metrics!.stats!.map((stat) => stat.icon)).toEqual(['notes', 'people', 'places']);
       }
     }
   });

@@ -1,12 +1,21 @@
 import '@fontsource-variable/archivo/standard.css';
+import '@fontsource-variable/source-serif-4/opsz.css';
 import './strata-timeline.css';
 
 import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Brush } from './components/Brush';
-import { LevelSwitch, OptionsMenu, RangeControl, ZoomButtons } from './components/Controls';
-import { Rail } from './components/Rail';
-import { SummaryPanel } from './components/SummaryPanel';
-import { DEFAULT_OPTIONS, useElementWidth, usePrefersReducedMotion, useStoredOptions, useSummaries } from './hooks';
+import { CardRow, type RowGeometry } from './components/CardRow';
+import { LevelSwitch, OptionsMenu, RangeControl, ZoomControl } from './components/Controls';
+import { DetailPanel } from './components/DetailPanel';
+import { Timeline } from './components/Timeline';
+import {
+  DEFAULT_OPTIONS,
+  useElementWidth,
+  usePrefersReducedMotion,
+  useStableCallback,
+  useStoredOptions,
+  useSummaries,
+} from './hooks';
 import { type IsoDate, civilFromDay, clamp, dayToIso, isoToDay, monthIndex, monthStartDay, todayIso } from './lib/dates';
 import { formatPeriod } from './lib/format';
 import {
@@ -14,27 +23,32 @@ import {
   type Period,
   type PeriodLevel,
   type RangeValue,
-  ancestorsOf,
   anchorDay,
   buildPeriodTree,
-  descendantsOf,
   periodAt,
   periodsAt,
 } from './lib/periods';
 import {
-  type RailView,
-  dayToX,
-  fitScale,
+  CARD_GAP,
+  type CardView,
+  type ZoomStop,
+  dayOfIndex,
   hierarchyLevels,
-  layoutRail,
-  levelForScale,
+  keepDayInView,
+  layoutRow,
   openingView,
-  panBy,
-  resolveLevel,
+  panRow,
+  positionOf,
+  resolveView,
   revealPeriod,
-  scaleForLevel,
-  scaleLimits,
-  zoomAt,
+  rowPadding,
+  settleView,
+  showsDay,
+  stopOfLevel,
+  viewAtPosition,
+  viewOnStop,
+  zoomRow,
+  zoomStops,
 } from './lib/zoom';
 import { defaultPanels } from './panels';
 import type {
@@ -47,7 +61,7 @@ import type {
 } from './types';
 
 export interface StrataTimelineProps {
-  /** Asks the host for the summaries of the periods on screen. */
+  /** Asks the host for the summaries of the periods in the range. */
   onRequestSummaries: SummaryLoader;
   /** The reader's current date. Defaults to the device's local date. */
   today?: IsoDate;
@@ -66,8 +80,8 @@ export interface StrataTimelineProps {
   sourceId?: string;
   onSourceChange?(id: string): void;
   /**
-   * The panels of the summary area, in order. Defaults to `defaultPanels`;
-   * pass your own list to reorder, leave out or add to them.
+   * The panels of the selected period's detail, in order. Defaults to
+   * `defaultPanels`; pass your own list to reorder, leave out or add to them.
    */
   panels?: TimelinePanel[];
   /** Colour and type tokens, for a palette other than the default. */
@@ -91,46 +105,47 @@ const TOKEN_PROPERTIES: Record<keyof TimelineTokens, string> = {
   onAccent: '--strata-on-accent',
   accentWash: '--strata-accent-wash',
   accentLine: '--strata-accent-line',
+  positive: '--strata-positive',
+  mixed: '--strata-mixed',
+  negative: '--strata-negative',
   font: '--strata-font',
+  fontDisplay: '--strata-font-display',
 };
 
 const DEFAULT_LABELS: TimelineLabels = {
   levels: { month: 'Month', quarter: 'Quarter', half: 'Half-year', year: 'Year', custom: 'Custom range' },
   levelsPlural: { month: 'Months', quarter: 'Quarters', half: 'Half-years', year: 'Years' },
-  sentimentLow: 'Negative',
-  sentimentHigh: 'Positive',
+  tones: { positive: 'Positive', mixed: 'Mixed', negative: 'Negative' },
 };
 
 const DEFAULT_RANGE: RangeValue = { kind: 'preset', preset: '1y' };
 
+/** How long the row takes to travel to a view it was sent to. */
+const GLIDE_MS = 340;
+
 interface State {
   range: RangeValue;
-  /** Where the rail is. Null means the opening view for the current range and width. */
-  view: RailView | null;
+  /** Where the row is. Null means the opening view for the current range and width. */
+  view: CardView | null;
   /** The reader's place in time. Null means the most recent period. */
   focusDay: number | null;
   /** The level the reader pinned. Null is Auto: zoom decides the level. */
   pin: HierarchyLevel | null;
-  /** A level kept in place after returning to Auto, while the rail travels to a zoom that agrees with it. */
-  hold: HierarchyLevel | null;
 }
 
 type Action =
   | { type: 'range'; range: RangeValue }
-  | { type: 'view'; view: RailView }
+  | { type: 'view'; view: CardView }
   | { type: 'focus'; day: number }
-  | { type: 'pin'; pin: HierarchyLevel | null; hold?: HierarchyLevel }
-  | { type: 'release' }
+  | { type: 'pin'; pin: HierarchyLevel | null }
   | { type: 'reopen' };
 
 function reducer(state: State, action: Action): State {
   switch (action.type) {
     case 'range':
-      return { ...state, range: action.range, view: null, focusDay: null, hold: null };
+      return { ...state, range: action.range, view: null, focusDay: null };
     case 'pin':
-      return { ...state, pin: action.pin, hold: action.hold ?? null };
-    case 'release':
-      return state.hold ? { ...state, hold: null } : state;
+      return { ...state, pin: action.pin };
     case 'view':
       return { ...state, view: action.view };
     case 'focus':
@@ -142,8 +157,10 @@ function reducer(state: State, action: Action): State {
 
 /**
  * A full-viewport timeline of period summaries. Months roll up into quarters,
- * half-years and years; the rail at the bottom pans and zooms, and zooming
- * changes the level the reader is looking at unless they pin one.
+ * half-years and years. The periods of one level sit side by side as cards;
+ * zooming out fits more of them and then swaps them for the level above,
+ * unless the reader pins a level. A line along the bottom shows the whole
+ * range and which part of it the cards are showing.
  */
 export function StrataTimeline({
   onRequestSummaries,
@@ -168,20 +185,18 @@ export function StrataTimeline({
   const todayDay = isoToDay(today);
   const labels = useMemo<TimelineLabels>(
     () => ({
-      ...DEFAULT_LABELS,
-      ...labelsProp,
       levels: { ...DEFAULT_LABELS.levels, ...labelsProp?.levels },
       levelsPlural: { ...DEFAULT_LABELS.levelsPlural, ...labelsProp?.levelsPlural },
+      tones: { ...DEFAULT_LABELS.tones, ...labelsProp?.tones },
     }),
     [labelsProp],
   );
 
   const [options, setOptions] = useStoredOptions(storageKey, { ...DEFAULT_OPTIONS, ...defaultOptions });
   const reducedMotion = usePrefersReducedMotion();
-  const [state, dispatch] = useReducer(reducer, { range: defaultRange, view: null, focusDay: null, pin: null, hold: null });
+  const [state, dispatch] = useReducer(reducer, { range: defaultRange, view: null, focusDay: null, pin: null });
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
-  const railAreaRef = useRef<HTMLDivElement>(null);
-  const width = useElementWidth(railAreaRef);
+  const width = useElementWidth(root);
 
   const tree = useMemo(
     () =>
@@ -198,121 +213,108 @@ export function StrataTimeline({
   const hasHierarchy = levels.length > 0;
   // A pin only holds while the range has that level; otherwise zoom decides, as in Auto.
   const pin = state.pin && levels.includes(state.pin) ? state.pin : null;
-  const lock = pin ?? (state.hold && levels.includes(state.hold) ? state.hold : null);
+  const stops = useMemo(
+    () => (hasHierarchy && width > 0 ? zoomStops(tree, levels, width, pin) : []),
+    [hasHierarchy, tree, levels, width, pin],
+  );
+  const view =
+    stops.length > 0
+      ? resolveView(stops, state.view ?? openingView(tree, levels, options.openingLevel, width, pin))
+      : null;
+  const layout = view ? layoutRow(view, tree, stops, width) : null;
   const opening = pin ?? options.openingLevel;
-  const view = hasHierarchy && width > 0 ? (state.view ?? openingView(tree, levels, opening, width)) : null;
   const fallbackLevel: PeriodLevel = hasHierarchy
     ? levels.includes(opening)
       ? opening
       : levels[levels.length - 1]!
     : 'custom';
-  const activeLevel: PeriodLevel = view ? resolveLevel(view.scale, levels, lock) : fallbackLevel;
+  const activeLevel: PeriodLevel = layout ? layout.level : fallbackLevel;
   const focusDay = state.focusDay ?? tree.endDay;
   const selected = periodAt(tree, activeLevel, focusDay)!;
-
-  const lineage = useMemo(() => {
-    const ids = new Set<string>();
-    for (const period of ancestorsOf(tree, selected.id)) ids.add(period.id);
-    for (const period of descendantsOf(tree, selected.id)) ids.add(period.id);
-    return ids;
-  }, [tree, selected.id]);
+  const position = view ? positionOf(stops, view) : 0;
 
   // Gestures and animation frames arrive between renders, so they read and write the view here.
-  const live = useRef<RailView | null>(view);
+  const live = useRef<CardView | null>(view);
+  const liveStops = useRef<ZoomStop[]>(stops);
   useLayoutEffect(() => {
     live.current = view;
+    liveStops.current = stops;
   });
   const motion = useRef<number | null>(null);
-  /** Finishes a glide that has work to do on arrival, when something cuts it short. */
-  const arrive = useRef<(() => void) | null>(null);
-  /** The level a glide is on its way to, so a second key press continues from there and not from mid-air. */
-  const heading = useRef<HierarchyLevel | null>(null);
+  /** The view a glide is on its way to, so a second step continues from there and not from mid-air. */
+  const heading = useRef<CardView | null>(null);
   /** Set while a key press is handled: the keyboard is used in quick succession, so it does not wait for travel. */
   const instant = useRef(false);
   const stopMotion = () => {
     if (motion.current !== null) cancelAnimationFrame(motion.current);
     motion.current = null;
     heading.current = null;
-    const finish = arrive.current;
-    arrive.current = null;
-    finish?.();
   };
   useEffect(() => stopMotion, []);
 
-  const setView = (next: RailView) => {
+  const setView = (next: CardView) => {
     live.current = next;
     dispatch({ type: 'view', view: next });
   };
 
-  const pan = (deltaX: number) => {
-    if (live.current) setView(panBy(live.current, deltaX, tree, width));
-  };
-
-  const zoom = (factor: number, anchorX: number) => {
-    const current = live.current;
-    if (current) setView(zoomAt(current, current.scale * factor, anchorX, tree, width, levels, pin !== null));
-  };
-
-  /** Lets a flick carry the rail on, slowing to a stop. */
-  const fling = (velocity: number) => {
-    if (reducedMotion) return;
-    stopMotion();
-    let speed = velocity;
-    let last = performance.now();
-    const frame = (now: number) => {
-      const current = live.current;
-      if (!current) return;
-      const elapsed = Math.min(now - last, 40);
-      last = now;
-      const next = panBy(current, speed * elapsed, tree, width);
-      speed *= Math.exp(-elapsed / 300);
-      const stalled = next.center === current.center;
-      setView(next);
-      motion.current = Math.abs(speed) > 0.02 && !stalled ? requestAnimationFrame(frame) : null;
-    };
-    motion.current = requestAnimationFrame(frame);
-  };
-
   /**
-   * Moves the rail to a view, travelling there unless the reader prefers
-   * reduced motion. `onArrive` runs once the rail is at the target, however it gets there.
-   * Returns whether the rail is travelling.
+   * Moves the row to a resting view, travelling there unless the reader
+   * prefers reduced motion. `through` is the list of stops the travel is
+   * measured in, when it is not the one on screen.
    */
-  const glideTo = (target: RailView, onArrive?: () => void): boolean => {
+  const glideTo = (target: CardView, through: ZoomStop[] = liveStops.current) => {
     stopMotion();
-    const from = live.current;
-    if (!from || reducedMotion || instant.current) {
+    liveStops.current = through;
+    const from = live.current ? resolveView(through, live.current) : null;
+    const start = from ? positionOf(through, from) : 0;
+    const end = positionOf(through, target);
+    if (!from || reducedMotion || instant.current || (start === end && from.edge === target.edge)) {
       setView(target);
-      onArrive?.();
-      return false;
+      return;
     }
-    if (onArrive) {
-      arrive.current = () => {
-        setView(target);
-        onArrive();
-      };
-    }
+    heading.current = target;
     const started = performance.now();
-    const logFrom = Math.log(from.scale);
-    const logTo = Math.log(target.scale);
     const frame = (now: number) => {
-      const t = Math.min((now - started) / 300, 1);
+      const t = Math.min((now - started) / GLIDE_MS, 1);
       const eased = 1 - (1 - t) ** 4;
-      setView({
-        scale: Math.exp(logFrom + (logTo - logFrom) * eased),
-        center: from.center + (target.center - from.center) * eased,
-      });
       if (t < 1) {
+        setView(viewAtPosition(through, start + (end - start) * eased, from.edge + (target.edge - from.edge) * eased));
         motion.current = requestAnimationFrame(frame);
       } else {
         motion.current = null;
         heading.current = null;
-        arrive.current = null;
-        onArrive?.();
+        setView(target);
       }
     };
     motion.current = requestAnimationFrame(frame);
-    return true;
+  };
+
+  const pan = (deltaX: number) => {
+    const current = live.current;
+    if (current) setView(panRow(current, layoutRow(current, tree, stops, width), deltaX, tree));
+  };
+
+  /**
+   * Zooms about the pointer. A selected period that is on screen stays on
+   * screen, so zooming out and back in returns to it and not to wherever the
+   * pointer happened to be.
+   */
+  const zoomBy = (steps: number, anchorX: number) => {
+    const current = live.current;
+    if (!current) return;
+    const next = zoomRow(current, positionOf(stops, current) + steps, anchorX, tree, stops, width);
+    setView(showsDay(current, focusDay, tree, stops, width) ? keepDayInView(next, focusDay, tree, stops, width) : next);
+  };
+
+  /** A gesture ended: come to rest on whole cards, carrying on a little in the direction of a flick. */
+  const release = (velocity: number) => {
+    const current = live.current;
+    if (!current) return;
+    const carried =
+      Math.abs(velocity) > 0.08 && !reducedMotion
+        ? panRow(current, layoutRow(current, tree, stops, width), velocity * 220, tree)
+        : current;
+    glideTo(settleView(carried, tree, stops, width));
   };
 
   /** Runs a keyboard action without travel. */
@@ -327,29 +329,27 @@ export function StrataTimeline({
 
   /** Selects a period and brings it into view. `pinTo` is the level mode to end up in. */
   const goTo = (period: Period, pinTo: HierarchyLevel | null) => {
+    const base = heading.current ?? live.current;
     stopMotion();
     // Keep the reader's day when the period contains it, so stepping back down returns to the same place.
     const keepsPlace = focusDay >= period.startDay && focusDay <= period.spanEndDay;
-    dispatch({ type: 'focus', day: keepsPlace ? focusDay : anchorDay(period) });
+    const day = keepsPlace ? focusDay : anchorDay(period);
+    dispatch({ type: 'focus', day });
     if (pinTo !== pin) dispatch({ type: 'pin', pin: pinTo });
     onSelect?.(period);
-    const current = live.current;
-    if (!current || period.level === 'custom') return;
-    const scale =
-      period.level === activeLevel ? current.scale : scaleForLevel(period.level, levels, fitScale(tree, width));
-    const layout = layoutRail(current, tree, width);
-    const middle = (dayToX(period.startDay, tree, layout) + dayToX(period.spanEndDay + 1, tree, layout)) / 2;
-    const zoomed = zoomAt(current, scale, clamp(middle, 0, width), tree, width, levels, pinTo !== null);
-    const target = revealPeriod(zoomed, period, tree, width);
-    if ((target.scale !== current.scale || target.center !== current.center) && glideTo(target)) {
-      heading.current = period.level;
-    }
+    if (!base || period.level === 'custom') return;
+    const through = pinTo === pin ? stops : zoomStops(tree, levels, width, pinTo);
+    const from = resolveView(through, base);
+    const at = positionOf(through, from);
+    const index = stopOfLevel(through, period.level, at) ?? Math.round(at);
+    const onStop = viewOnStop(from, through[index]!, day, tree, through, width);
+    glideTo(revealPeriod(onStop, period, tree, through, width), through);
   };
 
   /** While a level is pinned, choosing a period at another level moves the pin there. */
-  const selectPeriod = (period: Period) => {
+  const selectPeriod = useStableCallback((period: Period) => {
     goTo(period, pin !== null && period.level !== 'custom' ? period.level : null);
-  };
+  });
 
   /** Level mode: Auto hands the level back to zoom; a level pins it. */
   const setLevelMode = (mode: HierarchyLevel | 'auto') => {
@@ -359,22 +359,14 @@ export function StrataTimeline({
       return;
     }
     if (pin === null) return;
-    stopMotion();
-    const current = live.current;
-    if (!current || levelForScale(current.scale, levels) === pin) {
-      dispatch({ type: 'pin', pin: null });
-      return;
-    }
-    // Auto at once, but stay on this level: hold it while the rail travels to a zoom at which Auto would choose it.
-    dispatch({ type: 'pin', pin: null, hold: pin });
-    const layout = layoutRail(current, tree, width);
-    const middle = (dayToX(selected.startDay, tree, layout) + dayToX(selected.spanEndDay + 1, tree, layout)) / 2;
-    const scale = scaleForLevel(pin, levels, fitScale(tree, width));
-    glideTo(zoomAt(current, scale, clamp(middle, 0, width), tree, width, levels), () => dispatch({ type: 'release' }));
+    // Auto keeps the level on screen; only the number of cards may have to change.
+    goTo(selected, null);
   };
 
+  const levelInHand = (): PeriodLevel => heading.current?.level ?? selected.level;
+
   const stepPeriod = (step: -1 | 1 | 'first' | 'last') => {
-    const level = heading.current ?? selected.level;
+    const level = levelInHand();
     const from = periodAt(tree, level, focusDay) ?? selected;
     const siblings = periodsAt(tree, level);
     const at = siblings.findIndex((period) => period.id === from.id);
@@ -384,21 +376,46 @@ export function StrataTimeline({
   };
 
   const stepLevel = (step: -1 | 1) => {
-    const level = heading.current ?? selected.level;
+    const level = levelInHand();
     if (level === 'custom') return;
     const target = levels[levels.indexOf(level) + step];
     const period = target ? periodAt(tree, target, focusDay) : null;
     if (period) selectPeriod(period);
   };
 
+  /** Moves the zoom to a stop, keeping the selected period where it is when it is on screen. */
+  const zoomTo = (index: number) => {
+    const base = heading.current ?? live.current;
+    const stop = stops[clamp(index, 0, stops.length - 1)];
+    if (!base || !stop) return;
+    glideTo(viewOnStop(base, stop, focusDay, tree, stops, width));
+  };
+
   const zoomStep = (direction: 'in' | 'out') => {
-    const current = live.current;
-    if (!current) return;
-    const layout = layoutRail(current, tree, width);
-    const middle = (dayToX(selected.startDay, tree, layout) + dayToX(selected.spanEndDay + 1, tree, layout)) / 2;
-    const anchorX = middle >= 0 && middle <= width ? middle : width / 2;
-    const scale = current.scale * (direction === 'in' ? 1.7 : 1 / 1.7);
-    glideTo(zoomAt(current, scale, anchorX, tree, width, levels, pin !== null));
+    const base = heading.current ?? live.current;
+    if (base) zoomTo(Math.round(positionOf(stops, base)) + (direction === 'in' ? -1 : 1));
+  };
+
+  /** Shows the cards before or after the ones on screen. */
+  const page = (direction: -1 | 1) => {
+    const base = heading.current ?? live.current;
+    if (!base) return;
+    const now = layoutRow(base, tree, stops, width);
+    const count = Math.round(now.count);
+    const first = clamp(Math.round(now.first) + direction * count, 0, Math.max(now.total - count, 0));
+    glideTo({ ...settleView(base, tree, stops, width), edge: dayOfIndex(tree, now.level, first) });
+  };
+
+  /** The window on the timeline was dragged: follow it, cards and all. */
+  const moveWindow = (first: number, count: number) => {
+    if (!layout) return;
+    setView({ level: layout.level, count, nudge: 0, edge: dayOfIndex(tree, layout.level, first) });
+  };
+
+  const stepWindow = (first: number, count: number) => {
+    if (!layout) return;
+    stopMotion();
+    setView({ level: layout.level, count, nudge: 0, edge: dayOfIndex(tree, layout.level, first) });
   };
 
   const changeRange = (range: RangeValue) => {
@@ -415,45 +432,41 @@ export function StrataTimeline({
     }
   };
 
-  const fit = view ? fitScale(tree, width) : 0;
-  const limits = view ? scaleLimits(levels, fit, width) : null;
-  const floor = limits ? (pin ? Math.max(limits.min, fit) : limits.min) : 0;
+  const pad = rowPadding(width);
   const style = useMemo(() => {
-    const properties: Record<string, string> = {};
+    const properties: Record<string, string> = { '--pad': `${pad}px` };
     for (const [name, value] of Object.entries(tokens ?? {})) {
       if (value) properties[TOKEN_PROPERTIES[name as keyof TimelineTokens]] = value;
     }
     return properties as CSSProperties;
-  }, [tokens]);
+  }, [tokens, pad]);
   const minDate =
     minDateProp ??
     dayToIso(monthStartDay(monthIndex(civilFromDay(todayDay).year, civilFromDay(todayDay).month) - 23));
 
+  // A custom range is one period, so its card has the row to itself.
+  const geometry: RowGeometry = layout ?? {
+    pad,
+    slot: Math.max(width - pad * 2, 1) + CARD_GAP,
+    cardWidth: Math.max(width - pad * 2, 1),
+    first: 0,
+    count: 1,
+    total: 1,
+  };
+  const levelCounts = stops.filter((stop) => stop.level === activeLevel).map((stop) => stop.count);
+  const windowLimits =
+    levelCounts.length > 0 ? { min: Math.min(...levelCounts), max: Math.max(...levelCounts) } : { min: 1, max: 1 };
+  const shownCount = layout ? Math.round(layout.count) : 1;
+  const zoomText =
+    layout && activeLevel !== 'custom'
+      ? `${shownCount} ${(shownCount === 1 ? labels.levels[activeLevel] : labels.levelsPlural[activeLevel]).toLowerCase()}`
+      : '';
+
   const classes = ['strata', className].filter(Boolean).join(' ');
 
   return (
-    <div
-      ref={setRoot}
-      className={classes}
-      style={style}
-      data-theme={options.theme}
-      data-density={options.density}
-      data-depth={options.depth && !reducedMotion ? 'on' : 'off'}
-    >
-      <div className="strata-stage">
-        <SummaryPanel
-          tree={tree}
-          period={selected}
-          summaries={summaries}
-          panels={panels}
-          labels={labels}
-          locale={locale}
-          showMeasures={options.showMeasures}
-          onSelect={selectPeriod}
-        />
-      </div>
-
-      <div className="strata-controls" role="toolbar" aria-label="Timeline controls">
+    <div ref={setRoot} className={classes} style={style} data-theme={options.theme} data-density={options.density}>
+      <div className="strata-toolbar" role="toolbar" aria-label="Timeline controls">
         <RangeControl
           range={state.range}
           today={today}
@@ -469,18 +482,19 @@ export function StrataTimeline({
           labels={labels}
           onChange={setLevelMode}
         />
-        <div className="strata-controls-end">
-          <ZoomButtons
-            canZoomIn={Boolean(view && limits && view.scale < limits.max * 0.999)}
-            canZoomOut={Boolean(view && limits && view.scale > floor * 1.001)}
-            onZoom={zoomStep}
+        <div className="strata-toolbar-end">
+          <ZoomControl
+            position={position}
+            last={stops.length - 1}
+            valueText={zoomText}
+            onStep={zoomStep}
+            onChange={zoomTo}
           />
           <OptionsMenu
             options={options}
             labels={labels}
             sources={sources}
             sourceId={sourceId}
-            reducedMotion={reducedMotion}
             container={root}
             onChange={changeOptions}
             onSourceChange={(id) => onSourceChange?.(id)}
@@ -488,43 +502,77 @@ export function StrataTimeline({
         </div>
       </div>
 
-      <div ref={railAreaRef} className="strata-rail-area">
-        {view && selected.level !== 'custom' ? (
-          <Rail
-            tree={tree}
-            levels={levels}
-            view={view}
-            width={width}
-            activeLevel={selected.level}
-            pinned={lock !== null}
-            selected={selected}
-            lineage={lineage}
-            todayDay={todayDay}
-            summaries={summaries}
-            locale={locale}
-            labels={labels}
-            onGestureStart={stopMotion}
-            onPan={pan}
-            onZoom={zoom}
-            onFling={fling}
-            onSelect={selectPeriod}
-            onStepPeriod={(step) => fromKeys(() => stepPeriod(step))}
-            onStepLevel={(step) => fromKeys(() => stepLevel(step))}
-            onZoomStep={(direction) => fromKeys(() => zoomStep(direction))}
-          />
-        ) : null}
-        {state.range.kind === 'custom' ? (
-          <Brush
-            minDay={isoToDay(minDate)}
-            maxDay={todayDay}
-            startDay={selected.startDay}
-            endDay={selected.endDay}
-            width={width}
-            locale={locale}
-            onCommit={(start, end) => changeRange({ kind: 'custom', start: dayToIso(start), end: dayToIso(end) })}
-          />
-        ) : null}
+      <div className="strata-main" data-detail={options.showDetail ? 'open' : 'closed'}>
+        <CardRow
+          tree={tree}
+          level={activeLevel}
+          geometry={geometry}
+          edge={view?.edge ?? tree.startDay}
+          width={width}
+          selected={selected}
+          summaries={summaries}
+          showMeasures={options.showMeasures}
+          reducedMotion={reducedMotion}
+          labels={labels}
+          locale={locale}
+          onGestureStart={stopMotion}
+          onPan={pan}
+          onZoom={zoomBy}
+          onRelease={release}
+          onSelect={selectPeriod}
+          onPage={page}
+          onStepPeriod={(step) => fromKeys(() => stepPeriod(step))}
+          onStepLevel={(step) => fromKeys(() => stepLevel(step))}
+          onZoomStep={(direction) => fromKeys(() => zoomStep(direction))}
+        />
+        <DetailPanel
+          tree={tree}
+          period={selected}
+          summaries={summaries}
+          panels={panels}
+          labels={labels}
+          locale={locale}
+          showMeasures={options.showMeasures}
+          open={options.showDetail}
+          onToggle={(showDetail) => changeOptions({ showDetail })}
+          onSelect={selectPeriod}
+        />
       </div>
+
+      {layout && selected.level !== 'custom' ? (
+        <Timeline
+          tree={tree}
+          level={layout.level}
+          geometry={geometry}
+          limits={windowLimits}
+          width={width}
+          selected={selected}
+          summaries={summaries}
+          labels={labels}
+          locale={locale}
+          onGestureStart={stopMotion}
+          onPan={pan}
+          onZoom={zoomBy}
+          onRelease={release}
+          onSelect={selectPeriod}
+          onStepPeriod={(step) => fromKeys(() => stepPeriod(step))}
+          onWindowChange={moveWindow}
+          onWindowRelease={() => release(0)}
+          onWindowStep={stepWindow}
+        />
+      ) : null}
+      {state.range.kind === 'custom' ? (
+        <Brush
+          minDay={isoToDay(minDate)}
+          maxDay={todayDay}
+          startDay={selected.startDay}
+          endDay={selected.endDay}
+          width={width}
+          pad={pad}
+          locale={locale}
+          onCommit={(start, end) => changeRange({ kind: 'custom', start: dayToIso(start), end: dayToIso(end) })}
+        />
+      ) : null}
 
       <p className="strata-sr-only" role="status">
         {labels.levels[selected.level]}: {formatPeriod(selected, { locale })}

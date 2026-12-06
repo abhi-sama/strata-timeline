@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { HierarchyLevel, Period, PeriodLevel, PeriodTree, RangeValue } from './lib/periods';
+import type { Tone } from './lib/sentiment';
 
 export type { IsoDate } from './lib/dates';
 export type {
@@ -12,7 +13,12 @@ export type {
   RangeValue,
 } from './lib/periods';
 
+export type { Tone } from './lib/sentiment';
+
 export type Trend = 'up' | 'down' | 'flat';
+
+/** The icons a count can be drawn with. Anything else can be passed as a node. */
+export type FigureIcon = 'notes' | 'people' | 'places' | 'messages' | 'calendar' | 'chart';
 
 /** A labelled value, optionally with its change against the previous period. */
 export interface Figure {
@@ -20,21 +26,28 @@ export interface Figure {
   value: number | string;
   /** Change against the previous period as a fraction: 0.12 is up 12%. */
   change?: number;
+  /** Drawn beside the value on a card: one of the built-in icons, or a node of your own. */
+  icon?: FigureIcon | ReactNode;
 }
 
-/** Optional measures shown beside a summary. Every part is independent. */
+/** Optional measures shown on a period's card and in its detail. Every part is independent. */
 export interface PeriodMetrics {
   /** A short row of headline counts. */
   stats?: Figure[];
   sentiment?: {
     /** Where the period sits between negative (-1) and positive (+1). */
     score: number;
+    /** The words for this sentiment, such as "Cautiously positive". Defaults to the tone's name. */
     label?: string;
-    /** How the period divides across named bands, lowest band first. Shares are 0 to 1. */
+    /** The colour family. Defaults to the score: positive from +0.15, negative from -0.15, mixed between. */
+    tone?: Tone;
+    /** How the period divides across named bands, most negative band first. Shares are 0 to 1. */
     distribution?: { label: string; share: number }[];
   };
-  /** Volume over the period, drawn as a column chart. */
+  /** Volume over the period, drawn as a column chart in the detail. */
   series?: { label: string; points: { label: string; value: number }[] };
+  /** A finer curve of the same volume for the card's sparkline. Defaults to the series. */
+  trend?: { label?: string; points: number[] };
   /** Key themes with their share (0 to 1) and direction of change. */
   themes?: { label: string; share?: number; trend?: Trend }[];
   /** Groups of labelled figures, each under its own title. */
@@ -57,8 +70,6 @@ export interface PeriodSummary {
    */
   empty?: boolean;
   metrics?: PeriodMetrics;
-  /** Relative volume of the period, any non-negative number. Drawn in the rail. */
-  activity?: number;
   /** Anything else the host wants its own panels to read. */
   extra?: Record<string, unknown>;
 }
@@ -75,8 +86,8 @@ export interface PanelContext {
 }
 
 /**
- * One block of the summary area. The built-in panels are ordinary values of
- * this type, so a host can reorder them, leave some out or add its own.
+ * One block of the selected period's detail. The built-in panels are ordinary
+ * values of this type, so a host can reorder them, leave some out or add its own.
  */
 export interface TimelinePanel {
   id: string;
@@ -85,7 +96,7 @@ export interface TimelinePanel {
   /** Return false to leave the panel out for a period. Defaults to always shown. */
   when?(context: PanelContext): boolean;
   render(context: PanelContext): ReactNode;
-  /** `aside` (default) sits beside the text; `below` sits under it at reading width. */
+  /** `aside` (default) joins the measures beside the text; `below` sits under the text at reading width. */
   placement?: 'aside' | 'below';
 }
 
@@ -97,9 +108,9 @@ export interface TimelinePanel {
 export interface TimelineTokens {
   /** Main ground. */
   paper?: string;
-  /** Ground of the rail. */
+  /** Quiet fills: chips, tracks, hover. */
   paper2?: string;
-  /** Raised surfaces: rail blocks, popovers. */
+  /** Raised surfaces: cards, the toolbar, popovers. */
   surface?: string;
   line?: string;
   /** Control boundaries. Needs 3:1 against the grounds. */
@@ -107,16 +118,26 @@ export interface TimelineTokens {
   ink?: string;
   ink2?: string;
   ink3?: string;
-  /** The selected period, today, and the leading value in charts. */
+  /** The selected period and the chosen control. Text sits on it, so it needs 4.5:1 against `onAccent`. */
   accent?: string;
-  /** Accent used as text on the grounds. Needs 4.5:1. */
+  /** Accent used as text and icons on the grounds. Needs 4.5:1. */
   accentInk?: string;
   /** Text on the accent. Needs 4.5:1. */
   onAccent?: string;
-  /** Tint behind the selected period's lineage. */
+  /** Tint of the selected card and of the window on the timeline. */
   accentWash?: string;
+  /** Edge of accent-tinted shapes. */
   accentLine?: string;
+  /** Positive sentiment, wherever it appears. Needs 3:1 against the surfaces. */
+  positive?: string;
+  /** Mixed or neutral sentiment. */
+  mixed?: string;
+  /** Negative sentiment. Needs 3:1 against the surfaces. */
+  negative?: string;
+  /** Typeface for text and controls. */
   font?: string;
+  /** Typeface for period titles, headlines and figures. */
+  fontDisplay?: string;
 }
 
 export interface SummaryRequest {
@@ -157,15 +178,17 @@ export interface TimelineOptions {
   alignment: 'calendar' | 'rolling';
   includeCurrentMonth: boolean;
   density: Density;
+  /** Sentiment, counts, themes and charts on the cards and in the detail. */
   showMeasures: boolean;
-  /** Draw the rail's levels in depth. Always flat when the reader prefers reduced motion. */
-  depth: boolean;
+  /** The selected period's full summary, open under the cards. */
+  showDetail: boolean;
+  /** Light unless the reader chooses otherwise. */
   theme: ThemeChoice;
 }
 
 export interface TimelineLabels {
   levels: Record<PeriodLevel, string>;
   levelsPlural: Record<HierarchyLevel, string>;
-  sentimentLow: string;
-  sentimentHigh: string;
+  /** Names of the three tones, used when a sentiment has no label of its own. */
+  tones: Record<Tone, string>;
 }
