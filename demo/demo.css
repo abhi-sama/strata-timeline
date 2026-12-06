@@ -1,0 +1,20 @@
+/* The page is nothing but the component, edge to edge. */
+html,
+body,
+#root {
+  block-size: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+}
+
+#root {
+  block-size: 100dvh;
+}
+
+.demo-provenance {
+  margin: 0;
+  color: var(--ink-2);
+}

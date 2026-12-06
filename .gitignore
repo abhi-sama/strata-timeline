@@ -1,0 +1,11 @@
+node_modules
+dist
+*.tsbuildinfo
+test-results
+playwright-report
+.impeccable/review
+.impeccable/mocks
+.impeccable/build
+.DS_Store
+
+.impeccable/hook.cache.json

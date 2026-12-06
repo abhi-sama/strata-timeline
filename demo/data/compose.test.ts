@@ -1,0 +1,184 @@
+import { describe, expect, it } from 'vitest';
+import { type RangePreset, type RangeValue, buildPeriodTree, isoToDay } from '../../src';
+import { composeSummary } from './compose';
+import { DATASETS, createMockLoader } from './source';
+
+const TODAYS = ['2026-12-06', '2026-08-14', '2027-03-01', '2026-02-28'];
+const PRESETS: RangePreset[] = ['3m', '6m', '1y', '2y'];
+
+function wordCount(text: string): number {
+  return text.split(/\s+/).filter(Boolean).length;
+}
+
+describe('demonstration summaries', () => {
+  it('are 150 to 200 words for every period of every preset, in both datasets', () => {
+    for (const dataset of DATASETS) {
+      for (const today of TODAYS) {
+        for (const preset of PRESETS) {
+          for (const alignment of ['rolling', 'calendar'] as const) {
+            const tree = buildPeriodTree({ kind: 'preset', preset }, { today, alignment });
+            for (const period of tree.byId.values()) {
+              const summary = composeSummary(dataset, period, isoToDay(today));
+              if (summary.empty) continue;
+              const count = wordCount(summary.summary!);
+              expect(count, `${dataset.id} ${period.id}: ${count} words`).toBeGreaterThanOrEqual(150);
+              expect(count, `${dataset.id} ${period.id}: ${count} words`).toBeLessThanOrEqual(200);
+              expect(summary.headline).toBeTruthy();
+              expect(summary.id).toBe(period.id);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it('are 150 to 200 words for custom ranges of any length', () => {
+    const today = '2026-12-06';
+    const ranges: RangeValue[] = [
+      { kind: 'custom', start: '2026-12-01', end: '2026-12-06' },
+      { kind: 'custom', start: '2026-11-20', end: '2026-11-20' },
+      { kind: 'custom', start: '2026-09-14', end: '2026-11-02' },
+      { kind: 'custom', start: '2025-03-03', end: '2026-10-19' },
+      { kind: 'custom', start: '2025-01-01', end: '2026-12-06' },
+    ];
+    for (const dataset of DATASETS) {
+      for (const range of ranges) {
+        const tree = buildPeriodTree(range, { today });
+        const period = [...tree.byId.values()][0]!;
+        const count = wordCount(composeSummary(dataset, period, isoToDay(today)).summary!);
+        expect(count, `${dataset.id} ${period.id}: ${count} words`).toBeGreaterThanOrEqual(150);
+        expect(count, `${dataset.id} ${period.id}: ${count} words`).toBeLessThanOrEqual(200);
+      }
+    }
+  });
+
+  it('carry plausible measures', () => {
+    const today = '2026-12-06';
+    const tree = buildPeriodTree({ kind: 'preset', preset: '1y' }, { today });
+    for (const dataset of DATASETS) {
+      for (const period of tree.byId.values()) {
+        const { metrics, activity, empty } = composeSummary(dataset, period, isoToDay(today));
+        if (empty) continue;
+        const bands = metrics!.sentiment!.distribution!;
+        expect(bands.reduce((sum, band) => sum + band.share, 0)).toBeCloseTo(1, 9);
+        for (const band of bands) expect(band.share).toBeGreaterThan(0);
+        expect(metrics!.figures![0]!.items.length).toBeGreaterThanOrEqual(3);
+        expect(metrics!.breakdowns).toHaveLength(2);
+        for (const group of metrics!.breakdowns!) {
+          const total = group.items.reduce((sum, item) => sum + item.value, 0);
+          expect(total).toBeLessThanOrEqual((metrics!.stats![0]!.value as number) + group.items.length);
+        }
+        expect(metrics?.sentiment?.score).toBeGreaterThanOrEqual(-1);
+        expect(metrics?.sentiment?.score).toBeLessThanOrEqual(1);
+        expect(metrics?.stats).toHaveLength(3);
+        expect(metrics?.series?.points.length).toBeGreaterThan(0);
+        const shares = metrics!.themes!.map((theme) => theme.share!);
+        expect(shares.reduce((sum, share) => sum + share, 0)).toBeLessThanOrEqual(1 + 1e-9);
+        expect([...shares].sort((a, b) => b - a)).toEqual(shares);
+        expect(activity).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('include a month with nothing recorded in each dataset, and say so in the periods above it', () => {
+    const today = '2026-12-06';
+    const tree = buildPeriodTree({ kind: 'preset', preset: '1y' }, { today });
+    for (const dataset of DATASETS) {
+      const months = tree.byLevel.month!.map((month) => composeSummary(dataset, month, isoToDay(today)));
+      const empty = months.filter((summary) => summary.empty);
+      expect(empty).toHaveLength(1);
+      expect(empty[0]!.metrics).toBeUndefined();
+      expect(empty[0]!.summary).toMatch(/^Nothing was logged/);
+
+      const gap = tree.byId.get(empty[0]!.id)!;
+      const quarter = composeSummary(dataset, tree.byId.get(gap.parentId!)!, isoToDay(today));
+      expect(quarter.empty).toBeUndefined();
+      expect(quarter.summary).toContain('Nothing was logged in');
+      expect(quarter.metrics!.series!.points.filter((point) => point.value === 0)).toHaveLength(1);
+
+      // The month after compares itself with the last month that has data.
+      const next = tree.byLevel.month![tree.byLevel.month!.indexOf(gap) + 1]!;
+      expect(composeSummary(dataset, next, isoToDay(today)).summary).toContain('last month with data');
+    }
+  });
+
+  it('give every period in a range its own headline, and columns that add up the same at every level', () => {
+    const today = '2026-12-06';
+    for (const dataset of DATASETS) {
+      for (const preset of PRESETS) {
+        const tree = buildPeriodTree({ kind: 'preset', preset }, { today });
+        const summaries = [...tree.byId.values()].map((period) => composeSummary(dataset, period, isoToDay(today)));
+        const headlines = summaries.filter((summary) => !summary.empty).map((summary) => summary.headline!);
+        const repeats = headlines.filter((headline, at) => headlines.indexOf(headline) !== at);
+        // Months may share a headline when nothing changed; no other level may, and never neighbours.
+        for (const level of tree.levels.slice(1)) {
+          const own = tree.byLevel[level]!.map((period) => summaries.find((summary) => summary.id === period.id)!.headline);
+          expect(new Set(own).size, `${dataset.id} ${preset} ${level}`).toBe(own.length);
+        }
+        expect(repeats.length, `${dataset.id} ${preset}: ${repeats.join(' | ')}`).toBeLessThanOrEqual(headlines.length / 4);
+
+        for (const quarter of tree.byLevel.quarter ?? []) {
+          const points = summaries.find((summary) => summary.id === quarter.id)!.metrics?.series?.points ?? [];
+          quarter.childIds.forEach((id, at) => {
+            const month = summaries.find((summary) => summary.id === id)!;
+            const total = month.metrics?.series?.points.reduce((sum, point) => sum + point.value, 0) ?? 0;
+            expect(total, `${dataset.id} ${id}`).toBe(points[at]?.value ?? 0);
+          });
+        }
+      }
+    }
+  });
+
+  it('are the same every time for the same period', () => {
+    const today = '2026-12-06';
+    const tree = buildPeriodTree({ kind: 'preset', preset: '2y' }, { today });
+    const period = [...tree.byId.values()][5]!;
+    const a = composeSummary(DATASETS[0]!, period, isoToDay(today));
+    const b = composeSummary(DATASETS[0]!, period, isoToDay(today));
+    expect(a).toEqual(b);
+  });
+});
+
+describe('mock loader', () => {
+  const today = '2026-12-06';
+  const tree = buildPeriodTree({ kind: 'preset', preset: '1y' }, { today });
+  const request = (signal: AbortSignal, sourceId = 'therapy') => ({
+    range: tree.range,
+    periods: tree.levels.flatMap((level) => tree.byLevel[level] ?? []),
+    tree,
+    sourceId,
+    signal,
+  });
+
+  it('delivers every requested period, finer levels before coarser ones', async () => {
+    const order: string[] = [];
+    await createMockLoader({ today, speed: 0 })(request(new AbortController().signal), (summaries) => {
+      for (const summary of summaries) order.push(summary.id.split(':')[0]!);
+    });
+    expect(order).toHaveLength(19);
+    expect([...new Set(order)]).toEqual(['month', 'quarter', 'half', 'year']);
+  });
+
+  it('stops delivering when the request is aborted', async () => {
+    const controller = new AbortController();
+    let delivered = 0;
+    const done = createMockLoader({ today, speed: 0.02 })(request(controller.signal), (summaries) => {
+      delivered += summaries.length;
+      controller.abort(new DOMException('Aborted', 'AbortError'));
+    });
+    await expect(done).rejects.toThrow('Aborted');
+    expect(delivered).toBeLessThan(19);
+  });
+
+  it('answers from the dataset the reader chose', async () => {
+    const headlines = async (sourceId: string) => {
+      const seen: string[] = [];
+      await createMockLoader({ today, speed: 0 })(request(new AbortController().signal, sourceId), (summaries) => {
+        for (const summary of summaries) seen.push(summary.summary ?? '');
+      });
+      return seen;
+    };
+    expect((await headlines('therapy'))[0]).toContain('HCPs');
+    expect((await headlines('institution'))[0]).toContain('clinicians');
+  });
+});
