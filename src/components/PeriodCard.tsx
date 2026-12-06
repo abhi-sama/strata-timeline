@@ -207,7 +207,7 @@ export const PeriodCard = memo(function PeriodCard({
                 <p key={index}>{paragraph}</p>
               ))}
             </CardSummary>
-            {metrics ? (
+            {bands.length > 0 || stats.length > 0 || themes.length > 0 ? (
               <div className="strata-card-measures">
                 {bands.length > 0 ? <Distribution bands={bands} /> : null}
                 {stats.length > 0 ? (

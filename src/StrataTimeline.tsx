@@ -502,7 +502,11 @@ export function StrataTimeline({
         </div>
       </div>
 
-      <div className="strata-main" data-detail={options.showDetail ? 'open' : 'closed'}>
+      <div
+        className="strata-main"
+        data-detail={options.showDetail ? 'open' : 'closed'}
+        style={{ '--active-card-width': `${geometry.cardWidth}px` } as CSSProperties}
+      >
         <CardRow
           tree={tree}
           level={activeLevel}

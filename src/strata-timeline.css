@@ -734,6 +734,11 @@
   container: strata-main / size;
 }
 
+/* Wider cards need fewer lines. Keep the folded panel next to the shorter row. */
+.strata-main[data-detail='closed']:has(.strata-layer[data-phase='current'] .strata-card[data-status='ready']) {
+  max-block-size: max(28rem, calc(76rem - var(--active-card-width) * 0.72));
+}
+
 /* ------------------------------------------------------------------- row */
 
 .strata-row {
@@ -1051,12 +1056,26 @@
   min-block-size: 0;
 }
 
+/*
+ * On narrow cards both regions occupy the same column, with the measures
+ * in the next row. As tracks fit, the summary spans all but the last one.
+ */
+.strata-card-body:has(> .strata-card-measures) {
+  --card-track: clamp(12rem, max(26rem - 33cqi, 10rem + 5cqi), 22rem);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-track)), 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: clamp(12px, 2cqi, 32px);
+}
+
 .strata-card-words {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
   gap: 5px;
   min-block-size: 0;
+  min-inline-size: 0;
+  grid-column: 1 / -2;
 }
 
 .strata-card-headline {
@@ -1109,6 +1128,16 @@
 
 .strata-card-text p + p {
   text-indent: 1.25em;
+}
+
+.strata-card-copy .strata-card-text {
+  overflow-wrap: anywhere;
+}
+
+.strata-card-copy .strata-card-text > div > div {
+  max-inline-size: 146ch;
+  columns: 56ch 2;
+  column-gap: clamp(12px, 2cqi, 24px);
 }
 
 .strata-card-copy {
@@ -1168,6 +1197,9 @@
   display: grid;
   flex: none;
   gap: 12px;
+  grid-column: -2 / -1;
+  align-self: start;
+  min-inline-size: 0;
 }
 
 /* How the period divides: one bar, most positive first, and each share in figures. */
@@ -1421,6 +1453,12 @@
   }
 }
 
+@container card (inline-size >= 36rem) {
+  .strata-chips {
+    max-block-size: none;
+  }
+}
+
 .strata-card[data-summary-expanded] .strata-chips {
   max-block-size: none;
 }
@@ -1433,6 +1471,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     touch-action: pan-y;
+    grid-template-rows: minmax(7rem, 1fr);
   }
 
   .strata-card-body[data-card-scroll] .strata-card-words {
@@ -1450,46 +1489,13 @@
   }
 }
 
-/* A card with the row to itself, or nearly: the words beside the measures, and room for all of them. */
-@container card (inline-size >= 660px) {
-  .strata-card-body {
-    flex-direction: row;
-    gap: clamp(24px, 4cqi, 56px);
-  }
+.strata-card-words .strata-card-headline {
+  font-size: clamp(0.9375rem, calc(0.7rem + 0.65cqi), 1.125rem);
+}
 
-  .strata-card-words {
-    flex: 1.7 1 0;
-    gap: 8px;
-    max-inline-size: 40rem;
-  }
-
-  /* With the full summary folded away, the card is where it is read. Open, the card stays an excerpt. */
-  .strata-main[data-detail='closed'] .strata-card-headline {
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 600;
-  }
-
-  .strata-main[data-detail='closed'] .strata-card-text {
-    font-size: var(--read-size);
-    line-height: var(--read-leading);
-    color: var(--ink);
-  }
-
-  .strata-card-headline {
-    font-size: 1.0625rem;
-  }
-
-
-  .strata-card-measures {
-    flex: 1 1 0;
-    align-content: start;
-    gap: 16px;
-  }
-
-  .strata-chips {
-    max-block-size: 52px;
-  }
+.strata-main[data-detail='closed'] .strata-card-copy .strata-card-text {
+  font-size: clamp(var(--card-text), calc(0.625rem + 0.9cqi), var(--read-size));
+  line-height: clamp(1.5em, calc(1.42em + 0.35cqi), 1.6em);
 }
 
 /* Still loading: the shape of what is coming. */
