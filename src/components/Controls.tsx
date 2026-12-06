@@ -1,5 +1,5 @@
 import * as Popover from '@radix-ui/react-popover';
-import { type FormEvent, type ReactNode, useId, useState } from 'react';
+import { type CSSProperties, type FormEvent, type ReactNode, useId, useState } from 'react';
 import { type IsoDate, dayToIso, isoToDay, parseIso } from '../lib/dates';
 import { formatDayRange } from '../lib/format';
 import {
@@ -149,7 +149,7 @@ export function RangeControl({ range, today, minDate, locale, container, onChang
           </button>
         </Popover.Trigger>
         <Popover.Portal container={container}>
-          <Popover.Content className="strata-popover" side="top" align="start" sideOffset={10} collisionPadding={12}>
+          <Popover.Content className="strata-popover" side="bottom" align="start" sideOffset={10} collisionPadding={12}>
             <form onSubmit={handleSubmit} noValidate>
               <h3>Custom range</h3>
               <p className="strata-popover-note">One summary is written for exactly these dates.</p>
@@ -224,7 +224,7 @@ const LEVEL_SHORT: Record<HierarchyLevel, string> = { month: 'Mo', quarter: 'Qtr
 
 /**
  * Level mode. Auto lets zoom choose the level and marks the one it has
- * reached; choosing a level pins it, so zoom only scales the rail.
+ * reached; choosing a level pins it, so zoom only changes how many cards show.
  */
 export function LevelSwitch({ levels, active, pinned, labels, onChange }: LevelSwitchProps) {
   const disabled = levels.length === 0;
@@ -247,19 +247,52 @@ export function LevelSwitch({ levels, active, pinned, labels, onChange }: LevelS
   );
 }
 
-interface ZoomButtonsProps {
-  canZoomIn: boolean;
-  canZoomOut: boolean;
-  onZoom(direction: 'in' | 'out'): void;
+interface ZoomControlProps {
+  /** Where the zoom is among its stops: 0 is the most detail. */
+  position: number;
+  /** The last stop: the least detail. */
+  last: number;
+  /** What the zoom shows, such as "4 months". */
+  valueText: string;
+  onStep(direction: 'in' | 'out'): void;
+  onChange(position: number): void;
 }
 
-export function ZoomButtons({ canZoomIn, canZoomOut, onZoom }: ZoomButtonsProps) {
+/** Zoom as one control: a step out, a slider across every stop, a step in. More detail is to the right. */
+export function ZoomControl({ position, last, valueText, onStep, onChange }: ZoomControlProps) {
+  const disabled = last <= 0;
+  const value = last - Math.round(position);
   return (
     <div className="strata-zoom" role="group" aria-label="Zoom">
-      <button type="button" className="strata-icon-button" aria-label="Zoom out" disabled={!canZoomOut} onClick={() => onZoom('out')}>
+      <button
+        type="button"
+        className="strata-icon-button"
+        aria-label="Zoom out"
+        disabled={disabled || position > last - 0.5}
+        onClick={() => onStep('out')}
+      >
         <Minus />
       </button>
-      <button type="button" className="strata-icon-button" aria-label="Zoom in" disabled={!canZoomIn} onClick={() => onZoom('in')}>
+      <input
+        type="range"
+        className="strata-slider"
+        aria-label="Zoom level"
+        min={0}
+        max={Math.max(last, 1)}
+        step={1}
+        value={disabled ? 1 : value}
+        disabled={disabled}
+        aria-valuetext={valueText}
+        style={{ '--fill': disabled ? 1 : (last - position) / last } as CSSProperties}
+        onChange={(event) => onChange(last - Number(event.target.value))}
+      />
+      <button
+        type="button"
+        className="strata-icon-button"
+        aria-label="Zoom in"
+        disabled={disabled || position < 0.5}
+        onClick={() => onStep('in')}
+      >
         <Plus />
       </button>
     </div>
@@ -292,13 +325,12 @@ interface OptionsMenuProps {
   labels: TimelineLabels;
   sources: TimelineSource[] | undefined;
   sourceId: string | undefined;
-  reducedMotion: boolean;
   container: HTMLElement | null;
   onChange(patch: Partial<TimelineOptions>): void;
   onSourceChange(id: string): void;
 }
 
-export function OptionsMenu({ options, labels, sources, sourceId, reducedMotion, container, onChange, onSourceChange }: OptionsMenuProps) {
+export function OptionsMenu({ options, labels, sources, sourceId, container, onChange, onSourceChange }: OptionsMenuProps) {
   const sourceName = useId();
   return (
     <Popover.Root>
@@ -308,7 +340,7 @@ export function OptionsMenu({ options, labels, sources, sourceId, reducedMotion,
         </button>
       </Popover.Trigger>
       <Popover.Portal container={container}>
-        <Popover.Content className="strata-popover strata-options" side="top" align="end" sideOffset={10} collisionPadding={12}>
+        <Popover.Content className="strata-popover strata-options" side="bottom" align="end" sideOffset={10} collisionPadding={12}>
           <h3>Options</h3>
 
           {sources && sources.length > 1 ? (
@@ -367,9 +399,9 @@ export function OptionsMenu({ options, labels, sources, sourceId, reducedMotion,
               label="Theme"
               value={options.theme}
               options={[
-                { value: 'system', label: 'System' },
                 { value: 'light', label: 'Light' },
                 { value: 'dark', label: 'Dark' },
+                { value: 'system', label: 'System' },
               ]}
               onChange={(theme) => onChange({ theme })}
             />
@@ -382,12 +414,17 @@ export function OptionsMenu({ options, labels, sources, sourceId, reducedMotion,
               checked={options.includeCurrentMonth}
               onChange={(includeCurrentMonth) => onChange({ includeCurrentMonth })}
             />
-            <Switch label="Measures" hint="Sentiment, chart and themes beside the summary" checked={options.showMeasures} onChange={(showMeasures) => onChange({ showMeasures })} />
             <Switch
-              label="Depth on the timeline"
-              hint={reducedMotion ? 'Off while your device asks for reduced motion' : 'Levels recede as you zoom'}
-              checked={options.depth}
-              onChange={(depth) => onChange({ depth })}
+              label="Measures"
+              hint="Sentiment, counts, themes and charts"
+              checked={options.showMeasures}
+              onChange={(showMeasures) => onChange({ showMeasures })}
+            />
+            <Switch
+              label="Full summary"
+              hint="Open under the cards for the selected period"
+              checked={options.showDetail}
+              onChange={(showDetail) => onChange({ showDetail })}
             />
           </div>
         </Popover.Content>

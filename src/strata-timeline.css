@@ -1,80 +1,78 @@
 /*
  * Strata Timeline.
  *
- * White paper, warm ink, hairline graduations, and one survey orange kept for
- * the reading: the selected period, its lineage and today. Controls are ink.
+ * Warm near-white paper, white cards, one orange for what the reader has
+ * chosen, and three sentiment colours that mean the same thing wherever they
+ * appear: green is positive, amber is mixed, red is negative. A sentiment
+ * colour never stands alone; a word and a figure always sit beside it.
  *
  * Every colour below reads a `--strata-*` custom property first, so a host can
  * set a palette on `.strata` (or any ancestor) without editing this file. Use
  * `light-dark(a, b)` for a value that differs between the two schemes.
  */
 
-/*
- * How much of the rail's height a level's row takes (0 to 1), and how many
- * levels it sits from the active one (signed). Registered as numbers so a
- * pinned level can ease between them.
- */
-@property --strata-w {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 1;
-}
-
-@property --strata-tilt {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 0;
-}
-
-@property --strata-more-start {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --strata-more-end {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
 .strata {
-  color-scheme: light dark;
+  /* Light unless the reader chooses otherwise in the options. */
+  color-scheme: light;
 
-  --paper: var(--strata-paper, light-dark(oklch(0.995 0.002 85), oklch(0.19 0.008 62)));
-  --paper-2: var(--strata-paper-2, light-dark(oklch(0.965 0.006 80), oklch(0.155 0.008 62)));
-  --surface: var(--strata-surface, light-dark(oklch(1 0 0), oklch(0.245 0.009 62)));
-  --line: var(--strata-line, light-dark(oklch(0.895 0.008 80), oklch(0.33 0.01 62)));
-  --line-strong: var(--strata-line-strong, light-dark(oklch(0.6 0.012 70), oklch(0.58 0.012 70)));
-  --ink: var(--strata-ink, light-dark(oklch(0.21 0.014 60), oklch(0.955 0.006 85)));
-  --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.012 60), oklch(0.8 0.008 80)));
-  --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.01 60), oklch(0.68 0.008 80)));
-  --accent: var(--strata-accent, light-dark(oklch(0.72 0.18 50), oklch(0.75 0.165 54)));
-  --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.15 42), oklch(0.82 0.13 60)));
-  --on-accent: var(--strata-on-accent, oklch(0.2 0.03 50));
-  --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.95 0.045 68), oklch(0.31 0.055 56)));
-  --accent-line: var(--strata-accent-line, light-dark(oklch(0.8 0.11 60), oklch(0.5 0.1 54)));
+  --paper: var(--strata-paper, light-dark(oklch(0.982 0.008 78), oklch(0.19 0.008 62)));
+  --paper-2: var(--strata-paper-2, light-dark(oklch(0.955 0.012 76), oklch(0.27 0.01 62)));
+  --surface: var(--strata-surface, light-dark(oklch(0.998 0.003 85), oklch(0.235 0.009 62)));
+  --line: var(--strata-line, light-dark(oklch(0.905 0.012 76), oklch(0.33 0.01 62)));
+  --line-strong: var(--strata-line-strong, light-dark(oklch(0.62 0.014 70), oklch(0.58 0.012 70)));
+  --ink: var(--strata-ink, light-dark(oklch(0.2 0.014 55), oklch(0.955 0.006 85)));
+  --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.014 58), oklch(0.8 0.008 80)));
+  --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.012 60), oklch(0.68 0.008 80)));
+  --accent: var(--strata-accent, light-dark(oklch(0.58 0.172 40), oklch(0.74 0.16 52)));
+  --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.155 40), oklch(0.82 0.13 60)));
+  --on-accent: var(--strata-on-accent, light-dark(oklch(0.995 0.005 80), oklch(0.2 0.03 50)));
+  --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.968 0.024 62), oklch(0.285 0.04 55)));
+  --accent-line: var(--strata-accent-line, light-dark(oklch(0.83 0.095 55), oklch(0.5 0.1 54)));
+
+  /* Sentiment. The ink and wash of each are drawn from its one colour, so a host only sets three. */
+  --positive: var(--strata-positive, light-dark(oklch(0.64 0.165 148), oklch(0.76 0.16 150)));
+  --mixed: var(--strata-mixed, light-dark(oklch(0.77 0.15 80), oklch(0.83 0.135 85)));
+  --negative: var(--strata-negative, light-dark(oklch(0.61 0.2 24), oklch(0.71 0.165 24)));
+  --positive-ink: light-dark(oklch(from var(--positive) 0.43 min(c, 0.13) h), oklch(from var(--positive) 0.87 calc(c * 0.6) h));
+  --mixed-ink: light-dark(oklch(from var(--mixed) 0.43 min(c, 0.13) h), oklch(from var(--mixed) 0.87 calc(c * 0.6) h));
+  --negative-ink: light-dark(oklch(from var(--negative) 0.43 min(c, 0.13) h), oklch(from var(--negative) 0.87 calc(c * 0.6) h));
+  --positive-wash: light-dark(oklch(from var(--positive) 0.955 0.035 h), oklch(from var(--positive) 0.31 0.05 h));
+  --mixed-wash: light-dark(oklch(from var(--mixed) 0.955 0.035 h), oklch(from var(--mixed) 0.31 0.05 h));
+  --negative-wash: light-dark(oklch(from var(--negative) 0.955 0.035 h), oklch(from var(--negative) 0.31 0.05 h));
+
+  /* Where no sentiment is known, the parts that would carry it stay neutral. */
+  --tone: var(--line-strong);
+  --tone-ink: var(--ink-2);
+  --tone-wash: var(--paper-2);
+
   --danger: light-dark(oklch(0.5 0.17 28), oklch(0.78 0.12 30));
-  --shadow: light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55));
+  --shadow: light-dark(oklch(0.4 0.04 60 / 0.14), oklch(0 0 0 / 0.5));
+  --shadow-card: 0 1px 2px light-dark(oklch(0.4 0.04 60 / 0.06), oklch(0 0 0 / 0.3)),
+    0 6px 16px -8px light-dark(oklch(0.4 0.04 60 / 0.16), oklch(0 0 0 / 0.5));
 
   /* A strong ease-out: quick to answer, slow to settle. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  /* Graduations (rail labels, axis labels) are set condensed; reading text is not. */
-  --grad-stretch: 80%;
 
-  --target: 36px;
-  --row-min: 22px;
-  --row-max: 58px;
-  --row-gap: 3px;
-  /* Room for every level plus the label above them. The same whatever the range, so nothing below the summary moves. */
-  --rail-height: calc(18px + 4 * var(--row-min) + (var(--row-max) - var(--row-min)) + 3 * var(--row-gap));
-  --read-size: 1.0625rem;
-  --read-leading: 1.62;
-  --stage-pad: clamp(20px, 3.4cqi, 48px);
+  --font: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif);
+  --font-display: var(--strata-font-display, 'Source Serif 4 Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif);
+
+  --target: 40px;
+  /* The row's arrows: the disc drawn, and the target around it. */
+  --arrow: 36px;
+  --arrow-target: 36px;
+  --radius: 16px;
+  --card-pad: 16px;
+  --card-text: 0.875rem;
+  --read-size: 1rem;
+  --read-leading: 1.6;
+  --timeline-height: 64px;
+  /* Set from the width by the component; this is only the value before it has measured. */
+  --pad: 24px;
 
   position: relative;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   inline-size: 100%;
   block-size: 100%;
   min-block-size: 0;
@@ -82,39 +80,36 @@
   container: strata / inline-size;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif);
+  font-family: var(--font);
   font-size: 1rem;
   line-height: 1.45;
-  accent-color: var(--ink);
+  accent-color: var(--accent);
   scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-}
-
-.strata[data-theme='light'] {
-  color-scheme: light;
 }
 
 .strata[data-theme='dark'] {
   color-scheme: dark;
 }
 
+.strata[data-theme='system'] {
+  color-scheme: light dark;
+}
+
 .strata[data-density='compact'] {
-  --row-max: 46px;
+  --card-pad: 13px;
+  --card-text: 0.8125rem;
   --read-size: 0.9375rem;
   --read-leading: 1.52;
-  --stage-pad: clamp(14px, 2.4cqi, 32px);
 }
 
 @media (pointer: coarse) {
   .strata {
     --target: 44px;
-    --row-min: 30px;
-    --row-max: 60px;
-  }
-
-  .strata[data-density='compact'] {
-    --row-max: 52px;
+    --arrow-target: 44px;
+    --timeline-height: 72px;
   }
 }
 
@@ -125,7 +120,7 @@
 }
 
 .strata ::selection {
-  background: color-mix(in oklab, var(--accent) 38%, transparent);
+  background: color-mix(in oklab, var(--accent) 30%, transparent);
   color: var(--ink);
 }
 
@@ -141,6 +136,15 @@
 .strata :where(button, input, [tabindex]):focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+
+.strata :where(h2, h3, h4, p, ul, ol, dl, dd) {
+  margin: 0;
+}
+
+.strata :where(ul, ol) {
+  padding: 0;
+  list-style: none;
 }
 
 .strata-sr-only {
@@ -159,719 +163,56 @@
   flex: none;
 }
 
-/* ---------------------------------------------------------------- stage */
-
-.strata-stage {
-  --stage-inline: clamp(20px, 5cqi, 80px);
-  --edge-shade: light-dark(rgb(40 24 8 / 0.16), rgb(0 0 0 / 0.6));
-  min-block-size: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  container-type: scroll-state;
-  padding: max(var(--stage-pad), env(safe-area-inset-top, 0px))
-    max(var(--stage-inline), env(safe-area-inset-right, 0px)) 28px
-    max(var(--stage-inline), env(safe-area-inset-left, 0px));
+/* One colour per sentiment, wherever it is named. */
+.strata [data-tone='positive'] {
+  --tone: var(--positive);
+  --tone-ink: var(--positive-ink);
+  --tone-wash: var(--positive-wash);
 }
 
-/*
- * Where there is more to scroll to, a soft shadow at that edge shows the text
- * carrying on under it. The text itself stays fully legible up to the edge.
- */
-.strata-stage::before,
-.strata-stage::after {
-  content: '';
-  display: block;
-  position: sticky;
-  z-index: 1;
-  block-size: 14px;
-  margin-inline: calc(-1 * var(--stage-inline));
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 200ms;
+.strata [data-tone='mixed'] {
+  --tone: var(--mixed);
+  --tone-ink: var(--mixed-ink);
+  --tone-wash: var(--mixed-wash);
 }
 
-.strata-stage::before {
-  inset-block-start: 0;
-  margin-block-end: -14px;
-  background: radial-gradient(farthest-side at 50% 0, var(--edge-shade), transparent);
+.strata [data-tone='negative'] {
+  --tone: var(--negative);
+  --tone-ink: var(--negative-ink);
+  --tone-wash: var(--negative-wash);
 }
 
-.strata-stage::after {
-  inset-block-end: 0;
-  margin-block-start: -14px;
-  background: radial-gradient(farthest-side at 50% 100%, var(--edge-shade), transparent);
+/* --------------------------------------------------------------- toolbar */
+
+.strata-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px 12px;
+  margin: max(12px, env(safe-area-inset-top, 0px)) max(var(--pad), env(safe-area-inset-right, 0px)) 0
+    max(var(--pad), env(safe-area-inset-left, 0px));
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 1px 2px light-dark(oklch(0.4 0.04 60 / 0.05), oklch(0 0 0 / 0.3));
 }
 
-@container scroll-state(scrollable: block-start) {
-  .strata-stage::before {
-    opacity: 1;
-  }
-}
-
-@container scroll-state(scrollable: block-end) {
-  .strata-stage::after {
-    opacity: 1;
-  }
-}
-
-/* Without scroll-state queries, the scroll position drives the same two shadows. */
-@supports (not (container-type: scroll-state)) and (animation-timeline: scroll()) {
-  .strata-stage::before,
-  .strata-stage::after {
-    animation: strata-show-edge linear both;
-    animation-timeline: scroll();
-  }
-
-  .strata-stage::before {
-    animation-range: 0 2rem;
-  }
-
-  .strata-stage::after {
-    animation-direction: reverse;
-    animation-range: calc(100% - 2rem) 100%;
-  }
-}
-
-@keyframes strata-show-edge {
-  to {
-    opacity: 1;
-  }
-}
-
-.strata-summary {
-  max-inline-size: 1200px;
+.strata-toolbar > .strata-segmented {
   margin-inline: auto;
 }
 
-.strata-trail {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-  margin-block-end: clamp(16px, 2.4cqi, 28px);
-}
-
-.strata-stepper {
-  display: flex;
-  gap: 2px;
-  margin-inline-start: -8px;
-}
-
-.strata-crumbs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.9375rem;
-}
-
-.strata-crumbs li + li::before {
-  content: '/';
-  margin-inline: 8px;
-  color: var(--line-strong);
-}
-
-.strata-crumb {
-  min-inline-size: var(--target);
-  min-block-size: var(--target);
-  padding: 4px 2px;
-  border: 0;
-  border-radius: 4px;
-  background: none;
-  color: var(--ink-2);
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 3px;
-  transition: text-decoration-color 120ms ease-out, color 120ms ease-out;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .strata-crumb:hover {
-    color: var(--ink);
-    text-decoration-color: var(--line-strong);
-  }
-}
-
-.strata-crumb-current {
-  font-weight: 650;
-  color: var(--ink);
-}
-
-.strata-when {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  margin: 0 0 0 auto;
-  font-size: 0.875rem;
-  color: var(--ink-2);
-  font-variant-numeric: tabular-nums;
-}
-
-.strata-when > span + span:not(.strata-chip)::before {
-  content: '·';
-  margin-inline-end: 10px;
-  color: var(--line-strong);
-}
-
-.strata-chip {
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--accent-wash);
-  color: var(--accent-ink);
-  font-size: 0.8125rem;
-  font-weight: 560;
-}
-
-.strata-summary-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 36px clamp(32px, 5cqi, 72px);
-  align-items: start;
-}
-
-@container strata (inline-size >= 960px) {
-  .strata-summary-body[data-aside] {
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 344px);
-  }
-}
-
-@container strata (inline-size >= 1180px) {
-  .strata-summary-body[data-aside] {
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .strata-summary-body {
-    /* Seen on every step along the rail, so it only softens the swap. */
-    animation: strata-arrive 160ms ease-out both;
-  }
-}
-
-@keyframes strata-arrive {
-  from {
-    opacity: 0;
-  }
-}
-
-.strata-reading h2 {
-  max-inline-size: 22em;
-  margin: 0 0 0.6em;
-  font-size: clamp(1.625rem, 1.05rem + 1.7cqi, 2.5rem);
-  font-weight: 640;
-  font-stretch: 96%;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
-.strata-reading p {
-  max-inline-size: 66ch;
-  margin: 0 0 1em;
-  font-size: var(--read-size);
-  line-height: var(--read-leading);
-  text-wrap: pretty;
-}
-
-.strata-reading h2.strata-pending-title {
-  color: var(--ink-2);
-}
-
-.strata-skeleton {
-  max-inline-size: 66ch;
-}
-
-.strata-skeleton span {
-  display: block;
-  block-size: 0.72em;
-  margin-block: calc(var(--read-size) * 0.78);
-  border-radius: 3px;
-  background: var(--line);
-  font-size: var(--read-size);
-}
-
-.strata-skeleton span[data-gap] {
-  background: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .strata-skeleton span {
-    animation: strata-breathe 1.5s ease-in-out infinite alternate;
-  }
-}
-
-@keyframes strata-breathe {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0.45;
-  }
-}
-
-.strata-chip[data-quiet] {
-  background: var(--paper-2);
-  color: var(--ink-2);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-/* Nothing recorded: a run of graduations with one reading missing. */
-.strata-empty-mark {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  block-size: 44px;
-  margin-block-end: 22px;
-}
-
-.strata-empty-mark span {
-  inline-size: 12px;
-  border-radius: 3px 3px 0 0;
-  background: var(--line);
-}
-
-.strata-empty-mark span:nth-child(1) {
-  block-size: 46%;
-}
-
-.strata-empty-mark span:nth-child(2) {
-  block-size: 78%;
-}
-
-.strata-empty-mark span:nth-child(4) {
-  block-size: 62%;
-}
-
-.strata-empty-mark span:nth-child(5) {
-  block-size: 88%;
-}
-
-.strata-empty-mark span[data-gap] {
-  block-size: 100%;
-  border: 1.5px dashed var(--accent);
-  border-block-end: 0;
-  background: none;
-}
-
-.strata-empty h2 {
-  font-size: clamp(1.375rem, 1rem + 1.1cqi, 1.875rem);
-}
-
-.strata-empty p {
-  color: var(--ink-2);
-}
-
-.strata-empty-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-block-start: 20px;
-}
-
-.strata-problem h2 {
-  font-size: clamp(1.25rem, 1rem + 0.8cqi, 1.625rem);
-}
-
-.strata-problem p {
-  color: var(--ink-2);
-}
-
-.strata-built-from {
-  max-inline-size: 66ch;
-  margin-block-start: 28px;
-  padding-block-start: 18px;
-  border-block-start: 1px solid var(--line);
-}
-
-.strata-built-from h3,
-.strata-measure h3 {
-  margin: 0 0 12px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--ink-2);
-}
-
-.strata-built-from ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.strata-child {
-  display: grid;
-  grid-template-columns: minmax(6.5em, auto) minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 14px;
-  inline-size: 100%;
-  min-block-size: var(--target);
-  padding: 9px 8px;
-  border: 0;
-  border-block-end: 1px solid var(--line);
-  border-radius: 0;
-  background: none;
-  text-align: start;
-  font-size: 0.9375rem;
-  transition: background-color 120ms ease-out;
-}
-
-.strata-built-from li:last-child .strata-child {
-  border-block-end: 0;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .strata-child:hover {
-    background: var(--paper-2);
-  }
-}
-
-.strata-child-name {
-  font-weight: 620;
-  white-space: nowrap;
-}
-
-.strata-child-headline {
-  color: var(--ink-2);
-}
-
-.strata-child-headline:not([data-status='ready']) {
-  color: var(--ink-3);
-}
-
-.strata-child .strata-icon {
-  align-self: center;
-  color: var(--ink-3);
-}
-
-/* -------------------------------------------------------------- measures */
-
-.strata-measures {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0 clamp(24px, 3cqi, 40px);
-  align-content: start;
-  font-size: 0.875rem;
-}
-
-.strata-measure {
-  padding-block: 18px;
-  border-block-start: 1px solid var(--line);
-}
-
-.strata-measures > .strata-measure:first-child {
-  padding-block-start: 0;
-  border-block-start: 0;
-}
-
-/* Two columns of panels: beside the text on a wide screen, under it on a mid-sized one. */
-@container strata (inline-size >= 1180px) {
-  .strata-measures {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  /* Four tracks with the panels' gap, so the third figure starts on the second column's edge. */
-  .strata-measures .strata-figures[data-large] {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    column-gap: clamp(24px, 3cqi, 40px);
-  }
-}
-
-@container strata (inline-size >= 640px) and (inline-size < 960px) {
-  .strata-measures {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding-block-start: 22px;
-    border-block-start: 1px solid var(--line);
-  }
-}
-
-.strata-measure[data-panel='stats'],
-.strata-measure:has(> .strata-measure-group + .strata-measure-group) {
-  grid-column: 1 / -1;
-}
-
-.strata-measure:has(> .strata-measure-group + .strata-measure-group) {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 22px clamp(24px, 3cqi, 40px);
-}
-
-.strata-below {
-  max-inline-size: 66ch;
-  margin-block-start: 24px;
-  font-size: 0.9375rem;
-}
-
-.strata-figures {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0;
-}
-
-.strata-figures[data-large] {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.strata-figures dt {
-  color: var(--ink-2);
-  font-size: 0.8125rem;
-}
-
-.strata-figures dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 6px;
-  margin: 2px 0 0;
-  font-size: 1.0625rem;
-  font-weight: 620;
-  font-variant-numeric: tabular-nums;
-}
-
-.strata-figures[data-large] dd {
-  font-size: 1.5rem;
-  letter-spacing: -0.01em;
-}
-
-.strata-change {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--ink-2);
-  white-space: nowrap;
-}
-
-.strata-sentiment-value {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0 0 6px;
-}
-
-.strata-sentiment-value strong {
-  font-size: 1.125rem;
-  font-weight: 620;
-  font-variant-numeric: tabular-nums;
-}
-
-.strata-sentiment-value span {
-  color: var(--ink-2);
-}
-
-.strata-sentiment-scale {
-  position: relative;
-  block-size: 20px;
-  background:
-    linear-gradient(var(--line-strong) 0 0) 0 50% / 1px 10px no-repeat,
-    linear-gradient(var(--line-strong) 0 0) 50% 50% / 1px 14px no-repeat,
-    linear-gradient(var(--line-strong) 0 0) 100% 50% / 1px 10px no-repeat,
-    linear-gradient(var(--line) 0 0) 0 50% / 100% 2px no-repeat;
-}
-
-.strata-sentiment-mark {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: var(--at);
-  inline-size: 14px;
-  block-size: 14px;
-  translate: -50% -50%;
-  border: 2px solid var(--paper);
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent-ink);
-}
-
-.strata-sentiment-ends {
-  display: flex;
-  justify-content: space-between;
-  margin-block-start: 2px;
-  font-size: 0.75rem;
-  color: var(--ink-3);
-}
-
-/* The same sentiment as a distribution: lowest band first, the highest in the accent. */
-.strata-bands {
-  display: flex;
-  gap: 2px;
-  block-size: 8px;
-  margin-block-start: 14px;
-}
-
-.strata-bands span,
-.strata-band-swatch {
-  background: color-mix(in oklab, var(--accent) calc(var(--band) * 100%), var(--line-strong));
-}
-
-.strata-bands span {
-  flex: 0 1 0;
-  min-inline-size: 2px;
-  border-radius: 2px;
-}
-
-.strata-band-key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.75rem;
-  color: var(--ink-2);
-}
-
-.strata-band-key li {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.strata-band-swatch {
-  inline-size: 8px;
-  block-size: 8px;
-  border-radius: 2px;
-}
-
-.strata-band-share {
-  font-weight: 600;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.strata-columns {
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.strata-columns[data-sparse] {
-  gap: 8px;
-}
-
-.strata-columns li {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  align-items: center;
-  min-inline-size: 0;
-}
-
-.strata-column-value {
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-2);
-  white-space: nowrap;
-  /* In a dense chart only the peak is written out; the rest stay readable to assistive technology and on hover. */
-  opacity: 0;
-}
-
-.strata-columns[data-sparse] .strata-column-value,
-.strata-columns li[data-peak] .strata-column-value,
-.strata-columns li:hover .strata-column-value {
-  opacity: 1;
-}
-
-
-.strata-column-bar {
-  inline-size: 100%;
-  max-inline-size: 44px;
-  block-size: calc(var(--h) * 72px);
-  margin-block: 3px 5px;
-  border-radius: 3px 3px 0 0;
-  background: var(--line-strong);
-}
-
-.strata-columns li[data-peak] .strata-column-bar {
-  border-block-start: 2px solid var(--accent-ink);
-  background: var(--accent);
-}
-
-.strata-column-label {
-  font-size: 0.6875rem;
-  color: var(--ink-3);
-  white-space: nowrap;
-  font-stretch: var(--grad-stretch);
-  font-weight: 480;
-}
-
-/* Labelled bars: themes by share, breakdowns by rank. */
-.strata-bars {
-  display: grid;
-  gap: 11px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.strata-bars li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 5px 10px;
-}
-
-.strata-bar-label {
-  font-weight: 540;
-}
-
-.strata-bar-value {
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-2);
-}
-
-.strata-trend {
-  display: inline-flex;
-  color: var(--ink-3);
-}
-
-.strata-trend[data-trend='up'] {
-  color: var(--accent-ink);
-}
-
-.strata-bar {
-  grid-column: 1 / -1;
-  block-size: 3px;
-  border-radius: 2px;
-  background: linear-gradient(to right, var(--line-strong) var(--share), var(--line) 0);
-}
-
-.strata-bars[data-lead] li:first-child .strata-bar {
-  background: linear-gradient(to right, var(--accent-ink) var(--share), var(--line) 0);
-}
-
-/* -------------------------------------------------------------- controls */
-
-.strata-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px 14px;
-  padding: 7px max(clamp(10px, 1.6cqi, 20px), env(safe-area-inset-right, 0px)) 7px
-    max(clamp(10px, 1.6cqi, 20px), env(safe-area-inset-left, 0px));
-  border-block-start: 1px solid var(--line);
-  background: var(--paper);
-}
-
-.strata-controls > .strata-segmented {
-  margin-inline: auto;
-}
-
-.strata-controls-end,
+.strata-toolbar-end,
 .strata-range {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .strata-segmented {
   display: inline-flex;
   padding: 3px;
-  border-radius: 10px;
+  border-radius: 11px;
   background: var(--paper-2);
-  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 .strata-segment {
@@ -883,7 +224,7 @@
   min-inline-size: var(--target);
   min-block-size: calc(var(--target) - 6px);
   padding-inline: 12px;
-  border-radius: 7px;
+  border-radius: 8px;
   color: var(--ink-2);
   font-size: 0.875rem;
   font-weight: 540;
@@ -909,8 +250,9 @@
 }
 
 .strata-segment[data-checked] {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 620;
 }
 
 .strata-segment[data-disabled] {
@@ -926,17 +268,9 @@
 
 /* In Auto, the level zoom has reached. */
 .strata-segment[data-current] {
-  color: var(--ink);
-}
-
-.strata-segment[data-current]::after {
-  content: '';
-  position: absolute;
-  inset-inline: 10px;
-  inset-block-end: 3px;
-  block-size: 2px;
-  border-radius: 1px;
-  background: var(--accent-ink);
+  color: var(--accent-ink);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
 }
 
 .strata-segment-short {
@@ -956,12 +290,12 @@
   white-space: nowrap;
 }
 
-@container strata (inline-size < 900px) {
-  .strata-controls .strata-segment-short {
+@container strata (inline-size < 1180px) {
+  .strata-toolbar .strata-segment-short {
     display: inline;
   }
 
-  .strata-controls .strata-segment-full {
+  .strata-toolbar .strata-segment-full {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -970,18 +304,31 @@
     white-space: nowrap;
   }
 
-  .strata-controls .strata-segment {
+  .strata-toolbar .strata-segment {
     padding-inline: 9px;
   }
 }
 
-@container strata (inline-size < 700px) {
-  .strata-zoom {
+@container strata (inline-size < 940px) {
+  .strata-button[data-role='custom-range'] .strata-button-text {
     display: none;
   }
 
-  .strata-button[data-role='custom-range'] .strata-button-text {
+  .strata-slider {
+    inline-size: 72px;
+  }
+}
+
+/* Narrow: minus and plus stay, and wheel, pinch and the timeline's handles do what the slider did. */
+@container strata (inline-size < 820px) {
+  .strata-slider {
     display: none;
+  }
+}
+
+@container strata (inline-size < 720px) {
+  .strata-toolbar {
+    flex-wrap: wrap;
   }
 }
 
@@ -992,18 +339,19 @@
   gap: 8px;
   min-block-size: var(--target);
   padding-inline: 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: 9px;
-  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
   font-size: 0.875rem;
   font-weight: 540;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  transition: background-color 120ms ease-out, scale 120ms ease-out;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, scale 120ms ease-out;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .strata-button:hover {
+    border-color: var(--line-strong);
     background: var(--paper-2);
   }
 }
@@ -1015,15 +363,16 @@
 
 .strata-button[data-variant='primary'],
 .strata-button[data-active] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .strata-button[data-variant='primary']:hover,
   .strata-button[data-active]:hover {
-    background: color-mix(in oklab, var(--ink) 86%, var(--paper));
+    border-color: var(--accent);
+    background: color-mix(in oklab, var(--accent) 90%, var(--ink));
   }
 }
 
@@ -1033,19 +382,19 @@
 }
 
 .strata-button[data-variant='quiet'] {
-  border-color: var(--line);
   color: var(--ink-2);
 }
 
 .strata-icon-button {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   inline-size: var(--target);
   block-size: var(--target);
   padding: 0;
   border: 0;
-  border-radius: 9px;
+  border-radius: 10px;
   background: none;
   color: var(--ink-2);
   transition: background-color 120ms ease-out, color 120ms ease-out, scale 120ms ease-out;
@@ -1064,14 +413,71 @@
 }
 
 .strata-icon-button[data-state='open'] {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent-wash);
+  color: var(--accent-ink);
 }
 
 .strata-zoom {
   display: inline-flex;
-  border-radius: 10px;
-  box-shadow: inset 0 0 0 1px var(--line);
+  align-items: center;
+}
+
+/* The zoom slider: a native range input, drawn. More detail is to the right. */
+.strata-slider {
+  inline-size: 112px;
+  block-size: var(--target);
+  margin: 0 2px;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+
+.strata-slider:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.strata-slider::-webkit-slider-runnable-track {
+  block-size: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) calc(var(--fill, 0) * 100%), var(--line) 0);
+}
+
+.strata-slider::-webkit-slider-thumb {
+  inline-size: 18px;
+  block-size: 18px;
+  margin-block-start: -7px;
+  appearance: none;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 3px var(--shadow);
+  transition: scale 120ms ease-out;
+}
+
+.strata-slider:active::-webkit-slider-thumb {
+  scale: 1.12;
+}
+
+.strata-slider::-moz-range-track {
+  block-size: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.strata-slider::-moz-range-progress {
+  block-size: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.strata-slider::-moz-range-thumb {
+  inline-size: 14px;
+  block-size: 14px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 3px var(--shadow);
 }
 
 /* -------------------------------------------------------------- popovers */
@@ -1083,7 +489,7 @@
   overflow-y: auto;
   padding: 16px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--surface);
   box-shadow:
     0 14px 36px -10px var(--shadow),
@@ -1122,9 +528,9 @@
 }
 
 .strata-popover h3 {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 640;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 
 .strata-popover-note {
@@ -1159,8 +565,8 @@
   min-block-size: max(var(--target), 40px);
   padding-inline: 10px;
   border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  background: var(--paper);
+  border-radius: 9px;
+  background: var(--surface);
   font-size: 1rem;
   font-variant-numeric: tabular-nums;
 }
@@ -1228,14 +634,14 @@
   min-block-size: var(--target);
   padding: 6px 10px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 11px;
   line-height: 1.3;
   cursor: pointer;
 }
 
 .strata-source[data-checked] {
-  border-color: var(--ink);
-  background: var(--paper-2);
+  border-color: var(--accent);
+  background: var(--accent-wash);
 }
 
 .strata-source input {
@@ -1300,12 +706,12 @@
   inline-size: 18px;
   block-size: 18px;
   border-radius: 50%;
-  background: var(--paper);
+  background: var(--surface);
   transition: translate 160ms var(--ease-out);
 }
 
 .strata-switch input:checked {
-  background: var(--ink);
+  background: var(--accent);
 }
 
 .strata-switch input:checked::before {
@@ -1318,333 +724,1581 @@
   }
 }
 
-/* ------------------------------------------------------------------ rail */
+/* ------------------------------------------------------------------ main */
 
-.strata-rail-area {
-  padding-block: 0 max(12px, env(safe-area-inset-bottom, 0px));
-  border-block-start: 1px solid var(--line);
-  background: var(--paper-2);
+/* A size container, so the full summary can take a share of the height whatever it holds. */
+.strata-main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-block-size: 0;
+  container: strata-main / size;
 }
 
-.strata-rail-viewport {
+/* ------------------------------------------------------------------- row */
+
+.strata-row {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: var(--row-gap);
-  block-size: var(--rail-height);
+  min-block-size: 0;
+}
+
+.strata-row-viewport {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
   touch-action: none;
-  cursor: grab;
-}
-
-/*
- * The rail runs on past an edge: it fades there instead of stopping dead.
- * Only the two bands are masked, so nothing else in the rail is affected.
- */
-.strata-rail-viewport {
-  mask:
-    linear-gradient(black, black) no-clip subtract,
-    linear-gradient(to right, black, transparent) 0 0 / var(--strata-more-start) 100% no-repeat no-clip,
-    linear-gradient(to right, transparent, black) 100% 0 / var(--strata-more-end) 100% no-repeat no-clip;
-  transition:
-    --strata-more-start 200ms,
-    --strata-more-end 200ms;
-}
-
-.strata-rail-viewport[data-more-start] {
-  --strata-more-start: 32px;
-}
-
-.strata-rail-viewport[data-more-end] {
-  --strata-more-end: 32px;
-}
-
-.strata-rail-viewport[data-dragging] {
-  cursor: grabbing;
   user-select: none;
+  cursor: grab;
+  /* Cards on their way in or out fade at the edges instead of being cut. */
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 calc(var(--pad) - 4px),
+    #000 calc(100% - var(--pad) + 4px),
+    transparent
+  );
 }
 
-.strata-rail-row {
-  position: relative;
-  flex: none;
-  block-size: calc(var(--row-min) + (var(--row-max) - var(--row-min)) * var(--strata-w));
+.strata-row-viewport[data-level='custom'] {
+  cursor: default;
 }
 
-/*
- * Depth. Rows sit in one 3D space and recede with their distance from the
- * active level; the vanishing point follows the selected period, so its
- * lineage stays stacked while everything else shifts in parallax. The depth is
- * transform and opacity only, and the row at the front carries no transform,
- * so its text is drawn exactly on the pixel grid.
- */
-@media (prefers-reduced-motion: no-preference) {
-  .strata[data-depth='on'] .strata-rail-viewport {
-    perspective: 760px;
-    perspective-origin: var(--vanish-x, 50%) 70%;
-  }
-
-  .strata[data-depth='on'] .strata-rail-row {
-    --recede: max(var(--strata-tilt), -1 * var(--strata-tilt));
-    /* Straight back, no tilt: a tilted row shears its text. */
-    transform: translateZ(calc(var(--recede) * -40px));
-    opacity: calc(1 - var(--recede) * 0.08);
-  }
-
-  .strata[data-depth='on'] .strata-rail-row[data-flat] {
-    transform: none;
-  }
-
-  /* In Auto the rows follow the zoom frame by frame. A pinned level changes at once, so it eases. */
-  .strata-rail-viewport[data-pinned] .strata-rail-row {
-    transition:
-      --strata-w 280ms var(--ease-out),
-      --strata-tilt 280ms var(--ease-out);
-  }
+.strata-row-viewport[data-dragging] {
+  cursor: grabbing;
 }
 
-.strata-block {
+.strata-layer {
+  position: absolute;
+  /* Room for the cards' shadows inside the clip. */
+  inset: 12px 0 14px;
+}
+
+.strata-layer[data-phase='leaving'] {
+  pointer-events: none;
+}
+
+.strata-slot {
   position: absolute;
   inset-block: 0;
-  display: flex;
+  inset-inline-start: 0;
+  inline-size: var(--card-w);
+  transform: translate3d(calc(var(--pad) + (var(--i) - var(--first)) * var(--slot)), 0, 0);
+  container: card / size;
+}
+
+/*
+ * A change of level. Going coarser, the cards of the finer level close in on
+ * the middle of their parent and fade as the parent comes up in their place;
+ * going finer, the parent gives way and its children open out from its middle.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .strata-layer[data-phase='leaving'][data-motion='merge'] .strata-slot {
+    animation: strata-close 300ms var(--ease-out) both;
+  }
+
+  .strata-layer[data-phase='current'][data-motion='merge'] .strata-slot {
+    animation: strata-rise 360ms var(--ease-out) both;
+  }
+
+  .strata-layer[data-phase='leaving'][data-motion='split'] .strata-slot {
+    animation: strata-give-way 260ms ease-out both;
+  }
+
+  .strata-layer[data-phase='current'][data-motion='split'] .strata-slot {
+    animation: strata-open-out 380ms var(--ease-out) both;
+  }
+}
+
+/* Without motion the outgoing level has nothing to do. */
+@media (prefers-reduced-motion: reduce) {
+  .strata-layer[data-phase='leaving'] {
+    display: none;
+  }
+}
+
+@keyframes strata-close {
+  to {
+    opacity: 0;
+    translate: var(--pull) 0;
+    scale: 0.94;
+  }
+}
+
+@keyframes strata-rise {
+  from {
+    opacity: 0;
+    scale: 0.965;
+  }
+}
+
+@keyframes strata-give-way {
+  to {
+    opacity: 0;
+    scale: 1.02;
+  }
+}
+
+@keyframes strata-open-out {
+  from {
+    opacity: 0;
+    translate: var(--pull) 0;
+    scale: 0.94;
+  }
+}
+
+.strata-row-arrow {
+  position: absolute;
+  inset-block-start: 50%;
+  z-index: 3;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 calc(5px + 5px * var(--strata-w));
-  padding-inline-start: calc(5px + 5px * var(--strata-w) + var(--lead, 0px));
-  overflow: hidden;
+  justify-content: center;
+  inline-size: var(--arrow-target);
+  block-size: var(--arrow-target);
+  padding: 0;
+  translate: 0 -50%;
   border: 0;
-  border-radius: 0;
-  /* Each row is one band, divided like a rule: a hairline where a period starts, a stronger one where its parent does. */
-  --block-fill: color-mix(in oklab, var(--surface) calc(45% + 55% * var(--strata-w)), var(--paper-2));
-  --block-edge: var(--line);
-  --block-start: var(--line);
-  background-color: var(--block-fill);
-  color: color-mix(in oklab, var(--ink) calc(100% * var(--strata-w)), var(--ink-3));
-  font-size: calc(0.75rem + 0.125rem * var(--strata-w));
-  font-weight: calc(540 + 120 * var(--strata-w));
-  font-stretch: var(--grad-stretch);
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  text-align: start;
-  white-space: nowrap;
-  box-shadow:
-    inset 1px 0 0 var(--block-start),
-    inset 0 1px 0 var(--block-edge),
-    inset 0 -1px 0 var(--block-edge);
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  isolation: isolate;
+  transition: opacity 160ms ease-out, scale 120ms ease-out, color 120ms ease-out;
 }
 
-.strata-block[data-major] {
-  --block-start: var(--line-strong);
+/* The disc stays one size, so for a finger the target grows around it without covering the card's text. */
+.strata-row-arrow::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--arrow-target) - var(--arrow)) / 2);
+  z-index: -1;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  transition: border-color 120ms ease-out;
 }
 
-.strata-block:is([data-edge='start'], [data-edge='both']) {
-  border-start-start-radius: 5px;
-  border-end-start-radius: 5px;
+/* With a mouse the target is a little larger than the disc. */
+.strata-row-arrow::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
 }
 
-.strata-block:is([data-edge='end'], [data-edge='both']) {
-  border-start-end-radius: 5px;
-  border-end-end-radius: 5px;
-  box-shadow:
-    inset 1px 0 0 var(--block-start),
-    inset -1px 0 0 var(--block-edge),
-    inset 0 1px 0 var(--block-edge),
-    inset 0 -1px 0 var(--block-edge);
+.strata-row-arrow[data-side='start'] {
+  inset-inline-start: calc(max(3px, var(--pad) - 30px) - (var(--arrow-target) - var(--arrow)) / 2);
+}
+
+.strata-row-arrow[data-side='end'] {
+  inset-inline-end: calc(max(3px, var(--pad) - 30px) - (var(--arrow-target) - var(--arrow)) / 2);
+}
+
+.strata-row-arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.strata-row-arrow:active {
+  scale: 0.94;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .strata-block:hover {
-    --block-fill: var(--surface);
-    box-shadow: inset 0 0 0 1px var(--line-strong);
-    color: var(--ink);
+  .strata-row-arrow:hover {
+    color: var(--accent-ink);
+  }
+
+  .strata-row-arrow:hover::before {
+    border-color: var(--accent-line);
   }
 }
 
-.strata .strata-block:focus-visible {
-  /* Inside the block, so neighbours never cover it and the block needs no stacking order of its own. */
-  outline-offset: -2px;
-}
+/* ------------------------------------------------------------------ card */
 
-.strata-block[data-state='lineage'] {
-  --block-fill: var(--accent-wash);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--accent-line);
-}
-
-.strata-block[data-state='selected'] {
-  --block-fill: var(--accent);
-  color: var(--on-accent);
-  font-weight: 700;
-  /* The fill alone is under 3:1 against white, so the edge carries the state too. */
-  box-shadow: inset 0 0 0 1.5px var(--accent-ink);
-}
-
-.strata-block-label {
+.strata-card {
   position: relative;
-  /* Above the today line and the hatching, on a patch of the block's own fill, so neither strikes through it. */
-  z-index: 3;
-  flex: none;
-  margin: -3px -4px;
-  padding: 3px 4px;
-  border-radius: 3px;
-  background-color: var(--block-fill);
-}
-
-.strata-block-year {
-  font-weight: 440;
-  opacity: 0.75;
-}
-
-.strata-block-note {
-  display: none;
-  flex: 1 1 0;
-  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  block-size: 100%;
+  padding: var(--card-pad) var(--card-pad) 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 0.75rem;
-  position: relative;
-  z-index: 3;
-  font-weight: 440;
-  font-stretch: 100%;
-  opacity: calc(0.78 * var(--strata-w));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  font-size: var(--card-text);
+  transition: border-color 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
 }
 
-.strata-block[data-size='lg'] .strata-block-note {
+@media (hover: hover) and (pointer: fine) {
+  .strata-card:hover:not([data-selected]) {
+    border-color: var(--line-strong);
+  }
+}
+
+.strata-card[data-selected] {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent-wash) 55%, var(--surface));
+  box-shadow:
+    0 0 0 1px var(--accent),
+    var(--shadow-card);
+}
+
+.strata-card-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-block-size: 28px;
+}
+
+.strata-card-head h3 {
+  min-inline-size: 0;
+  font: inherit;
+}
+
+.strata-card-title {
   display: block;
-}
-
-.strata-block[data-state='selected'] .strata-block-note {
-  opacity: 0.92;
-}
-
-.strata-block[data-size='xs'] {
+  max-inline-size: 100%;
   padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font-family: var(--font-display);
+  font-size: 1.3125rem;
+  font-weight: 620;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: inherit;
 }
 
-.strata-block[data-size='xs'] .strata-block-label,
-.strata-block[data-size='sm'] .strata-block-year {
-  display: none;
-}
-
-.strata-block[data-size='sm'] {
-  justify-content: center;
-  padding-inline: 2px;
-}
-
-/* How busy the period was, relative to the busiest at its level. */
-.strata-block-volume {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0;
-  block-size: 3px;
-  background: currentColor;
-  opacity: calc(0.34 * var(--strata-w));
-  scale: var(--volume, 0) 1;
-  transform-origin: 0 50%;
-}
-
-/* The part of a period that has not happened yet. */
-.strata-block[data-partial]::after {
+/* The title is the card's control; its target is the whole card. */
+.strata-card-title::after {
   content: '';
   position: absolute;
-  inset-block: 0;
-  inset-inline: calc(var(--done) * 100%) 0;
-  background: repeating-linear-gradient(
-    135deg,
-    transparent 0 4px,
-    color-mix(in oklab, currentColor 20%, transparent) 4px 5px
-  );
-  pointer-events: none;
+  inset: 0;
 }
 
-.strata-block[data-status='loading'] .strata-block-label {
-  opacity: 0.55;
+.strata-card-title:focus-visible {
+  outline: none;
+}
+
+.strata-card:has(.strata-card-title:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.strata-card :where(.strata-button) {
+  position: relative;
+  z-index: 1;
+}
+
+.strata-badge {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-wash);
+  color: var(--accent-ink);
+  font-size: 0.6875rem;
+  font-weight: 620;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.strata-badge[data-quiet] {
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+
+/* Sentiment in words: a dot of its colour, its name, its score. */
+.strata-tone {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  background: var(--tone-wash);
+  color: var(--tone-ink);
+  font-size: 0.8125rem;
+  font-weight: 620;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.strata-tone-dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+.strata-tone-score {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.strata-card-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 12px;
+  min-block-size: 0;
+}
+
+.strata-card-words {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 5px;
+  min-block-size: 0;
+}
+
+.strata-card-headline {
+  display: -webkit-box;
+  flex: none;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 640;
+  line-height: 1.3;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* The summary, cut to whole lines: as much as the card has room for and no half line. */
+.strata-card-text {
+  flex: 1 1 0;
+  min-block-size: 0;
+  overflow: hidden;
+  container: card-text / size;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+.strata-card-text > div {
+  max-block-size: 100cqb;
+  max-block-size: round(down, 100cqb, 1lh);
+  overflow: hidden;
+}
+
+/* Where the summary runs past the card, its last line fades out. A summary that fits is shorter than the mask's solid part and is left whole. */
+@supports (block-size: round(down, 100cqb, 1lh)) {
+  .strata-card-text > div {
+    --clip: round(down, 100cqb, 1lh);
+    mask-image: linear-gradient(#000, #000), linear-gradient(to right, #000 45%, transparent 97%);
+    mask-size:
+      100% calc(var(--clip) - 1lh),
+      100% 1lh;
+    mask-position:
+      0 0,
+      0 calc(var(--clip) - 1lh);
+    mask-repeat: no-repeat;
+  }
+
+  .strata-card-text > div:dir(rtl) {
+    mask-image: linear-gradient(#000, #000), linear-gradient(to left, #000 45%, transparent 97%);
+  }
+}
+
+.strata-card-text p + p {
+  text-indent: 1.25em;
+}
+
+.strata-card-measures {
+  display: grid;
+  flex: none;
+  gap: 12px;
+}
+
+/* How the period divides: one bar, most positive first, and each share in figures. */
+.strata-dist {
+  display: grid;
+  gap: 7px;
+}
+
+.strata-dist-bar {
+  display: flex;
+  gap: 2px;
+  block-size: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.strata-dist-bar span {
+  flex: 0 1 0;
+  min-inline-size: 3px;
+}
+
+.strata-dist-key {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 4px 8px;
+  font-size: 0.6875rem;
+  color: var(--ink-2);
+}
+
+.strata-dist-key li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 5px;
+  line-height: 1.35;
+}
+
+.strata-swatch {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 2px;
+}
+
+.strata-dist-share {
+  grid-area: 1 / 2;
+  font-size: 0.8125rem;
+  font-weight: 640;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.strata-dist-label {
+  grid-area: 2 / 1 / auto / span 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Counts: an icon, a figure, what it counts. */
+.strata-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 8px;
+  padding-block-start: 11px;
+  border-block-start: 1px solid var(--line);
+}
+
+.strata-counts > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 6px;
+}
+
+.strata-counts .strata-icon {
+  color: var(--ink-3);
+}
+
+.strata-counts dd {
+  font-size: 0.9375rem;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+}
+
+.strata-counts dt {
+  grid-area: 2 / 1 / auto / span 2;
+  overflow: hidden;
+  font-size: 0.6875rem;
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.strata-card-themes h4 {
+  margin-block-end: 6px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+/* Themes take the colour of the sentiment they were found in. */
+.strata-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-block-size: 52px;
+  overflow: hidden;
+}
+
+.strata-chips li {
+  max-inline-size: 100%;
+  padding: 2px 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--tone-wash);
+  color: var(--tone-ink);
+  font-size: 0.75rem;
+  font-weight: 540;
+  line-height: 1.6;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Volume across the period, in the card's sentiment colour, along its bottom edge. */
+.strata-spark {
+  display: block;
+  flex: none;
+  inline-size: calc(100% + 2 * var(--card-pad));
+  block-size: 38px;
+  margin-inline: calc(-1 * var(--card-pad));
+  overflow: visible;
+}
+
+.strata-spark-line {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/*
+ * A card with less height keeps every part and tightens each one: the themes hold to one row,
+ * the key to the split runs on one line, and the summary gives up lines first, since the
+ * selected period's full text is in the panel below.
+ */
+@container card (block-size < 540px) {
+  .strata-card-themes h4 {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .strata-chips {
+    max-block-size: 24px;
+  }
+}
+
+@container card (block-size < 440px) {
+  .strata-card {
+    gap: 8px;
+  }
+
+  .strata-card-body {
+    gap: 10px;
+  }
+
+  .strata-card-words {
+    gap: 3px;
+  }
+
+  .strata-card-measures {
+    gap: 7px;
+  }
+
+  .strata-counts {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  .strata-spark {
+    block-size: 28px;
+  }
+}
+
+/* The key on one line, where the card is wide enough to hold three names and three shares. */
+@container card (block-size < 440px) and (inline-size >= 280px) {
+  .strata-dist-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+
+  .strata-dist-key li {
+    display: flex;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .strata-dist-share {
+    font-size: inherit;
+  }
+}
+
+@container card (block-size < 300px) {
+  .strata-card {
+    gap: 7px;
+  }
+
+  .strata-card-body {
+    gap: 8px;
+  }
+
+  .strata-card-measures {
+    gap: 7px;
+  }
+
+  .strata-card-headline {
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+
+  .strata-spark {
+    block-size: 20px;
+  }
+}
+
+@container card (block-size < 250px) {
+  .strata-card-themes {
+    display: none;
+  }
+}
+
+@container card (block-size < 215px) {
+  .strata-counts {
+    display: none;
+  }
+}
+
+@container card (block-size < 180px) {
+  .strata-card-measures,
+  .strata-spark {
+    display: none;
+  }
+
+  .strata-card {
+    padding-block-end: var(--card-pad);
+  }
+}
+
+/* A card with the row to itself, or nearly: the words beside the measures, and room for all of them. */
+@container card (inline-size >= 660px) {
+  .strata-card-body {
+    flex-direction: row;
+    gap: clamp(24px, 4cqi, 56px);
+  }
+
+  .strata-card-words {
+    flex: 1.7 1 0;
+    gap: 8px;
+    max-inline-size: 40rem;
+  }
+
+  /* With the full summary folded away, the card is where it is read. Open, the card stays an excerpt. */
+  .strata-main[data-detail='closed'] .strata-card-headline {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .strata-main[data-detail='closed'] .strata-card-text {
+    font-size: var(--read-size);
+    line-height: var(--read-leading);
+    color: var(--ink);
+  }
+
+  .strata-card-headline {
+    font-size: 1.0625rem;
+  }
+
+
+  .strata-card-measures {
+    flex: 1 1 0;
+    align-content: start;
+    gap: 16px;
+  }
+
+  .strata-chips {
+    max-block-size: 52px;
+  }
+}
+
+/* Still loading: the shape of what is coming. */
+.strata-card-state {
+  flex: none;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+.strata-skeleton {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+.strata-skeleton span {
+  block-size: 9px;
+  border-radius: 5px;
+  background: var(--line);
+}
+
+.strata-skeleton span[data-gap] {
+  block-size: 2px;
+  background: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .strata-block[data-status='loading'] {
-    background-image: linear-gradient(
-      100deg,
-      transparent 35%,
-      color-mix(in oklab, var(--ink) 7%, transparent) 50%,
-      transparent 65%
-    );
-    background-size: 220% 100%;
-    animation: strata-sheen 1.3s linear infinite;
+  .strata-skeleton span:not([data-gap]) {
+    animation: strata-pulse 1.4s ease-in-out infinite alternate;
   }
 }
 
-@keyframes strata-sheen {
-  from {
-    background-position: 120% 0;
-  }
+@keyframes strata-pulse {
   to {
-    background-position: -100% 0;
+    opacity: 0.45;
   }
 }
 
-/* Nothing recorded: hollow, so it reads as a gap and not as a period still loading. */
-.strata-block[data-status='empty']:not([data-state='selected']) {
-  --block-fill: var(--paper-2);
+/* Nothing recorded: the card stays in its place in time, visibly a gap. */
+.strata-card[data-status='empty'] {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  background: none;
   box-shadow: none;
-  outline: 1px dashed var(--line-strong);
-  outline-offset: -2px;
-  color: var(--ink-3);
+  padding-block-end: var(--card-pad);
 }
 
-.strata-block[data-status='empty'][data-state='selected'] {
-  --block-fill: var(--accent-wash);
-  box-shadow: none;
-  color: var(--ink);
-  outline: 2px dashed var(--accent);
-  outline-offset: -2px;
+.strata-card[data-status='empty'][data-selected] {
+  border-style: solid;
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent-wash) 40%, transparent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
-.strata-block[data-status='empty'] .strata-block-volume {
-  display: none;
+.strata-card-empty,
+.strata-card-failed {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 6px;
+  min-block-size: 0;
 }
 
-.strata-block[data-status='failed']:not([data-state='selected']) {
-  color: var(--ink-3);
+.strata-card-failed {
+  align-items: flex-start;
+  gap: 12px;
+  padding-block-end: var(--card-pad);
 }
 
-.strata-today {
-  position: absolute;
-  inset-block: -2px;
-  z-index: 2;
-  inline-size: 0;
-  border-inline-start: 1.5px solid var(--accent-ink);
-  pointer-events: none;
+.strata-card-empty .strata-card-headline {
+  color: var(--ink-2);
 }
 
-.strata-today span {
-  position: absolute;
-  inset-block-end: 100%;
-  inset-inline-end: -1.5px;
-  padding: 0 5px;
-  border-radius: 3px 3px 0 3px;
-  background: var(--accent-ink);
-  color: var(--paper);
-  font-size: 0.6875rem;
-  font-weight: 660;
-  font-stretch: var(--grad-stretch);
-  line-height: 15px;
+/* A run of marks with one missing. */
+.strata-empty-mark {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 5px;
+  block-size: 22px;
+  margin-block: 2px 4px;
+}
+
+.strata-empty-mark span {
+  inline-size: 6px;
+  block-size: 100%;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.strata-empty-mark span:nth-child(2),
+.strata-empty-mark span:nth-child(4) {
+  block-size: 60%;
+}
+
+.strata-empty-mark span[data-gap] {
+  block-size: 6px;
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+/* ---------------------------------------------------------------- detail */
+
+.strata-detail {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  margin-inline: max(var(--pad), env(safe-area-inset-left, 0px)) max(var(--pad), env(safe-area-inset-right, 0px));
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+/* Open, it takes a fixed share of the height, so the cards do not move as summaries arrive. */
+.strata-detail[data-open] {
+  block-size: clamp(232px, 53cqb, 480px);
+}
+
+/* A short window: the cards keep enough height for a line of each summary. */
+@container strata-main (block-size < 640px) {
+  .strata-detail[data-open] {
+    block-size: clamp(232px, 49cqb, 480px);
+  }
+}
+
+/* Upright, the summary is one column and needs the height to be read whole. */
+@container strata-main (orientation: portrait) {
+  .strata-detail[data-open] {
+    block-size: clamp(232px, 59cqb, 620px);
+  }
+}
+
+.strata-detail-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 18px;
+  padding: 7px 8px 7px 20px;
+}
+
+.strata-detail[data-open] .strata-detail-head {
+  border-block-end: 1px solid var(--line);
+}
+
+.strata-detail-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-inline-size: 0;
+}
+
+.strata-detail-title h2 {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 620;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
   white-space: nowrap;
+}
+
+.strata-detail-teaser {
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.strata-detail:not([data-open]) .strata-detail-title {
+  flex: 1 1 0;
+}
+
+.strata-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.strata-when > span:not(.strata-badge) + span:not(.strata-badge)::before {
+  content: '·';
+  margin-inline-end: 10px;
+  color: var(--ink-3);
+}
+
+.strata-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+.strata-crumbs ol {
+  display: flex;
+  align-items: center;
+}
+
+.strata-crumbs li + li::before {
+  content: '›';
+  color: var(--ink-3);
+}
+
+.strata-crumb {
+  min-inline-size: var(--target);
+  min-block-size: var(--target);
+  padding: 0 7px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-weight: 560;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .strata-crumb:hover {
+    color: var(--accent-ink);
+    text-decoration-color: currentColor;
+  }
+}
+
+.strata-detail-toggle {
+  margin-inline-start: 0;
+}
+
+.strata-detail:not(:has(.strata-crumbs)) .strata-detail-toggle {
+  margin-inline-start: auto;
+}
+
+/* Narrow: the name, the sentiment and what it is part of stay on one line; the dates are in the name. */
+@container strata (inline-size < 820px) {
+  .strata-crumbs-label,
+  .strata-when > span:not(.strata-badge),
+  .strata-when-through {
+    display: none;
+  }
+
+  .strata-detail-head {
+    gap: 2px 12px;
+  }
+}
+
+.strata-detail-body {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 22px clamp(28px, 3.4cqi, 56px);
+  min-block-size: 0;
+  padding: 18px 20px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* What continues below fades out instead of being cut; the padding keeps the last line clear of it. */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .strata-detail-body {
+    animation: strata-fade 200ms ease-out both;
+  }
+}
+
+.strata-detail-body:focus-visible {
+  outline-offset: -3px;
+}
+
+@container strata (inline-size >= 960px) {
+  .strata-detail-body[data-aside] {
+    grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  }
+}
+
+.strata-reading h3 {
+  margin-block-end: 10px;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.strata-reading-text {
+  max-inline-size: 70ch;
+  font-size: var(--read-size);
+  line-height: var(--read-leading);
+  text-wrap: pretty;
+}
+
+.strata-reading-text p + p {
+  margin-block-start: 0.7em;
+}
+
+/* Where the measures can spare it the text takes more of the width, so the longest summary still fits. */
+@container strata (inline-size >= 1400px) and (inline-size < 1700px) {
+  .strata-detail-body[data-aside] {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+}
+
+/* With the width for it, the summary runs in two short columns and stays in view without scrolling. */
+@container strata (inline-size >= 1240px) {
+  .strata-detail-body[data-aside] .strata-reading-text {
+    max-inline-size: none;
+    columns: 2;
+    column-gap: 32px;
+    font-size: 0.9375rem;
+    line-height: 1.58;
+  }
+
+  .strata-detail-body[data-aside] .strata-reading-text p {
+    orphans: 2;
+    widows: 2;
+  }
+}
+
+.strata-pending-title {
+  color: var(--ink-2);
+}
+
+.strata-reading > .strata-skeleton {
+  max-inline-size: 60ch;
+  gap: 13px;
+}
+
+.strata-problem p,
+.strata-empty p {
+  max-inline-size: 60ch;
+  margin-block-end: 14px;
+  color: var(--ink-2);
+}
+
+.strata-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.strata-below {
+  margin-block-start: 20px;
+  font-size: 0.9375rem;
+}
+
+/* -------------------------------------------------------------- measures */
+
+.strata-measures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px clamp(20px, 2.4cqi, 36px);
+  align-content: start;
+  font-size: 0.875rem;
+}
+
+.strata-measure h4 {
+  margin-block-end: 9px;
+  font-size: 0.8125rem;
+  font-weight: 620;
+  color: var(--ink-2);
+}
+
+.strata-measure[data-panel='stats'],
+.strata-measure[data-panel='series'],
+.strata-measure[data-panel='built-from'],
+.strata-measure:has(> .strata-measure-group + .strata-measure-group) {
+  grid-column: 1 / -1;
+}
+
+.strata-measure:has(> .strata-measure-group + .strata-measure-group) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px clamp(20px, 2.4cqi, 36px);
+}
+
+/* Wide: three columns, with the figures stacked in the third instead of under the other two. */
+@container strata (inline-size >= 1700px) {
+  .strata-detail-body[data-aside] .strata-measures {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .strata-detail-body[data-aside] .strata-measure[data-panel='stats'] {
+    grid-column: auto;
+  }
+
+  .strata-detail-body[data-aside] .strata-measure[data-panel='stats'] .strata-figures[data-large] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+.strata-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.strata-figures[data-large] {
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+}
+
+.strata-figures dt {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+.strata-figures dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  margin-block-start: 2px;
+  font-size: 1.0625rem;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+
+.strata-figures[data-large] dd {
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.strata-change {
+  font-family: var(--font);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* Sentiment: the ring of its distribution, its score, and each band's share. */
+.strata-sentiment {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.strata-ring {
+  position: relative;
+  flex: none;
+  inline-size: 104px;
+  block-size: 104px;
+}
+
+.strata-ring svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  rotate: -90deg;
+}
+
+.strata-ring circle {
+  fill: none;
+  stroke-width: 11;
+}
+
+.strata-ring-track {
+  stroke: var(--line);
+}
+
+.strata-ring-lead {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  line-height: 1.15;
+}
+
+.strata-ring-lead strong {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.strata-ring-lead span {
+  font-size: 0.6875rem;
+  color: var(--ink-2);
+}
+
+.strata-sentiment-read {
+  display: grid;
+  flex: 1 1 0;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.strata-sentiment-value {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  color: var(--tone-ink);
+}
+
+.strata-sentiment-value strong {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.strata-sentiment-value span {
+  font-weight: 620;
+}
+
+/* In the detail the key reads across: swatch, name, share. */
+.strata-sentiment .strata-dist-key {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  font-size: 0.8125rem;
+}
+
+.strata-sentiment .strata-dist-key li {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0 7px;
+}
+
+.strata-sentiment .strata-dist-label {
+  grid-area: auto;
+}
+
+.strata-sentiment .strata-dist-share {
+  grid-area: auto;
+}
+
+.strata-columns {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.strata-columns[data-sparse] {
+  gap: 8px;
+}
+
+.strata-columns li {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.strata-column-value {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  white-space: nowrap;
+  /* In a dense chart only the peak is written out; the rest stay readable to assistive technology and on hover. */
+  opacity: 0;
+}
+
+.strata-columns[data-sparse] .strata-column-value,
+.strata-columns li[data-peak] .strata-column-value,
+.strata-columns li:hover .strata-column-value {
+  opacity: 1;
+}
+
+.strata-column-bar {
+  inline-size: 100%;
+  max-inline-size: 44px;
+  block-size: calc(var(--h) * 56px);
+  margin-block: 3px 5px;
+  border-radius: 3px 3px 0 0;
+  background: var(--line-strong);
+}
+
+.strata-columns li[data-peak] .strata-column-bar {
+  background: var(--accent);
+}
+
+.strata-column-label {
+  font-size: 0.6875rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* Labelled bars: themes by share, breakdowns by rank. */
+.strata-bars {
+  display: grid;
+  gap: 10px;
+}
+
+.strata-bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 5px 10px;
+}
+
+.strata-bar-label {
+  font-weight: 540;
+}
+
+.strata-bar-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+.strata-trend {
+  display: inline-flex;
+  color: var(--ink-3);
+}
+
+.strata-bar {
+  grid-column: 1 / -1;
+  block-size: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--line-strong) var(--share), var(--line) 0);
+}
+
+.strata-bars[data-themes] .strata-bar {
+  background: linear-gradient(to right, var(--accent) var(--share), var(--line) 0);
+}
+
+/* The periods this one was written from. */
+.strata-built-from ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 clamp(20px, 2.4cqi, 36px);
+}
+
+.strata-child {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  inline-size: 100%;
+  min-block-size: var(--target);
+  padding: 4px 0;
+  border: 0;
+  border-block-start: 1px solid var(--line);
+  background: none;
+  text-align: start;
+}
+
+.strata-child-name {
+  font-weight: 620;
+  white-space: nowrap;
+}
+
+.strata-child-headline {
+  overflow: hidden;
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.strata-child .strata-icon {
+  color: var(--ink-3);
+  transition: translate 140ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .strata-child:hover .strata-child-name {
+    color: var(--accent-ink);
+  }
+
+  .strata-child:hover .strata-icon {
+    translate: 2px 0;
+    color: var(--accent-ink);
+  }
+}
+
+/* -------------------------------------------------------------- timeline */
+
+.strata-timeline {
+  position: relative;
+  block-size: calc(var(--timeline-height) + 16px + env(safe-area-inset-bottom, 0px));
+  padding-block: 8px calc(8px + env(safe-area-inset-bottom, 0px));
+}
+
+.strata-timeline-track {
+  position: relative;
+  block-size: 100%;
+  touch-action: none;
+  user-select: none;
+}
+
+.strata-timeline-line {
+  position: absolute;
+  inset-block-start: 19px;
+  block-size: 2px;
+  border-radius: 1px;
+  background: var(--line);
+}
+
+.strata-dots li {
+  position: absolute;
+  inset-block: 0;
+  inline-size: var(--step);
+}
+
+.strata-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 5px;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 13px 0 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+}
+
+.strata-dot:focus-visible {
+  outline-offset: -2px;
+}
+
+.strata-dot-mark {
+  inline-size: 14px;
+  block-size: 14px;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--paper);
+  transition: scale 140ms var(--ease-out), border-color 140ms ease-out, background-color 140ms ease-out;
+}
+
+.strata-dot[data-in-window] .strata-dot-mark {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+/* Nothing recorded: an open, broken ring, so it reads as a gap. */
+.strata-dot[data-status='empty'] .strata-dot-mark {
+  border-style: dashed;
+  background: none;
+}
+
+.strata-dot[aria-current='true'] .strata-dot-mark {
+  scale: 1;
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 22%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .strata-dot:hover:not([aria-current='true']) .strata-dot-mark {
+    scale: 1.2;
+    border-style: solid;
+    border-color: var(--accent);
+  }
+}
+
+.strata-dot-label {
+  display: grid;
+  justify-items: center;
+  font-size: 0.75rem;
+  font-weight: 540;
+  line-height: 1.25;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.strata-dot[data-in-window] .strata-dot-label {
+  color: var(--ink);
+}
+
+.strata-dot[aria-current='true'] .strata-dot-label {
+  font-weight: 680;
+  color: var(--accent-ink);
+}
+
+.strata-dot-year {
+  font-size: 0.6875rem;
+  font-weight: 440;
+  color: var(--ink-2);
+}
+
+/* The periods whose cards are on screen. */
+.strata-window {
+  position: absolute;
+  inset-block: 0;
+  border: 1.5px solid var(--accent);
+  border-radius: 13px;
+  background: color-mix(in oklab, var(--accent-wash) 70%, transparent);
+}
+
+.strata-window-body {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  cursor: grab;
+}
+
+.strata-timeline-track[data-dragging='window'],
+.strata-timeline-track[data-dragging='window'] :is(.strata-dot, .strata-window-body) {
+  cursor: grabbing;
+}
+
+.strata-timeline-track[data-dragging]:not([data-dragging='window']),
+.strata-timeline-track[data-dragging]:not([data-dragging='window']) .strata-dot {
+  cursor: ew-resize;
+}
+
+.strata-dot[data-in-window] {
+  cursor: grab;
+}
+
+.strata-window-handle {
+  --grip: 18px;
+  position: absolute;
+  inset-block: 0;
+  z-index: 2;
+  inline-size: var(--grip);
+  border-radius: 6px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+/* For a finger the handle is a full target, as far as the dots beside it leave room. */
+@media (pointer: coarse) {
+  .strata-window-handle {
+    --grip: clamp(18px, var(--step) - 22px, 44px);
+  }
+}
+
+.strata-window-handle[data-edge='start'] {
+  inset-inline-start: calc(var(--grip) / -2 - 1px);
+}
+
+.strata-window-handle[data-edge='end'] {
+  inset-inline-end: calc(var(--grip) / -2 - 1px);
+}
+
+/* The grip: a solid tab across the window's edge. */
+.strata-window-handle::before {
+  content: '';
+  position: absolute;
+  inset-block: calc(50% - 14px);
+  inset-inline-start: calc(50% - 4px);
+  inline-size: 8px;
+  border-radius: 4px;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--paper);
+  transition: background-color 120ms ease-out, scale 120ms ease-out;
+}
+
+/* A pointer needs more than the grip to hold on to. */
+.strata-window-handle::after {
+  content: '';
+  position: absolute;
+  inset: 0 -6px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .strata-window-handle:hover::before {
+    background: var(--accent-ink);
+    scale: 1.15 1;
+  }
+}
+
+.strata-timeline-track[data-dragging='start'] .strata-window-handle[data-edge='start']::before,
+.strata-timeline-track[data-dragging='end'] .strata-window-handle[data-edge='end']::before {
+  background: var(--accent-ink);
 }
 
 /* ----------------------------------------------------------------- brush */
 
+/* A custom range has no periods to mark, so the line becomes the history it was cut from. */
 .strata-brush {
-  --brush-top: calc((var(--rail-height) - 96px) / 2);
-  display: block;
-  cursor: default;
+  position: relative;
+  block-size: 100%;
 }
 
 .strata-brush-track {
   position: absolute;
-  inset-block-start: calc(var(--brush-top) + 27px);
-  block-size: 46px;
-  border-radius: 6px;
+  inset-block-start: 22px;
+  block-size: 22px;
+  border-radius: 7px;
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--line);
 }
@@ -1661,26 +2315,23 @@
 
 .strata-brush-tick[data-major] .strata-brush-tick-label {
   font-weight: 620;
-  color: var(--ink-2);
+  color: var(--ink);
 }
 
 .strata-brush-tick-label {
   position: absolute;
-  inset-block-start: calc(100% + 7px);
+  inset-block-start: calc(100% + 5px);
   inset-inline-start: 4px;
   font-size: 0.6875rem;
-  font-stretch: var(--grad-stretch);
-  font-weight: 480;
-  color: var(--ink-3);
+  color: var(--ink-2);
   white-space: nowrap;
 }
 
 .strata-brush-readout {
   position: absolute;
-  inset-block-start: var(--brush-top);
+  inset-block-start: 0;
   display: flex;
   gap: 8px;
-  margin: 0;
   translate: -50% 0;
   font-size: 0.8125rem;
   font-weight: 620;
@@ -1695,11 +2346,11 @@
 
 .strata-brush-window {
   position: absolute;
-  inset-block-start: calc(var(--brush-top) + 22px);
-  block-size: 56px;
-  border-block: 2px solid var(--accent);
-  border-radius: 6px;
-  background: color-mix(in oklab, var(--accent) 26%, transparent);
+  inset-block-start: 18px;
+  block-size: 30px;
+  border: 1.5px solid var(--accent);
+  border-radius: 9px;
+  background: color-mix(in oklab, var(--accent) 16%, transparent);
 }
 
 .strata-brush-body {
@@ -1718,31 +2369,32 @@
 
 .strata-brush-handle {
   position: absolute;
-  inset-block: -6px;
-  inline-size: 16px;
+  inset-block: -4px;
+  inline-size: 18px;
   touch-action: none;
   cursor: ew-resize;
 }
 
 .strata-brush-handle[data-edge='start'] {
-  inset-inline-start: -8px;
+  inset-inline-start: -10px;
 }
 
 .strata-brush-handle[data-edge='end'] {
-  inset-inline-end: -8px;
+  inset-inline-end: -10px;
 }
 
 .strata-brush-handle::before {
   content: '';
   position: absolute;
-  inset-block: 0;
+  inset-block: calc(50% - 12px);
   inset-inline-start: 5px;
-  inline-size: 6px;
-  border-radius: 3px;
-  background: var(--ink);
+  inline-size: 8px;
+  border-radius: 4px;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--paper);
 }
 
-/* A finger needs more than the bar to hold on to. */
+/* A finger needs more than the grip to hold on to. */
 .strata-brush-handle::after {
   content: '';
   position: absolute;
@@ -1752,20 +2404,33 @@
 /* --------------------------------------------------------- forced colors */
 
 @media (forced-colors: active) {
-  .strata-block[data-state='selected'],
+  .strata-card[data-selected],
   .strata-segment[data-checked],
   .strata-source[data-checked] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
 
+  .strata-window,
   .strata-brush-window {
     border: 2px solid Highlight;
   }
 
-  .strata-sentiment-mark,
-  .strata-column-bar,
-  .strata-brush-handle::before {
-    background: CanvasText;
+  .strata-dot[aria-current='true'] .strata-dot-mark {
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  /* Sentiment colours carry meaning the system palette cannot; each still has its word beside it. */
+  .strata-dist-bar,
+  .strata-swatch,
+  .strata-tone-dot,
+  .strata-ring,
+  .strata-spark {
+    forced-color-adjust: none;
+  }
+
+  .strata-row-viewport {
+    mask-image: none;
   }
 }

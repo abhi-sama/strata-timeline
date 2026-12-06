@@ -3,37 +3,81 @@ import { type Locator, type Page, expect, test } from '@playwright/test';
 // A pinned date and no simulated delay keep every run the same.
 const DEMO = '/?today=2026-12-06&speed=0&store=0';
 
-const current = (page: Page) => page.locator('.strata-crumb-current');
-const railViewport = (page: Page) => page.locator('.strata-rail-viewport');
-const activeRow = (page: Page) => page.locator('.strata-rail-row[data-active="true"]');
+/** The full name of the selected period, at the head of its detail. */
+const selected = (page: Page) => page.locator('.strata-detail-title h2');
+const row = (page: Page) => page.locator('.strata-row-viewport');
+const cards = (page: Page) => page.locator('.strata-layer[data-phase="current"] .strata-card');
+const card = (page: Page, id: string) => page.locator(`.strata-layer[data-phase="current"] .strata-card[data-period^="${id}"]`);
+const dots = (page: Page) => page.locator('.strata-dot');
+const dot = (page: Page, id: string) => page.locator(`.strata-dot[data-period^="${id}"]`);
 const rangeControl = (page: Page) => page.getByRole('radiogroup', { name: 'Range' });
 const levelControl = (page: Page) => page.getByRole('radiogroup', { name: 'Level' });
-const block = (page: Page, id: string) => page.locator(`.strata-block[data-period^="${id}"]`);
+const zoomSlider = (page: Page) => page.getByRole('slider', { name: 'Zoom level' });
 
 async function open(page: Page, url = DEMO) {
   await page.goto(url);
-  await expect(page.locator('.strata-reading h2')).not.toHaveClass(/strata-pending-title/);
+  await expect(page.locator('.strata-reading h3')).not.toHaveClass(/strata-pending-title/);
 }
 
-/** A point on the active row, where the reader would put a pointer. */
-async function railPoint(page: Page, across = 0.5) {
-  const box = (await railViewport(page).boundingBox())!;
-  return { x: box.x + box.width * across, y: box.y + box.height - 24 };
+/** The periods whose cards are wholly on screen, as short ids such as `month:2026-09`. */
+async function shown(page: Page): Promise<string[]> {
+  return cards(page).evaluateAll((elements) => {
+    const viewport = document.querySelector('.strata-row-viewport')!.getBoundingClientRect();
+    return elements
+      .filter((element) => {
+        const box = element.getBoundingClientRect();
+        return box.left >= viewport.left - 1 && box.right <= viewport.right + 1;
+      })
+      .map((element) => {
+        const [level, start] = (element as HTMLElement).dataset.period!.split(':');
+        return `${level}:${start!.slice(0, 7)}`;
+      });
+  });
 }
 
-/** Turns the wheel over the rail until `done` holds. Positive `deltaY` zooms out. */
+/** Waits for the row to stop moving: whole cards that stay where they are, and no level on its way out. */
+async function atRest(page: Page) {
+  const layer = page.locator('.strata-layer[data-phase="current"]');
+  const still = async () => {
+    let before = '';
+    await expect
+      .poll(
+        async () => {
+          const now = await layer.evaluate((element) => {
+            const style = getComputedStyle(element);
+            const first = Number(style.getPropertyValue('--first'));
+            const whole = Math.abs(first - Math.round(first)) < 0.0001;
+            return `${(element as HTMLElement).dataset.level} ${first} ${style.getPropertyValue('--slot')} ${whole}`;
+          });
+          const settled = now === before && now.endsWith('true');
+          before = now;
+          return settled;
+        },
+        { intervals: [90] },
+      )
+      .toBe(true);
+  };
+  await still();
+  await expect(page.locator('.strata-layer[data-phase="leaving"]')).toHaveCount(0);
+  await still();
+}
+
+/** Turns the wheel over the cards until `done` holds. Positive `deltaY` zooms out. */
 async function wheelUntil(page: Page, deltaY: number, done: () => Promise<boolean>) {
-  const { x, y } = await railPoint(page, 0.9);
-  await page.mouse.move(x, y);
+  const box = (await row(page).boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2);
   for (let turn = 0; turn < 80 && !(await done()); turn += 1) {
     await page.mouse.wheel(0, deltaY);
     await page.waitForTimeout(16);
   }
   expect(await done()).toBe(true);
+  await atRest(page);
 }
 
-const levelIs = (page: Page, level: string) => async () => (await activeRow(page).getAttribute('data-level')) === level;
+const levelIs = (page: Page, level: string) => async () => (await row(page).getAttribute('data-level')) === level;
 const left = async (locator: Locator) => (await locator.boundingBox())!.x;
+const colour = (locator: Locator, property: string) =>
+  locator.evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), property);
 
 test.describe('the page', () => {
   test('is the component alone, filling the viewport without page scroll', async ({ page }) => {
@@ -45,172 +89,437 @@ test.describe('the page', () => {
         children: root.children.length,
         pageScrolls: document.documentElement.scrollHeight > window.innerHeight,
         fills: strata.width === window.innerWidth && strata.height === window.innerHeight,
-        chrome: document.querySelectorAll('header, footer, form[action], [role="banner"]').length,
+        chrome: document.querySelectorAll('header:not(.strata header), footer, form[action], [role="banner"], h1').length,
       };
     });
     expect(facts).toEqual({ children: 1, pageScrolls: false, fills: true, chrome: 0 });
   });
 
-  test('opens on one year, by calendar, at the month in progress', async ({ page }) => {
+  test('is light by default, whatever the system prefers', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await open(page);
+    const lightness = () =>
+      page.locator('.strata').evaluate((element) => {
+        const context = document.createElement('canvas').getContext('2d')!;
+        context.fillStyle = getComputedStyle(element).backgroundColor;
+        context.fillRect(0, 0, 1, 1);
+        const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
+        return (red! + green! + blue!) / 3;
+      });
+    expect(await lightness()).toBeGreaterThan(235);
+    await page.getByRole('button', { name: 'Options' }).click();
+    await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'System' }).check();
+    expect(await lightness()).toBeLessThan(60);
+  });
+
+  test('opens on one year of months, at the month in progress', async ({ page }) => {
     await open(page);
     await expect(rangeControl(page).getByRole('radio', { name: '1 year' })).toBeChecked();
     await expect(levelControl(page).getByRole('radio', { name: 'Auto' })).toBeChecked();
-    await expect(current(page)).toHaveText('December 2026');
-    await expect(page.locator('.strata-chip')).toContainText('In progress, through 6 Dec 2026');
-    for (const [level, count] of [['month', 12], ['quarter', 4], ['half', 2], ['year', 1]] as const) {
-      await expect(page.locator(`.strata-rail-row[data-level="${level}"] .strata-block`)).toHaveCount(count);
-    }
-    await expect(page.locator('.strata-rail-row[data-level="quarter"] .strata-block').first()).toContainText('Q1');
+    await expect(levelControl(page).locator('[data-current]')).toContainText('Month');
+    await expect(selected(page)).toHaveText('December 2026');
+    await expect(row(page)).toHaveAttribute('data-level', 'month');
+    expect(await shown(page)).toEqual(['month:2026-09', 'month:2026-10', 'month:2026-11', 'month:2026-12']);
+
+    const december = card(page, 'month:2026-12');
+    await expect(december).toHaveAttribute('data-selected', 'true');
+    await expect(december.locator('.strata-badge')).toHaveText('In progress');
+    await expect(december.getByRole('button', { name: /Dec 2026/ })).toHaveAttribute('aria-current', 'true');
+    await expect(page.locator('.strata-when')).toContainText('In progress, through 6 Dec 2026');
+
+    await expect(dots(page)).toHaveCount(12);
+    await expect(dot(page, 'month:2026-12')).toHaveAttribute('aria-current', 'true');
+    await expect(page.locator('.strata-dot[data-in-window]')).toHaveCount(4);
   });
 
-  test('gives each period a summary of 150 to 200 words that scrolls inside the stage', async ({ page }) => {
-    await page.setViewportSize({ width: 1024, height: 600 });
+  test('keeps the whole summary of the selected period in view', async ({ page }) => {
     await open(page);
-    const words = (await page.locator('.strata-reading > p').allInnerTexts()).join(' ').split(/\s+/).filter(Boolean);
+    const words = (await page.locator('.strata-reading-text p').allInnerTexts()).join(' ').split(/\s+/).filter(Boolean);
     expect(words.length).toBeGreaterThanOrEqual(150);
     expect(words.length).toBeLessThanOrEqual(200);
-    const stage = await page.locator('.strata-stage').evaluate((element) => ({
+    // At this size all of it fits: nothing to scroll, and nothing off the page.
+    const reading = await page.locator('.strata-reading-text').evaluate((element) => {
+      const text = element.getBoundingClientRect();
+      const body = element.closest('.strata-detail-body')!.getBoundingClientRect();
+      return { inside: text.top >= body.top && text.bottom <= body.bottom, onPage: body.bottom <= window.innerHeight };
+    });
+    expect(reading).toEqual({ inside: true, onPage: true });
+
+    // On a short screen the detail scrolls on its own; the page still does not.
+    await page.setViewportSize({ width: 1024, height: 600 });
+    const body = await page.locator('.strata-detail-body').evaluate((element) => ({
       scrolls: element.scrollHeight > element.clientHeight,
       overflow: getComputedStyle(element).overflowY,
+      focusable: element.tabIndex,
+      pageScrolls: document.documentElement.scrollHeight > window.innerHeight,
     }));
-    expect(stage).toEqual({ scrolls: true, overflow: 'auto' });
+    expect(body).toEqual({ scrolls: true, overflow: 'auto', focusable: 0, pageScrolls: false });
+  });
+
+  test('folds the full summary away to give the cards the height', async ({ page }) => {
+    await open(page);
+    const december = card(page, 'month:2026-12');
+    const linesShown = () =>
+      december
+        .locator('.strata-card-text > div')
+        .evaluate((text) => Math.round(text.clientHeight / parseFloat(getComputedStyle(text).lineHeight)));
+    const themesShown = () =>
+      december.locator('.strata-chips').evaluate((list) => {
+        const box = list.getBoundingClientRect();
+        return [...list.children].filter((chip) => chip.getBoundingClientRect().bottom <= box.bottom + 1).length;
+      });
+
+    // Short, the card still carries every part: counts, one row of themes, and a little of the summary.
+    const short = (await december.boundingBox())!.height;
+    const shortLines = await linesShown();
+    expect(shortLines).toBeGreaterThan(0);
+    await expect(december.locator('.strata-counts dd').first()).toBeVisible();
+    await expect(december.locator('.strata-dist-key li').first()).toBeVisible();
+    expect(await themesShown()).toBe(2);
+
+    await page.getByRole('button', { name: 'Hide the full summary' }).click();
+    await expect(page.locator('.strata-detail-body')).toHaveCount(0);
+    await expect(page.locator('.strata-detail-teaser')).toContainText(/dosing interval/i);
+    expect((await december.boundingBox())!.height).toBeGreaterThan(short * 1.6);
+    expect(await linesShown()).toBeGreaterThan(shortLines + 4);
+    expect(await themesShown()).toBe(3);
+    await expect(december.getByRole('heading', { name: 'Key themes' })).toBeVisible();
+    await expect(december.locator('.strata-counts dd')).toHaveCount(3);
+
+    await page.getByRole('button', { name: 'Show the full summary' }).click();
+    await expect(page.locator('.strata-detail-body')).toBeVisible();
   });
 });
 
-test.describe('the rail', () => {
-  test('pans when dragged, and the drag does not select what it started on', async ({ page }) => {
+test.describe('cards', () => {
+  test('say each sentiment in a word and a figure, in one colour throughout', async ({ page }) => {
     await open(page);
-    await rangeControl(page).getByRole('radio', { name: '2 years' }).check();
-    const months = page.locator('.strata-rail-row[data-level="month"] .strata-block');
-    await expect(months).not.toHaveCount(12);
-    await expect(current(page)).toHaveText('December 2026');
-    const earliest = await months.first().getAttribute('data-period');
+    await page.getByRole('button', { name: 'Hide the full summary' }).click();
+    const seen = new Map<string, string>();
+    const check = async (id: string, word: string) => {
+      const item = card(page, id);
+      await expect(item).toHaveAttribute('data-tone', word.toLowerCase());
+      await expect(item.locator('.strata-tone')).toHaveText(new RegExp(`^${word}, score [+−]\\d\\.\\d\\d$`));
+      const tone = await colour(item.locator('.strata-tone-dot'), 'background-color');
+      // The bar, its key and the curve all use the colour of the pill.
+      const band = item.locator('.strata-dist-key li', { hasText: word }).locator('.strata-swatch');
+      expect(await colour(band, 'background-color')).toBe(tone);
+      expect(await colour(item.locator('.strata-spark-line'), 'stroke')).toBe(tone);
+      await expect(item.locator('.strata-dist-key li')).toHaveCount(3);
+      await expect(item.locator('.strata-dist-key li').first()).toHaveText(/^Positive \d+%$/);
+      seen.set(word, tone);
+    };
+    await check('month:2026-09', 'Mixed');
+    await check('month:2026-10', 'Positive');
+    await page.getByRole('button', { name: 'Earlier months' }).click();
+    await atRest(page);
+    await check('month:2026-08', 'Negative');
+    await check('month:2026-06', 'Positive');
+    expect(new Set(seen.values()).size).toBe(3);
 
-    const marker = block(page, 'month:2026-08');
+    // The detail of a period uses the same colour again.
+    await card(page, 'month:2026-08').click();
+    await page.getByRole('button', { name: 'Show the full summary' }).click();
+    const detail = page.locator('.strata-detail');
+    await expect(detail.locator('.strata-tone')).toHaveText(/^Negative, score −0\.\d\d$/);
+    expect(await colour(detail.locator('.strata-tone-dot'), 'background-color')).toBe(seen.get('Negative'));
+    const ring = detail.locator('.strata-ring circle:not(.strata-ring-track)');
+    await expect(ring).toHaveCount(3);
+    expect(await colour(ring.last(), 'stroke')).toBe(seen.get('Negative'));
+    await expect(detail.getByRole('img', { name: /Positive \d+%, Mixed \d+%, Negative \d+%/ })).toBeVisible();
+  });
+
+  test('page with the arrows at the edges of the row', async ({ page }) => {
+    await open(page);
+    const earlier = page.getByRole('button', { name: 'Earlier months' });
+    const later = page.getByRole('button', { name: 'Later months' });
+    await expect(page.getByRole('region', { name: 'Summaries by month' })).toHaveAttribute('aria-roledescription', 'carousel');
+    await expect(later).toBeDisabled();
+
+    await earlier.click();
+    await atRest(page);
+    expect(await shown(page)).toEqual(['month:2026-05', 'month:2026-06', 'month:2026-07', 'month:2026-08']);
+    // Paging moves the view, not the selection.
+    await expect(selected(page)).toHaveText('December 2026');
+    await earlier.click();
+    await earlier.click();
+    await atRest(page);
+    expect(await shown(page)).toEqual(['month:2026-01', 'month:2026-02', 'month:2026-03', 'month:2026-04']);
+    await expect(earlier).toBeDisabled();
+    await later.click();
+    await atRest(page);
+    expect(await shown(page)).toEqual(['month:2026-05', 'month:2026-06', 'month:2026-07', 'month:2026-08']);
+  });
+
+  test('pan when dragged, and the drag does not select what it started on', async ({ page }) => {
+    await open(page);
+    const marker = card(page, 'month:2026-10');
     const before = await left(marker);
-    const { x, y } = await railPoint(page, 0.4);
+    const box = (await marker.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x + 120, y, { steps: 6 });
     await page.mouse.move(x + 260, y, { steps: 6 });
-    await expect(railViewport(page)).toHaveAttribute('data-dragging', 'true');
+    await expect(row(page)).toHaveAttribute('data-dragging', 'true');
+    expect((await left(marker)) - before).toBeCloseTo(260, 0);
     await page.waitForTimeout(200); // rest before letting go, so nothing is flung
     await page.mouse.up();
+    await atRest(page);
 
-    expect((await left(marker)) - before).toBeCloseTo(260, 0);
-    await expect(current(page)).toHaveText('December 2026');
-    // Earlier months have come into view.
-    expect(await months.first().getAttribute('data-period')).not.toBe(earliest);
+    // It settles on whole cards, one month earlier, with the selection where it was.
+    expect(await shown(page)).toEqual(['month:2026-08', 'month:2026-09', 'month:2026-10', 'month:2026-11']);
+    await expect(selected(page)).toHaveText('December 2026');
+    await expect(page.locator('.strata-dot[data-in-window]')).toHaveCount(4);
+    await expect(dot(page, 'month:2026-08')).toHaveAttribute('data-in-window', 'true');
+
+    await marker.click();
+    await expect(selected(page)).toHaveText('October 2026');
+    await expect(marker).toHaveAttribute('data-selected', 'true');
   });
 
+  test('move with the keyboard: across periods, up and down levels, in and out', async ({ page }) => {
+    await open(page);
+    await card(page, 'month:2026-12').getByRole('button', { name: /Dec 2026/ }).focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(selected(page)).toHaveText('November 2026');
+    await page.keyboard.press('Home');
+    await expect(selected(page)).toHaveText('January 2026');
+    expect(await shown(page)).toContain('month:2026-01');
+    await page.keyboard.press('End');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowUp');
+    await expect(selected(page)).toHaveText('Q4 2026');
+    await expect(row(page)).toHaveAttribute('data-level', 'quarter');
+    await page.keyboard.press('ArrowUp');
+    await expect(selected(page)).toHaveText('H2 2026');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    // Back down to the month it left from.
+    await expect(selected(page)).toHaveText('November 2026');
+    await expect(page.locator('.strata-card-title[aria-current="true"]')).toBeFocused();
+
+    // Coming down a level lands on as many cards as fit; plus and minus zoom from there.
+    await expect(zoomSlider(page)).toHaveAttribute('aria-valuetext', '5 months');
+    await page.keyboard.press('+');
+    await page.keyboard.press('+');
+    await expect(zoomSlider(page)).toHaveAttribute('aria-valuetext', '3 months');
+    await page.keyboard.press('-');
+    await expect(zoomSlider(page)).toHaveAttribute('aria-valuetext', '4 months');
+    expect(await shown(page)).toContain('month:2026-11');
+    await expect(page.locator('.strata-card-title[aria-current="true"]')).toBeFocused();
+  });
+});
+
+test.describe('zoom', () => {
   test('changes level as it zooms out and comes back to the same month zooming in', async ({ page }) => {
     await open(page);
     const seen: string[] = [];
     for (const level of ['quarter', 'half', 'year']) {
       await wheelUntil(page, 90, levelIs(page, level));
-      seen.push((await current(page).innerText()).trim());
+      seen.push((await selected(page).innerText()).trim());
+      await expect(card(page, level).first()).toBeVisible();
     }
     expect(seen).toEqual(['Q4 2026', 'H2 2026', '2026']);
-    await expect(page.locator('.strata-reading h2')).toBeVisible();
     await expect(levelControl(page).getByRole('radio', { name: 'Auto' })).toBeChecked();
     await expect(levelControl(page).locator('[data-current]')).toContainText('Year');
+    await expect(dots(page)).toHaveCount(1);
 
     await wheelUntil(page, -90, levelIs(page, 'month'));
-    await expect(current(page)).toHaveText('December 2026');
+    await expect(selected(page)).toHaveText('December 2026');
+    expect(await shown(page)).toContain('month:2026-12');
   });
 
-  test('zooms with a trackpad pinch and with the keyboard', async ({ page }) => {
+  test('fits more cards before it changes level, and keeps the place in time', async ({ page }) => {
     await open(page);
-    const { x, y } = await railPoint(page, 0.9);
-    await page.mouse.move(x, y);
+    await dot(page, 'month:2026-03').click();
+    await expect(selected(page)).toHaveText('March 2026');
+    await atRest(page);
+
+    const out = page.getByRole('button', { name: 'Zoom out' });
+    const text = async () => (await zoomSlider(page).getAttribute('aria-valuetext'))!;
+    const steps = [await text()];
+    while (await out.isEnabled()) {
+      await out.click();
+      await atRest(page);
+      steps.push(await text());
+      // Whatever the level, the period holding March is on screen and selected.
+      await expect(page.locator('.strata-card[data-selected]')).toBeInViewport({ ratio: 1 });
+    }
+    expect(steps).toEqual(['4 months', '5 months', '2 quarters', '3 quarters', '4 quarters', '2 half-years', '1 year']);
+    await expect(selected(page)).toHaveText('2026');
+
+    const zoomIn = page.getByRole('button', { name: 'Zoom in' });
+    for (let step = 0; step < 6; step += 1) await zoomIn.click();
+    await atRest(page);
+    await expect(selected(page)).toHaveText('March 2026');
+    expect(await shown(page)).toContain('month:2026-03');
+    expect(await text()).toBe('4 months');
+
+    // The slider is the same control: all the way left is the least detail.
+    await zoomSlider(page).focus();
+    await page.keyboard.press('Home');
+    await atRest(page);
+    await expect(selected(page)).toHaveText('2026');
+    await page.keyboard.press('End');
+    await atRest(page);
+    expect(await text()).toBe('2 months');
+    await expect(selected(page)).toHaveText('March 2026');
+  });
+
+  test('merges cards into their parent and splits them back', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Zoom out' }).click();
+    await atRest(page);
+    await page.getByRole('button', { name: 'Zoom out' }).click();
+    // For a moment both levels are on screen: the months leaving, the quarters arriving.
+    const leaving = page.locator('.strata-layer[data-phase="leaving"]');
+    await expect(leaving).toHaveAttribute('data-level', 'month');
+    await expect(leaving).toHaveAttribute('data-motion', 'merge');
+    await expect(leaving).toHaveAttribute('inert', '');
+    await expect(page.locator('.strata-layer[data-phase="current"]')).toHaveAttribute('data-level', 'quarter');
+    await atRest(page);
+    expect(await shown(page)).toEqual(['quarter:2026-07', 'quarter:2026-10']);
+
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await expect(leaving).toHaveAttribute('data-level', 'quarter');
+    await expect(leaving).toHaveAttribute('data-motion', 'split');
+    await atRest(page);
+    await expect(row(page)).toHaveAttribute('data-level', 'month');
+  });
+
+  test('zooms with a trackpad pinch', async ({ page }) => {
+    await open(page);
+    const box = (await row(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2);
     // A trackpad pinch arrives as a wheel event with the control key down.
     await page.keyboard.down('Control');
     for (let turn = 0; turn < 40 && !(await levelIs(page, 'quarter')()); turn += 1) await page.mouse.wheel(0, 12);
     await page.keyboard.up('Control');
-    await expect(current(page)).toHaveText('Q4 2026');
-
-    await block(page, 'quarter:2026-10').focus();
-    await page.keyboard.press('ArrowLeft');
-    await expect(current(page)).toHaveText('Q3 2026');
-    await page.keyboard.press('ArrowUp');
-    await expect(current(page)).toHaveText('H2 2026');
-    await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('ArrowDown');
-    await expect(current(page)).toHaveText('August 2026');
-    await expect(page.locator('.strata-block[aria-current="true"]')).toBeFocused();
+    await atRest(page);
+    await expect(selected(page)).toHaveText('Q4 2026');
   });
 
   test('holds a pinned level while zooming, and Auto keeps the level it was on', async ({ page }) => {
     await open(page);
     await levelControl(page).getByRole('radio', { name: 'Quarter' }).check();
-    await expect(current(page)).toHaveText('Q4 2026');
-    await expect(railViewport(page)).toHaveAttribute('data-pinned', 'true');
+    await expect(selected(page)).toHaveText('Q4 2026');
+    await atRest(page);
+    // Two quarters show about as much time as the four months did.
+    expect(await shown(page)).toEqual(['quarter:2026-07', 'quarter:2026-10']);
 
-    const quarter = block(page, 'quarter:2026-10');
+    const box = (await row(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    for (let turn = 0; turn < 20; turn += 1) await page.mouse.wheel(0, 120);
+    await atRest(page);
+    // Zooming all the way out only fits every quarter. The level never moved.
+    await expect(row(page)).toHaveAttribute('data-level', 'quarter');
+    expect(await shown(page)).toHaveLength(4);
     await expect(page.getByRole('button', { name: 'Zoom out' })).toBeDisabled();
-    await expect(activeRow(page)).toHaveAttribute('data-flat', 'true'); // the rows have settled
-    const fitted = (await quarter.boundingBox())!.width;
-
-    const { x, y } = await railPoint(page, 0.5);
-    await page.mouse.move(x, y);
-    for (let turn = 0; turn < 12; turn += 1) await page.mouse.wheel(0, -120);
-    expect((await quarter.boundingBox())!.width).toBeGreaterThan(fitted * 2);
-    for (let turn = 0; turn < 40; turn += 1) await page.mouse.wheel(0, 120);
-    // Zooming all the way out only brings the rail back to fit. The level never moved.
-    expect((await quarter.boundingBox())!.width).toBeCloseTo(fitted, 0);
-    await expect(activeRow(page)).toHaveAttribute('data-level', 'quarter');
-    await expect(current(page)).toHaveText('Q4 2026');
+    for (let turn = 0; turn < 20; turn += 1) await page.mouse.wheel(0, -120);
+    await atRest(page);
+    await expect(row(page)).toHaveAttribute('data-level', 'quarter');
+    expect(await shown(page)).toHaveLength(2);
+    await expect(selected(page)).toHaveText('Q4 2026');
 
     await levelControl(page).getByRole('radio', { name: 'Auto' }).check();
-    await expect(railViewport(page)).not.toHaveAttribute('data-pinned', 'true');
-    await expect(current(page)).toHaveText('Q4 2026');
+    await expect(selected(page)).toHaveText('Q4 2026');
     await wheelUntil(page, 90, levelIs(page, 'half'));
   });
 
-  test('draws its levels in depth, with real text, and flat when asked', async ({ page }) => {
-    await open(page);
-    const transforms = () =>
-      page.locator('.strata-rail-row').evaluateAll((rows) =>
-        rows.map((row) => ({ level: (row as HTMLElement).dataset.level, transform: getComputedStyle(row).transform })),
-      );
-    const deep = await transforms();
-    expect(deep.find((row) => row.level === 'month')!.transform).toBe('none');
-    for (const row of deep.filter((entry) => entry.level !== 'month')) expect(row.transform).toMatch(/^matrix3d/);
-
-    // Labels are text in the document: they can be selected and read.
-    const selected = await page.locator('.strata-rail-row[data-level="year"] .strata-block-label').evaluate((label) => {
-      const selection = window.getSelection()!;
-      selection.selectAllChildren(label);
-      return selection.toString();
-    });
-    expect(selected).toContain('2026');
-    expect(await page.locator('.strata-rail canvas').count()).toBe(0);
-
-    await page.getByRole('button', { name: 'Options' }).click();
-    await page.getByRole('switch', { name: /Depth on the timeline/ }).uncheck();
-    await expect(page.locator('.strata')).toHaveAttribute('data-depth', 'off');
-    for (const row of await transforms()) expect(row.transform).toBe('none');
-  });
-
-  test('is flat for a reader who prefers reduced motion', async ({ page }) => {
+  test('changes level without motion for a reader who prefers less of it', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page);
-    await expect(page.locator('.strata')).toHaveAttribute('data-depth', 'off');
-    const transforms = await page
-      .locator('.strata-rail-row')
-      .evaluateAll((rows) => rows.map((row) => getComputedStyle(row).transform));
-    expect(new Set(transforms)).toEqual(new Set(['none']));
     await levelControl(page).getByRole('radio', { name: 'Year', exact: true }).check();
-    await expect(current(page)).toHaveText('2026');
+    await expect(page.locator('.strata-layer')).toHaveCount(1);
+    await expect(selected(page)).toHaveText('2026');
+    const moving = await page.locator('.strata-slot').evaluateAll((slots) => slots.filter((slot) => slot.getAnimations().length > 0).length);
+    expect(moving).toBe(0);
+  });
+});
+
+test.describe('the timeline', () => {
+  test('marks every period, and a click on one selects it and brings its card in', async ({ page }) => {
+    await open(page);
+    await expect(page.getByRole('navigation', { name: 'Timeline' })).toBeVisible();
+    await expect(dot(page, 'month:2026-02')).toHaveAccessibleName('Month: February 2026');
+    await expect(dot(page, 'month:2026-12')).toHaveAccessibleName('Month: December 2026, in progress');
+
+    await dot(page, 'month:2026-02').click();
+    await atRest(page);
+    await expect(selected(page)).toHaveText('February 2026');
+    await expect(dot(page, 'month:2026-02')).toHaveAttribute('aria-current', 'true');
+    expect(await shown(page)).toEqual(['month:2026-02', 'month:2026-03', 'month:2026-04', 'month:2026-05']);
+
+    // From a dot, the arrow keys walk the line.
+    await page.keyboard.press('ArrowRight');
+    await expect(selected(page)).toHaveText('March 2026');
+    await expect(dot(page, 'month:2026-03')).toBeFocused();
+  });
+
+  test('pans the cards when its window is dragged', async ({ page }) => {
+    await open(page);
+    const windowBox = (await page.locator('.strata-window').boundingBox())!;
+    const step = windowBox.width / 4;
+    const y = windowBox.y + windowBox.height - 6;
+    const x = windowBox.x + windowBox.width / 2 + 10;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - step * 2, y, { steps: 8 });
+    // The cards follow the window while it moves.
+    expect(await shown(page)).toEqual(['month:2026-07', 'month:2026-08', 'month:2026-09', 'month:2026-10']);
+    await page.mouse.move(x - step * 4.2, y, { steps: 8 });
+    await page.mouse.up();
+    await atRest(page);
+
+    expect(await shown(page)).toEqual(['month:2026-05', 'month:2026-06', 'month:2026-07', 'month:2026-08']);
+    expect((await page.locator('.strata-window').boundingBox())!.x).toBeCloseTo(windowBox.x - step * 4, 0);
+    await expect(selected(page)).toHaveText('December 2026');
+    await expect(row(page)).toHaveAttribute('data-level', 'month');
+  });
+
+  test('shows more or fewer cards when its window is resized', async ({ page }) => {
+    await open(page);
+    const windowBox = (await page.locator('.strata-window').boundingBox())!;
+    const step = windowBox.width / 4;
+    const y = windowBox.y + windowBox.height / 2;
+    await page.mouse.move(windowBox.x, y);
+    await page.mouse.down();
+    await page.mouse.move(windowBox.x - step * 0.9, y, { steps: 8 });
+    await page.mouse.up();
+    await atRest(page);
+    expect(await shown(page)).toEqual(['month:2026-08', 'month:2026-09', 'month:2026-10', 'month:2026-11', 'month:2026-12']);
+    await expect(zoomSlider(page)).toHaveAttribute('aria-valuetext', '5 months');
+
+    // The handles are sliders, so the keyboard resizes too; the body moves the window.
+    const end = page.getByRole('slider', { name: 'Window end' });
+    await end.focus();
+    await expect(end).toHaveAttribute('aria-valuetext', '5 months, Aug 2026 to Dec 2026');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    expect(await shown(page)).toEqual(['month:2026-08', 'month:2026-09', 'month:2026-10']);
+    await page.getByRole('button', { name: /^Visible months/ }).focus();
+    await page.keyboard.press('ArrowLeft');
+    expect(await shown(page)).toEqual(['month:2026-07', 'month:2026-08', 'month:2026-09']);
+    await page.keyboard.press('Home');
+    expect(await shown(page)).toEqual(['month:2026-01', 'month:2026-02', 'month:2026-03']);
+    // It never grows past what stays readable, nor shrinks to nothing.
+    await end.focus();
+    for (let press = 0; press < 8; press += 1) await page.keyboard.press('ArrowRight');
+    expect(await shown(page)).toHaveLength(5);
+    for (let press = 0; press < 8; press += 1) await page.keyboard.press('ArrowLeft');
+    expect(await shown(page)).toHaveLength(2);
   });
 });
 
 test.describe('touch', () => {
   test.use({ hasTouch: true, viewport: { width: 1024, height: 768 } });
 
-  test('pinching with two fingers changes level, and a tap selects', async ({ page }) => {
+  test('pinching with two fingers changes level, a swipe pans, and a tap selects', async ({ page }) => {
     await open(page);
-    const { y } = await railPoint(page);
+    const box = (await row(page).boundingBox())!;
+    const y = box.y + box.height / 2;
     const client = await page.context().newCDPSession(page);
     const touch = (type: string, points: number[]) =>
       client.send('Input.dispatchTouchEvent', {
@@ -218,27 +527,41 @@ test.describe('touch', () => {
         touchPoints: points.map((x, id) => ({ x, y, id })),
       });
 
-    await touch('touchStart', [300, 900]);
-    for (let step = 1; step <= 20 && !(await levelIs(page, 'year')()); step += 1) {
-      await touch('touchMove', [300 + step * 14, 900 - step * 14]);
+    await touch('touchStart', [700]);
+    for (let step = 1; step <= 10; step += 1) await touch('touchMove', [700 + step * 33]);
+    await page.waitForTimeout(200);
+    await touch('touchEnd', []);
+    await atRest(page);
+    expect(await shown(page)).toEqual(['month:2026-09', 'month:2026-10', 'month:2026-11']);
+
+    await touch('touchStart', [200, 900]);
+    for (let step = 1; step <= 22 && !(await levelIs(page, 'year')()); step += 1) {
+      await touch('touchMove', [200 + step * 15, 900 - step * 15]);
     }
     await touch('touchEnd', []);
-    await expect(activeRow(page)).toHaveAttribute('data-level', 'year');
-    await expect(current(page)).toHaveText('2026');
+    await atRest(page);
+    await expect(row(page)).toHaveAttribute('data-level', 'year');
+    await expect(selected(page)).toHaveText('2026');
 
-    await page.locator('.strata-rail-row[data-level="half"] .strata-block').first().tap();
-    await expect(current(page)).toHaveText('H1 2026');
+    await levelControl(page).getByRole('radio', { name: 'Half-year' }).check();
+    await atRest(page);
+    await card(page, 'half:2026-01').tap();
+    await expect(selected(page)).toHaveText('H1 2026');
   });
 
   test('gives every control a target of at least 44 pixels', async ({ page }) => {
     await open(page);
+    await page.getByRole('button', { name: 'Earlier months' }).tap();
+    await atRest(page);
     const small = await page
-      .locator('.strata-controls :is(.strata-segment input, button), .strata-trail button')
+      .locator(
+        '.strata-toolbar :is(.strata-segment input, button, input[type="range"]), .strata-row-arrow, .strata-detail button, .strata-dot, .strata-window-handle',
+      )
       .evaluateAll((controls) =>
         controls
-          .map((control) => control.getBoundingClientRect())
-          .filter((box) => box.width > 0 && (box.width < 44 || box.height < 44))
-          .map((box) => `${Math.round(box.width)}x${Math.round(box.height)}`),
+          .map((control) => ({ box: control.getBoundingClientRect(), name: control.className || control.tagName }))
+          .filter(({ box }) => box.width > 0 && (box.width < 44 || box.height < 44))
+          .map(({ box, name }) => `${name} ${Math.round(box.width)}x${Math.round(box.height)}`),
       );
     expect(small).toEqual([]);
   });
@@ -247,40 +570,40 @@ test.describe('touch', () => {
 test.describe('ranges', () => {
   test('each preset rebuilds the hierarchy and its summaries', async ({ page }) => {
     await open(page);
-    const count = (level: string) => page.locator(`.strata-rail-row[data-level="${level}"] .strata-block`);
-
     await rangeControl(page).getByRole('radio', { name: '3 months' }).check();
-    await expect(page.locator('.strata-rail-row')).toHaveCount(2);
-    await expect(count('month')).toHaveCount(3);
-    await expect(count('quarter')).toHaveCount(1);
+    await expect(dots(page)).toHaveCount(3);
+    expect(await shown(page)).toEqual(['month:2026-10', 'month:2026-11', 'month:2026-12']);
     await expect(levelControl(page).getByRole('radio', { name: 'Year', exact: true })).toBeDisabled();
+    await expect(levelControl(page).getByRole('radio', { name: 'Quarter' })).toBeEnabled();
 
     await rangeControl(page).getByRole('radio', { name: '6 months' }).check();
-    await expect(page.locator('.strata-rail-row')).toHaveCount(3);
-    await expect(count('month')).toHaveCount(6);
+    await expect(dots(page)).toHaveCount(6);
+    await expect(levelControl(page).getByRole('radio', { name: 'Half-year' })).toBeEnabled();
 
     await rangeControl(page).getByRole('radio', { name: '2 years' }).check();
-    // Only what is near the viewport is drawn; fitted to the year level, that is everything.
+    await expect(dots(page)).toHaveCount(24);
+    await expect(selected(page)).toHaveText('December 2026');
     await levelControl(page).getByRole('radio', { name: 'Year', exact: true }).check();
-    await expect(current(page)).toHaveText('2026');
-    await expect(count('month')).toHaveCount(24);
-    await expect(count('quarter')).toHaveCount(8);
-    await expect(count('half')).toHaveCount(4);
-    await expect(count('year')).toHaveCount(2);
-    await expect(page.locator('.strata-reading h2')).not.toHaveClass(/strata-pending-title/);
+    await atRest(page);
+    await expect(selected(page)).toHaveText('2026');
+    await expect(dots(page)).toHaveCount(2);
+    expect(await shown(page)).toEqual(['year:2025-01', 'year:2026-01']);
+    await expect(page.locator('.strata-reading h3')).not.toHaveClass(/strata-pending-title/);
+    await levelControl(page).getByRole('radio', { name: 'Quarter' }).check();
+    await expect(dots(page)).toHaveCount(8);
   });
 
   test('rolling groups stay balanced when the calendar would cut them', async ({ page }) => {
     await open(page, '/?today=2026-08-14&speed=0&store=0');
-    const quarters = page.locator('.strata-rail-row[data-level="quarter"] .strata-block');
-    await expect(quarters).toHaveCount(5); // Q3 2025 and Q3 2026 are both cut by the range
     await levelControl(page).getByRole('radio', { name: 'Quarter' }).check();
-    await expect(page.locator('.strata-chip[data-quiet]')).toContainText('2 of 3 months');
+    await expect(dots(page)).toHaveCount(5); // Q3 2025 and Q3 2026 are both cut by the range
+    await expect(page.locator('.strata-when .strata-badge[data-quiet]')).toContainText('2 of 3 months');
+    await expect(page.locator('.strata-card[data-selected] .strata-badge')).toHaveText('In progress');
 
     await page.getByRole('button', { name: 'Options' }).click();
     await page.getByRole('radio', { name: 'From range start' }).check();
-    await expect(quarters).toHaveCount(4);
-    await expect(page.locator('.strata-chip[data-quiet]')).toHaveCount(0);
+    await expect(dots(page)).toHaveCount(4);
+    await expect(page.locator('.strata-badge[data-quiet]')).toHaveCount(0);
   });
 
   test('a custom range shows one summary for exactly those dates', async ({ page }) => {
@@ -290,53 +613,67 @@ test.describe('ranges', () => {
     await page.getByRole('textbox', { name: 'To' }).fill('2026-11-02');
     await page.getByRole('button', { name: 'Show this range' }).click();
 
-    await expect(current(page)).toHaveText('14 Sep – 2 Nov 2026');
-    await expect(page.locator('.strata-rail-row')).toHaveCount(0);
+    await expect(selected(page)).toHaveText('14 Sep – 2 Nov 2026');
+    await expect(cards(page)).toHaveCount(1);
+    await expect(dots(page)).toHaveCount(0);
     await expect(page.locator('.strata-brush-window')).toBeVisible();
     await expect(levelControl(page).getByRole('radio', { name: 'Auto' })).toBeDisabled();
-    await expect(page.locator('.strata-reading > p').first()).toContainText('between 14 Sep and 2 Nov 2026');
+    await expect(zoomSlider(page)).toBeDisabled();
+    await expect(page.locator('.strata-reading-text p').first()).toContainText('between 14 Sep and 2 Nov 2026');
+    // With the row to itself the card holds the words and every measure.
+    await expect(cards(page).locator('.strata-counts dd')).toHaveCount(3);
 
-    // The window on the rail is the same range, and moving its end changes it.
+    // The window on the line is the same range, and moving its end changes it.
     const end = page.getByRole('slider', { name: 'Range end' });
     await end.focus();
     await page.keyboard.press('Shift+ArrowRight');
-    await expect(current(page)).toHaveText('14 Sep – 9 Nov 2026');
+    await expect(selected(page)).toHaveText('14 Sep – 9 Nov 2026');
 
     await rangeControl(page).getByRole('radio', { name: '1 year' }).check();
-    await expect(page.locator('.strata-rail-row')).toHaveCount(4);
+    await expect(dots(page)).toHaveCount(12);
   });
 });
 
 test.describe('states', () => {
-  test('a period with nothing recorded has its own state in the summary and in the rail', async ({ page }) => {
+  test('a period with nothing recorded has its own state on its card, its dot and in the detail', async ({ page }) => {
     await open(page);
-    const may = block(page, 'month:2026-05');
+    const may = dot(page, 'month:2026-05');
     await expect(may).toHaveAttribute('data-status', 'empty');
+    await expect(may).toHaveAccessibleName('Month: May 2026, nothing recorded');
     await may.click();
-    await expect(page.locator('.strata-empty h2')).toHaveText('Nothing recorded in May 2026');
+    await atRest(page);
+    await expect(card(page, 'month:2026-05')).toHaveAttribute('data-status', 'empty');
+    await expect(card(page, 'month:2026-05')).toContainText('Nothing recorded');
+    await expect(card(page, 'month:2026-05').locator('.strata-tone')).toHaveCount(0);
+    await expect(page.locator('.strata-empty h3')).toHaveText('Nothing recorded in May 2026');
     await expect(page.locator('.strata-measures')).toHaveCount(0);
     await expect(page.getByRole('alert')).toHaveCount(0);
 
     await page.locator('.strata-empty-actions').getByRole('button', { name: 'June 2026' }).click();
-    await expect(current(page)).toHaveText('June 2026');
-    await expect(page.locator('.strata-reading > p').first()).toContainText('last month with data');
+    await expect(selected(page)).toHaveText('June 2026');
+    await expect(page.locator('.strata-reading-text p').first()).toContainText('last month with data');
   });
 
-  test('summaries arrive in parts while the rest are still loading', async ({ page }) => {
+  test('summaries arrive card by card while the rest are still loading', async ({ page }) => {
     await page.goto('/?today=2026-12-06&speed=4&store=0');
     await expect(page.locator('.strata-pending-title')).toHaveText('Summarising December 2026');
-    await expect(page.locator('.strata-summary')).toHaveAttribute('aria-busy', 'true');
+    await expect(page.locator('.strata-detail')).toHaveAttribute('aria-busy', 'true');
+    await expect(card(page, 'month:2026-12')).toHaveAttribute('data-status', 'loading');
+    await expect(card(page, 'month:2026-12')).toContainText('Summarising');
     // Months come first; the year is still on its way when December is ready.
-    await expect(page.locator('.strata-reading h2')).not.toHaveClass(/strata-pending-title/, { timeout: 15_000 });
-    await expect(block(page, 'year:2026')).toHaveAttribute('data-status', 'loading');
+    await expect(card(page, 'month:2026-12')).toHaveAttribute('data-status', 'ready', { timeout: 15_000 });
+    await page.locator('.strata-crumb', { hasText: /^2026$/ }).click();
+    await expect(card(page, 'year:2026')).toHaveAttribute('data-status', 'loading');
   });
 
   test('a failed request says so and can be tried again', async ({ page }) => {
     await page.goto('/?today=2026-12-06&speed=0.2&store=0&fail=1');
     await expect(page.getByRole('alert')).toContainText('could not be loaded');
-    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(card(page, 'month:2026-11')).toHaveAttribute('data-status', 'failed');
+    await card(page, 'month:2026-11').getByRole('button', { name: 'Try again' }).click();
     await expect(page.getByRole('alert')).toHaveCount(0);
-    await expect(page.locator('.strata-reading h2')).toHaveText(/dosing interval/i);
+    await expect(page.locator('.strata-reading h3')).toHaveText(/dosing interval/i);
+    await expect(card(page, 'month:2026-11')).toHaveAttribute('data-status', 'ready');
   });
 });
 
@@ -345,27 +682,36 @@ test.describe('options', () => {
     await open(page);
     await expect(page.locator('.strata-measure')).not.toHaveCount(0);
     await expect(page.locator('.strata-measure[data-panel="provenance"]')).toContainText('field notes');
+    await expect(cards(page).first().locator('.strata-dist-bar')).toBeVisible();
 
     await page.getByRole('button', { name: 'Options' }).click();
     await page.getByRole('radio', { name: /Institution insights/ }).check();
-    await expect(page.locator('.strata-reading > p').first()).toContainText('clinicians');
+    await expect(page.locator('.strata-reading-text p').first()).toContainText('clinicians');
     await expect(page).toHaveURL(/dataset=institution/);
 
     await page.getByRole('switch', { name: /Measures/ }).uncheck();
     await expect(page.locator('.strata-measure')).toHaveCount(0);
+    await expect(page.locator('.strata-card-measures, .strata-spark, .strata-tone')).toHaveCount(0);
+
+    await page.getByRole('switch', { name: /Full summary/ }).uncheck();
+    await expect(page.locator('.strata-detail-body')).toHaveCount(0);
+    await page.getByRole('switch', { name: /Full summary/ }).check();
 
     await page.getByRole('radiogroup', { name: 'Open at' }).getByRole('radio', { name: 'Quarter' }).check();
-    await expect(current(page)).toHaveText('Q4 2026');
+    await expect(selected(page)).toHaveText('Q4 2026');
     await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'Dark' }).check();
     await expect(page.locator('.strata')).toHaveAttribute('data-theme', 'dark');
   });
 
-  test('a host palette set through tokens replaces the default colours', async ({ page }) => {
+  test('a host palette set through tokens replaces the accent and leaves sentiment alone', async ({ page }) => {
     await open(page);
-    const accent = () =>
-      page.locator('.strata-block[aria-current="true"]').evaluate((element) => getComputedStyle(element).backgroundColor);
+    const accent = () => colour(page.locator('.strata-dot[aria-current="true"] .strata-dot-mark'), 'background-color');
+    const positive = () => colour(card(page, 'month:2026-12').locator('.strata-tone-dot'), 'background-color');
     const orange = await accent();
+    const green = await positive();
+    expect(await colour(card(page, 'month:2026-12'), 'border-top-color')).toBe(orange);
     await open(page, `${DEMO}&palette=cobalt`);
     expect(await accent()).not.toBe(orange);
+    expect(await positive()).toBe(green);
   });
 });

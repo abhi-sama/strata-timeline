@@ -292,6 +292,20 @@ function seriesFor(dataset: DatasetDef, period: Period, currentMonth: number): P
   return { series: { label: `Insight volume by ${grain}`, points } };
 }
 
+/** The shape of insight volume across the period, in equal steps, for the curve on the period's card. */
+function trendFor(dataset: DatasetDef, period: Period, currentMonth: number): { label: string; points: number[] } {
+  const days = period.endDay - period.startDay + 1;
+  const steps = Math.min(days, 16);
+  const points: number[] = [];
+  for (let step = 0; step < steps; step += 1) {
+    const start = period.startDay + Math.floor((step * days) / steps);
+    const end = Math.max(period.startDay + Math.floor(((step + 1) * days) / steps) - 1, start);
+    const perDay = insightsIn(dataset, start, end, currentMonth) / (end - start + 1);
+    points.push(Math.round(perDay * (1 + wobble(start + 3) * 0.34) * 100) / 100);
+  }
+  return { label: 'Insight volume across the period', points };
+}
+
 const LEAD_VERB: Record<Trend, string> = { up: 'climbs to', flat: 'holds at', down: 'eases to' };
 
 /**
@@ -343,7 +357,7 @@ function toneBands(tone: number, seed: number) {
   const negative = clamp(positive - tone, 0.03, 0.96 - positive);
   return [
     { label: 'Negative', share: negative },
-    { label: 'Neutral', share: 1 - positive - negative },
+    { label: 'Mixed', share: 1 - positive - negative },
     { label: 'Positive', share: positive },
   ];
 }
@@ -402,7 +416,7 @@ export function composeSummary(dataset: DatasetDef, period: Period, todayDay: nu
 
   if (facts.silent) {
     const { history } = slices(period.startDay, period.endDay, currentMonth)[0]!;
-    return { id: period.id, empty: true, summary: dataset.quiet[history]!.replace('{name}', name), activity: 0 };
+    return { id: period.id, empty: true, summary: dataset.quiet[history]!.replace('{name}', name) };
   }
 
   // Compare with the period before, or with the one before that when nothing was recorded in it.
@@ -509,19 +523,18 @@ export function composeSummary(dataset: DatasetDef, period: Period, todayDay: nu
     id: period.id,
     headline: headlineFor(dataset, period, facts, ranked),
     summary: `${first}\n\n${rest}`,
-    activity: facts.interactions / Math.max(facts.months, 0.2),
     metrics: {
       stats: [
-        { label: 'Interactions', value: facts.interactions, change },
-        { label: capitalise(dataset.people), value: facts.people, change: changeOf(facts.people, before.people) },
-        { label: capitalise(dataset.places), value: facts.places },
+        { label: 'Interactions', value: facts.interactions, change, icon: 'notes' },
+        { label: capitalise(dataset.people), value: facts.people, change: changeOf(facts.people, before.people), icon: 'people' },
+        { label: capitalise(dataset.places), value: facts.places, icon: 'places' },
       ],
       sentiment: {
         score: Math.round(facts.tone * 100) / 100,
-        label: toneLabel(facts.tone),
         distribution: toneBands(facts.tone, period.startDay),
       },
       ...seriesFor(dataset, period, currentMonth),
+      trend: trendFor(dataset, period, currentMonth),
       themes: ranked.slice(0, 4).map((entry) => ({ label: entry.topic.label, share: entry.share, trend: entry.trend })),
       figures: [engagementFor(dataset, facts, before, period.startDay)],
       breakdowns: coverageFor(dataset, facts, period.startDay),

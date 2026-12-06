@@ -82,7 +82,7 @@ export function formatPeriod(period: Period, options: FormatOptions = {}): strin
   return String(unit.year);
 }
 
-/** Compact name for the rail: "Oct", "Q4", "H2", "2026", "Sep – Nov". */
+/** Compact name for the timeline: "Oct", "Q4", "H2", "2026", "Sep – Nov". */
 export function formatPeriodShort(period: Period, options: FormatOptions = {}): string {
   if (period.level === 'custom') return formatDayRange(period.startDay, period.endDay, options);
   if (period.level === 'month') {
@@ -96,13 +96,32 @@ export function formatPeriodShort(period: Period, options: FormatOptions = {}): 
   return String(unit.year);
 }
 
-/** The year a rail label should carry, when the short name alone does not say it. */
-export function railYear(period: Period, previous: Period | null): string | null {
+/** Title of a period's card: "Oct 2026", "Q4 2026", "H2 2026", "2026", "14 Sep – 2 Nov 2026". */
+export function formatPeriodTitle(period: Period, options: FormatOptions = {}): string {
+  if (period.level !== 'month') return formatPeriod(period, options);
+  const { year, month } = civilFromDay(period.startDay);
+  return `${monthNames(options.locale, 'short')[month - 1]!} ${year}`;
+}
+
+/** The year a period starts in, for the second line of its label on the timeline. Null when the label already says it. */
+export function periodYear(period: Period): string | null {
   if (period.level === 'custom') return null;
-  const year = civilFromDay(period.startDay).year;
   if (period.level === 'year' && calendarUnit(period)) return null;
-  if (!previous) return String(year);
-  return civilFromDay(previous.startDay).year === year ? null : String(year);
+  return String(civilFromDay(period.startDay).year);
+}
+
+const numberFormats = new Map<string, Intl.NumberFormat>();
+
+/** A figure as the reader's locale writes it. A value that is already text is left alone. */
+export function formatNumber(value: number | string, locale: string | undefined): string {
+  if (typeof value === 'string') return value;
+  const key = locale ?? '';
+  let formatter = numberFormats.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+    numberFormats.set(key, formatter);
+  }
+  return formatter.format(value);
 }
 
 /** Days from start to end, inclusive. */

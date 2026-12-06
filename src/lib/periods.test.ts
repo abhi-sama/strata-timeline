@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dayToIso } from './dates';
-import { formatDayRange, formatPeriod, formatPeriodShort, railYear } from './format';
+import { formatDayRange, formatPeriod, formatPeriodShort, formatPeriodTitle, periodYear } from './format';
 import {
   type RangePreset,
   ancestorsOf,
@@ -251,10 +251,16 @@ describe('labels', () => {
     expect(formatDayRange(period!.startDay - 300, period!.startDay)).toBe('18 Nov 2025 – 14 Sep 2026');
   });
 
-  it('adds the year to a rail label only where it changes', () => {
-    const months = periodsAt(rolling('1y', '2026-08-14'), 'month');
-    expect(railYear(months[0]!, null)).toBe('2025');
-    expect(railYear(months[1]!, months[0]!)).toBeNull();
-    expect(railYear(months[4]!, months[3]!)).toBe('2026');
+  it('title a card with its year and give the timeline the year on its own', () => {
+    const tree = rolling('1y', '2026-08-14');
+    const months = periodsAt(tree, 'month');
+    expect(formatPeriodTitle(months[0]!)).toBe('Sep 2025');
+    expect(formatPeriodTitle(months[4]!)).toBe('Jan 2026');
+    expect(formatPeriodTitle(periodsAt(tree, 'quarter')[0]!)).toBe(formatPeriod(periodsAt(tree, 'quarter')[0]!));
+    expect(periodYear(months[0]!)).toBe('2025');
+    expect(periodYear(months[4]!)).toBe('2026');
+    expect(periodYear(periodsAt(tree, 'quarter')[0]!)).toBe('2025');
+    const calendarYear = buildPeriodTree({ kind: 'preset', preset: '2y' }, { today: '2026-12-31' });
+    expect(periodYear(periodsAt(calendarYear, 'year')[0]!)).toBeNull();
   });
 });

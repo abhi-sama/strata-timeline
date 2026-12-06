@@ -1,23 +1,9 @@
 import type { CSSProperties } from 'react';
+import { SentimentRing, toneOf } from './components/Sentiment';
 import { TrendDown, TrendFlat, TrendUp } from './components/icons';
+import { formatNumber } from './lib/format';
+import { bandsOf, signedScore, wholePercents } from './lib/sentiment';
 import type { Figure, PanelContext, TimelinePanel, Trend } from './types';
-
-const numberFormats = new Map<string, Intl.NumberFormat>();
-
-function formatNumber(value: number | string, locale: string | undefined): string {
-  if (typeof value === 'string') return value;
-  const key = locale ?? '';
-  let formatter = numberFormats.get(key);
-  if (!formatter) {
-    formatter = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
-    numberFormats.set(key, formatter);
-  }
-  return formatter.format(value);
-}
-
-function signedScore(score: number): string {
-  return `${score > 0 ? '+' : score < 0 ? '−' : ''}${Math.abs(score).toFixed(2)}`;
-}
 
 const TREND_WORD: Record<Trend, string> = { up: 'rising', down: 'falling', flat: 'steady' };
 
@@ -65,63 +51,37 @@ export const statsPanel: TimelinePanel = {
   render: ({ summary, locale }) => <FigureList items={summary.metrics!.stats!} locale={locale} large />,
 };
 
-/** Sentiment as a position on its scale and, when given, as a distribution across bands. */
+/** Sentiment as a score in words and, when given, as a ring of its distribution with each band's share. */
 export const sentimentPanel: TimelinePanel = {
   id: 'sentiment',
   title: 'Sentiment',
   when: ({ summary }) => Boolean(summary.metrics?.sentiment),
   render: ({ summary, labels }) => {
-    const { score, label, distribution } = summary.metrics!.sentiment!;
-    const at = ((Math.min(Math.max(score, -1), 1) + 1) / 2) * 100;
-    const total = distribution?.reduce((sum, band) => sum + band.share, 0) ?? 0;
+    const sentiment = summary.metrics!.sentiment!;
+    const tone = toneOf(sentiment);
+    const bands = bandsOf(sentiment.distribution);
+    const percents = wholePercents(bands.map((band) => band.share));
     return (
-      <>
-        <p className="strata-sentiment-value">
-          <strong>{signedScore(score)}</strong>
-          {label ? <span>{label}</span> : null}
-        </p>
-        <div
-          className="strata-sentiment-scale"
-          role="img"
-          aria-label={`${signedScore(score)} on a scale from −1, ${labels.sentimentLow}, to +1, ${labels.sentimentHigh}`}
-          style={{ '--at': `${at}%` } as CSSProperties}
-        >
-          <span className="strata-sentiment-mark" />
-        </div>
-        <div className="strata-sentiment-ends" aria-hidden="true">
-          <span>{labels.sentimentLow}</span>
-          <span>{labels.sentimentHigh}</span>
-        </div>
-        {distribution && distribution.length > 0 && total > 0 ? (
-          <>
-            <div className="strata-bands" aria-hidden="true">
-              {distribution.map((band, index) => (
-                <span
-                  key={band.label}
-                  style={
-                    {
-                      flexGrow: band.share / total,
-                      '--band': distribution.length > 1 ? index / (distribution.length - 1) : 1,
-                    } as CSSProperties
-                  }
-                />
-              ))}
-            </div>
-            <ul className="strata-band-key">
-              {distribution.map((band, index) => (
-                <li
-                  key={band.label}
-                  style={{ '--band': distribution.length > 1 ? index / (distribution.length - 1) : 1 } as CSSProperties}
-                >
-                  <span className="strata-band-swatch" aria-hidden="true" />
-                  {band.label}
-                  <span className="strata-band-share">{Math.round((band.share / total) * 100)}%</span>
+      <div className="strata-sentiment" data-tone={tone}>
+        {bands.length > 0 ? <SentimentRing sentiment={sentiment} /> : null}
+        <div className="strata-sentiment-read">
+          <p className="strata-sentiment-value">
+            <strong>{signedScore(sentiment.score)}</strong>
+            <span>{sentiment.label ?? labels.tones[tone]}</span>
+          </p>
+          {bands.length > 0 ? (
+            <ul className="strata-dist-key">
+              {bands.map((band, index) => (
+                <li key={band.label}>
+                  <span className="strata-swatch" aria-hidden="true" style={{ background: band.color }} />
+                  <span className="strata-dist-label">{band.label}</span>{' '}
+                  <span className="strata-dist-share">{percents[index]}%</span>
                 </li>
               ))}
             </ul>
-          </>
-        ) : null}
-      </>
+          ) : null}
+        </div>
+      </div>
     );
   },
 };
@@ -156,10 +116,10 @@ export const seriesPanel: TimelinePanel = {
 /** Key themes with their share and direction. */
 export const themesPanel: TimelinePanel = {
   id: 'themes',
-  title: 'Key themes',
+  title: 'Top themes',
   when: ({ summary }) => Boolean(summary.metrics?.themes?.length),
   render: ({ summary }) => (
-    <ul className="strata-bars" data-lead>
+    <ul className="strata-bars" data-themes>
       {summary.metrics!.themes!.map((theme) => (
         <li key={theme.label}>
           <span className="strata-bar-label">{theme.label}</span>
@@ -186,7 +146,7 @@ export const figuresPanel: TimelinePanel = {
     <>
       {summary.metrics!.figures!.map((group) => (
         <div key={group.title} className="strata-measure-group">
-          <h3>{group.title}</h3>
+          <h4>{group.title}</h4>
           <FigureList items={group.items} locale={locale} />
         </div>
       ))}
@@ -205,7 +165,7 @@ export const breakdownsPanel: TimelinePanel = {
         const peak = Math.max(...items.map((item) => item.value), 1);
         return (
           <div key={group.title} className="strata-measure-group">
-            <h3>{group.title}</h3>
+            <h4>{group.title}</h4>
             <ol className="strata-bars">
               {items.map((item) => (
                 <li key={item.label}>
@@ -228,10 +188,10 @@ export const breakdownsPanel: TimelinePanel = {
 
 /** The panels shown when a host supplies none. */
 export const defaultPanels: TimelinePanel[] = [
-  statsPanel,
   sentimentPanel,
-  seriesPanel,
   themesPanel,
+  statsPanel,
+  seriesPanel,
   figuresPanel,
   breakdownsPanel,
 ];

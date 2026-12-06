@@ -1,112 +1,112 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T12:17:10.654Z",
+  "generatedAt": "2026-12-06T23:06:23.974Z",
   "title": "Design System: Strata Timeline",
   "extensions": {
     "colorMeta": {
       "paper": {
         "role": "neutral",
-        "displayName": "Staff Paper",
-        "canonical": "oklch(0.995 0.002 85)",
+        "displayName": "Desk Paper",
+        "canonical": "oklch(0.982 0.008 78)",
         "tonalRamp": [
-          "oklch(0.15 0.002 85)",
-          "oklch(0.26 0.002 85)",
-          "oklch(0.38 0.002 85)",
-          "oklch(0.49 0.002 85)",
-          "oklch(0.61 0.002 85)",
-          "oklch(0.72 0.002 85)",
-          "oklch(0.84 0.002 85)",
-          "oklch(0.95 0.002 85)"
+          "oklch(0.15 0.008 78)",
+          "oklch(0.26 0.008 78)",
+          "oklch(0.38 0.008 78)",
+          "oklch(0.49 0.008 78)",
+          "oklch(0.61 0.008 78)",
+          "oklch(0.72 0.008 78)",
+          "oklch(0.84 0.008 78)",
+          "oklch(0.95 0.008 78)"
         ]
       },
       "paper-dark": {
         "role": "neutral",
-        "displayName": "Staff Paper (dark scheme)",
+        "displayName": "Desk Paper (dark scheme)",
         "canonical": "oklch(0.19 0.008 62)",
         "tonalRamp": [
-          "oklch(0.15 0.002 85)",
-          "oklch(0.26 0.002 85)",
-          "oklch(0.38 0.002 85)",
-          "oklch(0.49 0.002 85)",
-          "oklch(0.61 0.002 85)",
-          "oklch(0.72 0.002 85)",
-          "oklch(0.84 0.002 85)",
-          "oklch(0.95 0.002 85)"
+          "oklch(0.15 0.008 62)",
+          "oklch(0.26 0.008 62)",
+          "oklch(0.38 0.008 62)",
+          "oklch(0.49 0.008 62)",
+          "oklch(0.61 0.008 62)",
+          "oklch(0.72 0.008 62)",
+          "oklch(0.84 0.008 62)",
+          "oklch(0.95 0.008 62)"
         ]
       },
       "paper-2": {
         "role": "neutral",
-        "displayName": "Rail Ground",
-        "canonical": "oklch(0.965 0.006 80)",
+        "displayName": "Paper Shade",
+        "canonical": "oklch(0.955 0.012 76)",
         "tonalRamp": [
-          "oklch(0.15 0.006 80)",
-          "oklch(0.26 0.006 80)",
-          "oklch(0.38 0.006 80)",
-          "oklch(0.49 0.006 80)",
-          "oklch(0.61 0.006 80)",
-          "oklch(0.72 0.006 80)",
-          "oklch(0.84 0.006 80)",
-          "oklch(0.95 0.006 80)"
+          "oklch(0.15 0.012 76)",
+          "oklch(0.26 0.012 76)",
+          "oklch(0.38 0.012 76)",
+          "oklch(0.49 0.012 76)",
+          "oklch(0.61 0.012 76)",
+          "oklch(0.72 0.012 76)",
+          "oklch(0.84 0.012 76)",
+          "oklch(0.95 0.012 76)"
         ]
       },
       "paper-2-dark": {
         "role": "neutral",
-        "displayName": "Rail Ground (dark scheme)",
-        "canonical": "oklch(0.155 0.008 62)",
+        "displayName": "Paper Shade (dark scheme)",
+        "canonical": "oklch(0.27 0.01 62)",
         "tonalRamp": [
-          "oklch(0.15 0.006 80)",
-          "oklch(0.26 0.006 80)",
-          "oklch(0.38 0.006 80)",
-          "oklch(0.49 0.006 80)",
-          "oklch(0.61 0.006 80)",
-          "oklch(0.72 0.006 80)",
-          "oklch(0.84 0.006 80)",
-          "oklch(0.95 0.006 80)"
+          "oklch(0.15 0.01 62)",
+          "oklch(0.26 0.01 62)",
+          "oklch(0.38 0.01 62)",
+          "oklch(0.49 0.01 62)",
+          "oklch(0.61 0.01 62)",
+          "oklch(0.72 0.01 62)",
+          "oklch(0.84 0.01 62)",
+          "oklch(0.95 0.01 62)"
         ]
       },
       "surface": {
         "role": "neutral",
-        "displayName": "Sheet",
-        "canonical": "oklch(1 0 0)",
+        "displayName": "Card White",
+        "canonical": "oklch(0.998 0.003 85)",
         "tonalRamp": [
-          "oklch(0.15 0 0)",
-          "oklch(0.26 0 0)",
-          "oklch(0.38 0 0)",
-          "oklch(0.49 0 0)",
-          "oklch(0.61 0 0)",
-          "oklch(0.72 0 0)",
-          "oklch(0.84 0 0)",
-          "oklch(0.95 0 0)"
+          "oklch(0.15 0.003 85)",
+          "oklch(0.26 0.003 85)",
+          "oklch(0.38 0.003 85)",
+          "oklch(0.49 0.003 85)",
+          "oklch(0.61 0.003 85)",
+          "oklch(0.72 0.003 85)",
+          "oklch(0.84 0.003 85)",
+          "oklch(0.95 0.003 85)"
         ]
       },
       "surface-dark": {
         "role": "neutral",
-        "displayName": "Sheet (dark scheme)",
-        "canonical": "oklch(0.245 0.009 62)",
+        "displayName": "Card White (dark scheme)",
+        "canonical": "oklch(0.235 0.009 62)",
         "tonalRamp": [
-          "oklch(0.15 0 0)",
-          "oklch(0.26 0 0)",
-          "oklch(0.38 0 0)",
-          "oklch(0.49 0 0)",
-          "oklch(0.61 0 0)",
-          "oklch(0.72 0 0)",
-          "oklch(0.84 0 0)",
-          "oklch(0.95 0 0)"
+          "oklch(0.15 0.009 62)",
+          "oklch(0.26 0.009 62)",
+          "oklch(0.38 0.009 62)",
+          "oklch(0.49 0.009 62)",
+          "oklch(0.61 0.009 62)",
+          "oklch(0.72 0.009 62)",
+          "oklch(0.84 0.009 62)",
+          "oklch(0.95 0.009 62)"
         ]
       },
       "line": {
         "role": "neutral",
         "displayName": "Hairline",
-        "canonical": "oklch(0.895 0.008 80)",
+        "canonical": "oklch(0.905 0.012 76)",
         "tonalRamp": [
-          "oklch(0.15 0.008 80)",
-          "oklch(0.26 0.008 80)",
-          "oklch(0.38 0.008 80)",
-          "oklch(0.49 0.008 80)",
-          "oklch(0.61 0.008 80)",
-          "oklch(0.72 0.008 80)",
-          "oklch(0.84 0.008 80)",
-          "oklch(0.95 0.008 80)"
+          "oklch(0.15 0.012 76)",
+          "oklch(0.26 0.012 76)",
+          "oklch(0.38 0.012 76)",
+          "oklch(0.49 0.012 76)",
+          "oklch(0.61 0.012 76)",
+          "oklch(0.72 0.012 76)",
+          "oklch(0.84 0.012 76)",
+          "oklch(0.95 0.012 76)"
         ]
       },
       "line-dark": {
@@ -114,34 +114,34 @@
         "displayName": "Hairline (dark scheme)",
         "canonical": "oklch(0.33 0.01 62)",
         "tonalRamp": [
-          "oklch(0.15 0.008 80)",
-          "oklch(0.26 0.008 80)",
-          "oklch(0.38 0.008 80)",
-          "oklch(0.49 0.008 80)",
-          "oklch(0.61 0.008 80)",
-          "oklch(0.72 0.008 80)",
-          "oklch(0.84 0.008 80)",
-          "oklch(0.95 0.008 80)"
+          "oklch(0.15 0.01 62)",
+          "oklch(0.26 0.01 62)",
+          "oklch(0.38 0.01 62)",
+          "oklch(0.49 0.01 62)",
+          "oklch(0.61 0.01 62)",
+          "oklch(0.72 0.01 62)",
+          "oklch(0.84 0.01 62)",
+          "oklch(0.95 0.01 62)"
         ]
       },
       "line-strong": {
         "role": "neutral",
-        "displayName": "Major Graduation",
-        "canonical": "oklch(0.6 0.012 70)",
+        "displayName": "Strong Line",
+        "canonical": "oklch(0.62 0.014 70)",
         "tonalRamp": [
-          "oklch(0.15 0.012 70)",
-          "oklch(0.26 0.012 70)",
-          "oklch(0.38 0.012 70)",
-          "oklch(0.49 0.012 70)",
-          "oklch(0.61 0.012 70)",
-          "oklch(0.72 0.012 70)",
-          "oklch(0.84 0.012 70)",
-          "oklch(0.95 0.012 70)"
+          "oklch(0.15 0.014 70)",
+          "oklch(0.26 0.014 70)",
+          "oklch(0.38 0.014 70)",
+          "oklch(0.49 0.014 70)",
+          "oklch(0.61 0.014 70)",
+          "oklch(0.72 0.014 70)",
+          "oklch(0.84 0.014 70)",
+          "oklch(0.95 0.014 70)"
         ]
       },
       "line-strong-dark": {
         "role": "neutral",
-        "displayName": "Major Graduation (dark scheme)",
+        "displayName": "Strong Line (dark scheme)",
         "canonical": "oklch(0.58 0.012 70)",
         "tonalRamp": [
           "oklch(0.15 0.012 70)",
@@ -156,47 +156,47 @@
       },
       "ink": {
         "role": "neutral",
-        "displayName": "Warm Ink",
-        "canonical": "oklch(0.21 0.014 60)",
+        "displayName": "Ink",
+        "canonical": "oklch(0.2 0.014 55)",
         "tonalRamp": [
-          "oklch(0.15 0.014 60)",
-          "oklch(0.26 0.014 60)",
-          "oklch(0.38 0.014 60)",
-          "oklch(0.49 0.014 60)",
-          "oklch(0.61 0.014 60)",
-          "oklch(0.72 0.014 60)",
-          "oklch(0.84 0.014 60)",
-          "oklch(0.95 0.014 60)"
+          "oklch(0.15 0.014 55)",
+          "oklch(0.26 0.014 55)",
+          "oklch(0.38 0.014 55)",
+          "oklch(0.49 0.014 55)",
+          "oklch(0.61 0.014 55)",
+          "oklch(0.72 0.014 55)",
+          "oklch(0.84 0.014 55)",
+          "oklch(0.95 0.014 55)"
         ]
       },
       "ink-dark": {
         "role": "neutral",
-        "displayName": "Warm Ink (dark scheme)",
+        "displayName": "Ink (dark scheme)",
         "canonical": "oklch(0.955 0.006 85)",
         "tonalRamp": [
-          "oklch(0.15 0.014 60)",
-          "oklch(0.26 0.014 60)",
-          "oklch(0.38 0.014 60)",
-          "oklch(0.49 0.014 60)",
-          "oklch(0.61 0.014 60)",
-          "oklch(0.72 0.014 60)",
-          "oklch(0.84 0.014 60)",
-          "oklch(0.95 0.014 60)"
+          "oklch(0.15 0.006 85)",
+          "oklch(0.26 0.006 85)",
+          "oklch(0.38 0.006 85)",
+          "oklch(0.49 0.006 85)",
+          "oklch(0.61 0.006 85)",
+          "oklch(0.72 0.006 85)",
+          "oklch(0.84 0.006 85)",
+          "oklch(0.95 0.006 85)"
         ]
       },
       "ink-2": {
         "role": "neutral",
         "displayName": "Second Ink",
-        "canonical": "oklch(0.4 0.012 60)",
+        "canonical": "oklch(0.4 0.014 58)",
         "tonalRamp": [
-          "oklch(0.15 0.012 60)",
-          "oklch(0.26 0.012 60)",
-          "oklch(0.38 0.012 60)",
-          "oklch(0.49 0.012 60)",
-          "oklch(0.61 0.012 60)",
-          "oklch(0.72 0.012 60)",
-          "oklch(0.84 0.012 60)",
-          "oklch(0.95 0.012 60)"
+          "oklch(0.15 0.014 58)",
+          "oklch(0.26 0.014 58)",
+          "oklch(0.38 0.014 58)",
+          "oklch(0.49 0.014 58)",
+          "oklch(0.61 0.014 58)",
+          "oklch(0.72 0.014 58)",
+          "oklch(0.84 0.014 58)",
+          "oklch(0.95 0.014 58)"
         ]
       },
       "ink-2-dark": {
@@ -204,6 +204,21 @@
         "displayName": "Second Ink (dark scheme)",
         "canonical": "oklch(0.8 0.008 80)",
         "tonalRamp": [
+          "oklch(0.15 0.008 80)",
+          "oklch(0.26 0.008 80)",
+          "oklch(0.38 0.008 80)",
+          "oklch(0.49 0.008 80)",
+          "oklch(0.61 0.008 80)",
+          "oklch(0.72 0.008 80)",
+          "oklch(0.84 0.008 80)",
+          "oklch(0.95 0.008 80)"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Third Ink",
+        "canonical": "oklch(0.5 0.012 60)",
+        "tonalRamp": [
           "oklch(0.15 0.012 60)",
           "oklch(0.26 0.012 60)",
           "oklch(0.38 0.012 60)",
@@ -214,79 +229,64 @@
           "oklch(0.95 0.012 60)"
         ]
       },
-      "ink-3": {
-        "role": "neutral",
-        "displayName": "Faint Ink",
-        "canonical": "oklch(0.5 0.01 60)",
-        "tonalRamp": [
-          "oklch(0.15 0.01 60)",
-          "oklch(0.26 0.01 60)",
-          "oklch(0.38 0.01 60)",
-          "oklch(0.49 0.01 60)",
-          "oklch(0.61 0.01 60)",
-          "oklch(0.72 0.01 60)",
-          "oklch(0.84 0.01 60)",
-          "oklch(0.95 0.01 60)"
-        ]
-      },
       "ink-3-dark": {
         "role": "neutral",
-        "displayName": "Faint Ink (dark scheme)",
+        "displayName": "Third Ink (dark scheme)",
         "canonical": "oklch(0.68 0.008 80)",
         "tonalRamp": [
-          "oklch(0.15 0.01 60)",
-          "oklch(0.26 0.01 60)",
-          "oklch(0.38 0.01 60)",
-          "oklch(0.49 0.01 60)",
-          "oklch(0.61 0.01 60)",
-          "oklch(0.72 0.01 60)",
-          "oklch(0.84 0.01 60)",
-          "oklch(0.95 0.01 60)"
+          "oklch(0.15 0.008 80)",
+          "oklch(0.26 0.008 80)",
+          "oklch(0.38 0.008 80)",
+          "oklch(0.49 0.008 80)",
+          "oklch(0.61 0.008 80)",
+          "oklch(0.72 0.008 80)",
+          "oklch(0.84 0.008 80)",
+          "oklch(0.95 0.008 80)"
         ]
       },
       "accent": {
         "role": "primary",
-        "displayName": "Survey Orange",
-        "canonical": "oklch(0.72 0.18 50)",
+        "displayName": "Burnt Orange",
+        "canonical": "oklch(0.58 0.172 40)",
         "tonalRamp": [
-          "oklch(0.15 0.18 50)",
-          "oklch(0.26 0.18 50)",
-          "oklch(0.38 0.18 50)",
-          "oklch(0.49 0.18 50)",
-          "oklch(0.61 0.18 50)",
-          "oklch(0.72 0.18 50)",
-          "oklch(0.84 0.18 50)",
-          "oklch(0.95 0.18 50)"
+          "oklch(0.15 0.172 40)",
+          "oklch(0.26 0.172 40)",
+          "oklch(0.38 0.172 40)",
+          "oklch(0.49 0.172 40)",
+          "oklch(0.61 0.172 40)",
+          "oklch(0.72 0.172 40)",
+          "oklch(0.84 0.172 40)",
+          "oklch(0.95 0.172 40)"
         ]
       },
       "accent-dark": {
         "role": "primary",
-        "displayName": "Survey Orange (dark scheme)",
-        "canonical": "oklch(0.75 0.165 54)",
+        "displayName": "Burnt Orange (dark scheme)",
+        "canonical": "oklch(0.74 0.16 52)",
         "tonalRamp": [
-          "oklch(0.15 0.18 50)",
-          "oklch(0.26 0.18 50)",
-          "oklch(0.38 0.18 50)",
-          "oklch(0.49 0.18 50)",
-          "oklch(0.61 0.18 50)",
-          "oklch(0.72 0.18 50)",
-          "oklch(0.84 0.18 50)",
-          "oklch(0.95 0.18 50)"
+          "oklch(0.15 0.16 52)",
+          "oklch(0.26 0.16 52)",
+          "oklch(0.38 0.16 52)",
+          "oklch(0.49 0.16 52)",
+          "oklch(0.61 0.16 52)",
+          "oklch(0.72 0.16 52)",
+          "oklch(0.84 0.16 52)",
+          "oklch(0.95 0.16 52)"
         ]
       },
       "accent-ink": {
         "role": "primary",
         "displayName": "Burnt Orange Ink",
-        "canonical": "oklch(0.5 0.15 42)",
+        "canonical": "oklch(0.5 0.155 40)",
         "tonalRamp": [
-          "oklch(0.15 0.15 42)",
-          "oklch(0.26 0.15 42)",
-          "oklch(0.38 0.15 42)",
-          "oklch(0.49 0.15 42)",
-          "oklch(0.61 0.15 42)",
-          "oklch(0.72 0.15 42)",
-          "oklch(0.84 0.15 42)",
-          "oklch(0.95 0.15 42)"
+          "oklch(0.15 0.155 40)",
+          "oklch(0.26 0.155 40)",
+          "oklch(0.38 0.155 40)",
+          "oklch(0.49 0.155 40)",
+          "oklch(0.61 0.155 40)",
+          "oklch(0.72 0.155 40)",
+          "oklch(0.84 0.155 40)",
+          "oklch(0.95 0.155 40)"
         ]
       },
       "accent-ink-dark": {
@@ -294,19 +294,34 @@
         "displayName": "Burnt Orange Ink (dark scheme)",
         "canonical": "oklch(0.82 0.13 60)",
         "tonalRamp": [
-          "oklch(0.15 0.15 42)",
-          "oklch(0.26 0.15 42)",
-          "oklch(0.38 0.15 42)",
-          "oklch(0.49 0.15 42)",
-          "oklch(0.61 0.15 42)",
-          "oklch(0.72 0.15 42)",
-          "oklch(0.84 0.15 42)",
-          "oklch(0.95 0.15 42)"
+          "oklch(0.15 0.13 60)",
+          "oklch(0.26 0.13 60)",
+          "oklch(0.38 0.13 60)",
+          "oklch(0.49 0.13 60)",
+          "oklch(0.61 0.13 60)",
+          "oklch(0.72 0.13 60)",
+          "oklch(0.84 0.13 60)",
+          "oklch(0.95 0.13 60)"
         ]
       },
       "on-accent": {
         "role": "primary",
-        "displayName": "Ink on Orange",
+        "displayName": "On Orange",
+        "canonical": "oklch(0.995 0.005 80)",
+        "tonalRamp": [
+          "oklch(0.15 0.005 80)",
+          "oklch(0.26 0.005 80)",
+          "oklch(0.38 0.005 80)",
+          "oklch(0.49 0.005 80)",
+          "oklch(0.61 0.005 80)",
+          "oklch(0.72 0.005 80)",
+          "oklch(0.84 0.005 80)",
+          "oklch(0.95 0.005 80)"
+        ]
+      },
+      "on-accent-dark": {
+        "role": "primary",
+        "displayName": "On Orange (dark scheme)",
         "canonical": "oklch(0.2 0.03 50)",
         "tonalRamp": [
           "oklch(0.15 0.03 50)",
@@ -321,62 +336,332 @@
       },
       "accent-wash": {
         "role": "primary",
-        "displayName": "Lineage Wash",
-        "canonical": "oklch(0.95 0.045 68)",
+        "displayName": "Orange Wash",
+        "canonical": "oklch(0.968 0.024 62)",
         "tonalRamp": [
-          "oklch(0.15 0.045 68)",
-          "oklch(0.26 0.045 68)",
-          "oklch(0.38 0.045 68)",
-          "oklch(0.49 0.045 68)",
-          "oklch(0.61 0.045 68)",
-          "oklch(0.72 0.045 68)",
-          "oklch(0.84 0.045 68)",
-          "oklch(0.95 0.045 68)"
+          "oklch(0.15 0.024 62)",
+          "oklch(0.26 0.024 62)",
+          "oklch(0.38 0.024 62)",
+          "oklch(0.49 0.024 62)",
+          "oklch(0.61 0.024 62)",
+          "oklch(0.72 0.024 62)",
+          "oklch(0.84 0.024 62)",
+          "oklch(0.95 0.024 62)"
         ]
       },
       "accent-wash-dark": {
         "role": "primary",
-        "displayName": "Lineage Wash (dark scheme)",
-        "canonical": "oklch(0.31 0.055 56)",
+        "displayName": "Orange Wash (dark scheme)",
+        "canonical": "oklch(0.285 0.04 55)",
         "tonalRamp": [
-          "oklch(0.15 0.045 68)",
-          "oklch(0.26 0.045 68)",
-          "oklch(0.38 0.045 68)",
-          "oklch(0.49 0.045 68)",
-          "oklch(0.61 0.045 68)",
-          "oklch(0.72 0.045 68)",
-          "oklch(0.84 0.045 68)",
-          "oklch(0.95 0.045 68)"
+          "oklch(0.15 0.04 55)",
+          "oklch(0.26 0.04 55)",
+          "oklch(0.38 0.04 55)",
+          "oklch(0.49 0.04 55)",
+          "oklch(0.61 0.04 55)",
+          "oklch(0.72 0.04 55)",
+          "oklch(0.84 0.04 55)",
+          "oklch(0.95 0.04 55)"
         ]
       },
       "accent-line": {
         "role": "primary",
-        "displayName": "Lineage Edge",
-        "canonical": "oklch(0.8 0.11 60)",
+        "displayName": "Orange Line",
+        "canonical": "oklch(0.83 0.095 55)",
         "tonalRamp": [
-          "oklch(0.15 0.11 60)",
-          "oklch(0.26 0.11 60)",
-          "oklch(0.38 0.11 60)",
-          "oklch(0.49 0.11 60)",
-          "oklch(0.61 0.11 60)",
-          "oklch(0.72 0.11 60)",
-          "oklch(0.84 0.11 60)",
-          "oklch(0.95 0.11 60)"
+          "oklch(0.15 0.095 55)",
+          "oklch(0.26 0.095 55)",
+          "oklch(0.38 0.095 55)",
+          "oklch(0.49 0.095 55)",
+          "oklch(0.61 0.095 55)",
+          "oklch(0.72 0.095 55)",
+          "oklch(0.84 0.095 55)",
+          "oklch(0.95 0.095 55)"
         ]
       },
       "accent-line-dark": {
         "role": "primary",
-        "displayName": "Lineage Edge (dark scheme)",
+        "displayName": "Orange Line (dark scheme)",
         "canonical": "oklch(0.5 0.1 54)",
         "tonalRamp": [
-          "oklch(0.15 0.11 60)",
-          "oklch(0.26 0.11 60)",
-          "oklch(0.38 0.11 60)",
-          "oklch(0.49 0.11 60)",
-          "oklch(0.61 0.11 60)",
-          "oklch(0.72 0.11 60)",
-          "oklch(0.84 0.11 60)",
-          "oklch(0.95 0.11 60)"
+          "oklch(0.15 0.1 54)",
+          "oklch(0.26 0.1 54)",
+          "oklch(0.38 0.1 54)",
+          "oklch(0.49 0.1 54)",
+          "oklch(0.61 0.1 54)",
+          "oklch(0.72 0.1 54)",
+          "oklch(0.84 0.1 54)",
+          "oklch(0.95 0.1 54)"
+        ]
+      },
+      "positive": {
+        "role": "secondary",
+        "displayName": "Positive Green",
+        "canonical": "oklch(0.64 0.165 148)",
+        "tonalRamp": [
+          "oklch(0.15 0.165 148)",
+          "oklch(0.26 0.165 148)",
+          "oklch(0.38 0.165 148)",
+          "oklch(0.49 0.165 148)",
+          "oklch(0.61 0.165 148)",
+          "oklch(0.72 0.165 148)",
+          "oklch(0.84 0.165 148)",
+          "oklch(0.95 0.165 148)"
+        ]
+      },
+      "positive-dark": {
+        "role": "secondary",
+        "displayName": "Positive Green (dark scheme)",
+        "canonical": "oklch(0.76 0.16 150)",
+        "tonalRamp": [
+          "oklch(0.15 0.16 150)",
+          "oklch(0.26 0.16 150)",
+          "oklch(0.38 0.16 150)",
+          "oklch(0.49 0.16 150)",
+          "oklch(0.61 0.16 150)",
+          "oklch(0.72 0.16 150)",
+          "oklch(0.84 0.16 150)",
+          "oklch(0.95 0.16 150)"
+        ]
+      },
+      "positive-ink": {
+        "role": "secondary",
+        "displayName": "Positive Ink",
+        "canonical": "oklch(0.43 0.13 148)",
+        "tonalRamp": [
+          "oklch(0.15 0.13 148)",
+          "oklch(0.26 0.13 148)",
+          "oklch(0.38 0.13 148)",
+          "oklch(0.49 0.13 148)",
+          "oklch(0.61 0.13 148)",
+          "oklch(0.72 0.13 148)",
+          "oklch(0.84 0.13 148)",
+          "oklch(0.95 0.13 148)"
+        ]
+      },
+      "positive-ink-dark": {
+        "role": "secondary",
+        "displayName": "Positive Ink (dark scheme)",
+        "canonical": "oklch(0.87 0.096 150)",
+        "tonalRamp": [
+          "oklch(0.15 0.096 150)",
+          "oklch(0.26 0.096 150)",
+          "oklch(0.38 0.096 150)",
+          "oklch(0.49 0.096 150)",
+          "oklch(0.61 0.096 150)",
+          "oklch(0.72 0.096 150)",
+          "oklch(0.84 0.096 150)",
+          "oklch(0.95 0.096 150)"
+        ]
+      },
+      "positive-wash": {
+        "role": "secondary",
+        "displayName": "Positive Wash",
+        "canonical": "oklch(0.955 0.035 148)",
+        "tonalRamp": [
+          "oklch(0.15 0.035 148)",
+          "oklch(0.26 0.035 148)",
+          "oklch(0.38 0.035 148)",
+          "oklch(0.49 0.035 148)",
+          "oklch(0.61 0.035 148)",
+          "oklch(0.72 0.035 148)",
+          "oklch(0.84 0.035 148)",
+          "oklch(0.95 0.035 148)"
+        ]
+      },
+      "positive-wash-dark": {
+        "role": "secondary",
+        "displayName": "Positive Wash (dark scheme)",
+        "canonical": "oklch(0.31 0.05 150)",
+        "tonalRamp": [
+          "oklch(0.15 0.05 150)",
+          "oklch(0.26 0.05 150)",
+          "oklch(0.38 0.05 150)",
+          "oklch(0.49 0.05 150)",
+          "oklch(0.61 0.05 150)",
+          "oklch(0.72 0.05 150)",
+          "oklch(0.84 0.05 150)",
+          "oklch(0.95 0.05 150)"
+        ]
+      },
+      "mixed": {
+        "role": "secondary",
+        "displayName": "Mixed Amber",
+        "canonical": "oklch(0.77 0.15 80)",
+        "tonalRamp": [
+          "oklch(0.15 0.15 80)",
+          "oklch(0.26 0.15 80)",
+          "oklch(0.38 0.15 80)",
+          "oklch(0.49 0.15 80)",
+          "oklch(0.61 0.15 80)",
+          "oklch(0.72 0.15 80)",
+          "oklch(0.84 0.15 80)",
+          "oklch(0.95 0.15 80)"
+        ]
+      },
+      "mixed-dark": {
+        "role": "secondary",
+        "displayName": "Mixed Amber (dark scheme)",
+        "canonical": "oklch(0.83 0.135 85)",
+        "tonalRamp": [
+          "oklch(0.15 0.135 85)",
+          "oklch(0.26 0.135 85)",
+          "oklch(0.38 0.135 85)",
+          "oklch(0.49 0.135 85)",
+          "oklch(0.61 0.135 85)",
+          "oklch(0.72 0.135 85)",
+          "oklch(0.84 0.135 85)",
+          "oklch(0.95 0.135 85)"
+        ]
+      },
+      "mixed-ink": {
+        "role": "secondary",
+        "displayName": "Mixed Ink",
+        "canonical": "oklch(0.43 0.13 80)",
+        "tonalRamp": [
+          "oklch(0.15 0.13 80)",
+          "oklch(0.26 0.13 80)",
+          "oklch(0.38 0.13 80)",
+          "oklch(0.49 0.13 80)",
+          "oklch(0.61 0.13 80)",
+          "oklch(0.72 0.13 80)",
+          "oklch(0.84 0.13 80)",
+          "oklch(0.95 0.13 80)"
+        ]
+      },
+      "mixed-ink-dark": {
+        "role": "secondary",
+        "displayName": "Mixed Ink (dark scheme)",
+        "canonical": "oklch(0.87 0.081 85)",
+        "tonalRamp": [
+          "oklch(0.15 0.081 85)",
+          "oklch(0.26 0.081 85)",
+          "oklch(0.38 0.081 85)",
+          "oklch(0.49 0.081 85)",
+          "oklch(0.61 0.081 85)",
+          "oklch(0.72 0.081 85)",
+          "oklch(0.84 0.081 85)",
+          "oklch(0.95 0.081 85)"
+        ]
+      },
+      "mixed-wash": {
+        "role": "secondary",
+        "displayName": "Mixed Wash",
+        "canonical": "oklch(0.955 0.035 80)",
+        "tonalRamp": [
+          "oklch(0.15 0.035 80)",
+          "oklch(0.26 0.035 80)",
+          "oklch(0.38 0.035 80)",
+          "oklch(0.49 0.035 80)",
+          "oklch(0.61 0.035 80)",
+          "oklch(0.72 0.035 80)",
+          "oklch(0.84 0.035 80)",
+          "oklch(0.95 0.035 80)"
+        ]
+      },
+      "mixed-wash-dark": {
+        "role": "secondary",
+        "displayName": "Mixed Wash (dark scheme)",
+        "canonical": "oklch(0.31 0.05 85)",
+        "tonalRamp": [
+          "oklch(0.15 0.05 85)",
+          "oklch(0.26 0.05 85)",
+          "oklch(0.38 0.05 85)",
+          "oklch(0.49 0.05 85)",
+          "oklch(0.61 0.05 85)",
+          "oklch(0.72 0.05 85)",
+          "oklch(0.84 0.05 85)",
+          "oklch(0.95 0.05 85)"
+        ]
+      },
+      "negative": {
+        "role": "secondary",
+        "displayName": "Negative Red",
+        "canonical": "oklch(0.61 0.2 24)",
+        "tonalRamp": [
+          "oklch(0.15 0.2 24)",
+          "oklch(0.26 0.2 24)",
+          "oklch(0.38 0.2 24)",
+          "oklch(0.49 0.2 24)",
+          "oklch(0.61 0.2 24)",
+          "oklch(0.72 0.2 24)",
+          "oklch(0.84 0.2 24)",
+          "oklch(0.95 0.2 24)"
+        ]
+      },
+      "negative-dark": {
+        "role": "secondary",
+        "displayName": "Negative Red (dark scheme)",
+        "canonical": "oklch(0.71 0.165 24)",
+        "tonalRamp": [
+          "oklch(0.15 0.165 24)",
+          "oklch(0.26 0.165 24)",
+          "oklch(0.38 0.165 24)",
+          "oklch(0.49 0.165 24)",
+          "oklch(0.61 0.165 24)",
+          "oklch(0.72 0.165 24)",
+          "oklch(0.84 0.165 24)",
+          "oklch(0.95 0.165 24)"
+        ]
+      },
+      "negative-ink": {
+        "role": "secondary",
+        "displayName": "Negative Ink",
+        "canonical": "oklch(0.43 0.13 24)",
+        "tonalRamp": [
+          "oklch(0.15 0.13 24)",
+          "oklch(0.26 0.13 24)",
+          "oklch(0.38 0.13 24)",
+          "oklch(0.49 0.13 24)",
+          "oklch(0.61 0.13 24)",
+          "oklch(0.72 0.13 24)",
+          "oklch(0.84 0.13 24)",
+          "oklch(0.95 0.13 24)"
+        ]
+      },
+      "negative-ink-dark": {
+        "role": "secondary",
+        "displayName": "Negative Ink (dark scheme)",
+        "canonical": "oklch(0.87 0.099 24)",
+        "tonalRamp": [
+          "oklch(0.15 0.099 24)",
+          "oklch(0.26 0.099 24)",
+          "oklch(0.38 0.099 24)",
+          "oklch(0.49 0.099 24)",
+          "oklch(0.61 0.099 24)",
+          "oklch(0.72 0.099 24)",
+          "oklch(0.84 0.099 24)",
+          "oklch(0.95 0.099 24)"
+        ]
+      },
+      "negative-wash": {
+        "role": "secondary",
+        "displayName": "Negative Wash",
+        "canonical": "oklch(0.955 0.035 24)",
+        "tonalRamp": [
+          "oklch(0.15 0.035 24)",
+          "oklch(0.26 0.035 24)",
+          "oklch(0.38 0.035 24)",
+          "oklch(0.49 0.035 24)",
+          "oklch(0.61 0.035 24)",
+          "oklch(0.72 0.035 24)",
+          "oklch(0.84 0.035 24)",
+          "oklch(0.95 0.035 24)"
+        ]
+      },
+      "negative-wash-dark": {
+        "role": "secondary",
+        "displayName": "Negative Wash (dark scheme)",
+        "canonical": "oklch(0.31 0.05 24)",
+        "tonalRamp": [
+          "oklch(0.15 0.05 24)",
+          "oklch(0.26 0.05 24)",
+          "oklch(0.38 0.05 24)",
+          "oklch(0.49 0.05 24)",
+          "oklch(0.61 0.05 24)",
+          "oklch(0.72 0.05 24)",
+          "oklch(0.84 0.05 24)",
+          "oklch(0.95 0.05 24)"
         ]
       },
       "danger": {
@@ -399,94 +684,147 @@
         "displayName": "Field Red (dark scheme)",
         "canonical": "oklch(0.78 0.12 30)",
         "tonalRamp": [
-          "oklch(0.15 0.17 28)",
-          "oklch(0.26 0.17 28)",
-          "oklch(0.38 0.17 28)",
-          "oklch(0.49 0.17 28)",
-          "oklch(0.61 0.17 28)",
-          "oklch(0.72 0.17 28)",
-          "oklch(0.84 0.17 28)",
-          "oklch(0.95 0.17 28)"
+          "oklch(0.15 0.12 30)",
+          "oklch(0.26 0.12 30)",
+          "oklch(0.38 0.12 30)",
+          "oklch(0.49 0.12 30)",
+          "oklch(0.61 0.12 30)",
+          "oklch(0.72 0.12 30)",
+          "oklch(0.84 0.12 30)",
+          "oklch(0.95 0.12 30)"
         ]
       }
     },
     "typographyMeta": {
+      "period-title": {
+        "displayName": "Period title",
+        "purpose": "The title of a card in the serif; the detail panel title uses the same style at 1.375rem."
+      },
       "headline": {
         "displayName": "Headline",
-        "purpose": "The summary headline; one per period, capped at 22em and balanced."
-      },
-      "body": {
-        "displayName": "Body",
-        "purpose": "Summary text at --read-size and --read-leading, capped at 66ch."
+        "purpose": "The headline of the full summary in the serif, balanced; 1.25rem on a wide card, 1.125rem for popover titles."
       },
       "figure": {
         "displayName": "Figure",
-        "purpose": "Lead measured values in tabular numerals; 1.0625rem for secondary figures."
+        "purpose": "Large figures in the detail in the serif with tabular numerals; 1.25rem in the ring centre, 1.375rem for the sentiment score."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "The full summary at --read-size and --read-leading, capped at 70ch; 0.9375rem at 1.58 in two columns."
+      },
+      "card-headline": {
+        "displayName": "Card headline",
+        "purpose": "The one-line account on a card, clamped to two lines."
+      },
+      "card-text": {
+        "displayName": "Card text",
+        "purpose": "The excerpt on a card at --card-text in second ink, cut to whole lines."
       },
       "control": {
         "displayName": "Control",
-        "purpose": "Buttons, segments and switches."
+        "purpose": "Buttons and segments; a checked segment is 620."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Panel titles, field labels and definition terms in sentence case, second ink."
+        "purpose": "Measure titles in second ink, the tone pill and the brush readout; field labels are 560."
       },
-      "rail-label": {
-        "displayName": "Rail label",
-        "purpose": "Period names on the rail, condensed with --grad-stretch; size and weight interpolate with the row weight from 0.75rem/540 to 0.875rem/660, 700 when selected."
-      },
-      "graduation": {
-        "displayName": "Graduation",
-        "purpose": "Chart axes, brush ticks and the today flag, condensed with --grad-stretch."
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Key labels, count labels, the year under a dot and brush tick labels."
       }
     },
     "shadows": [
       {
+        "name": "card",
+        "value": "0 1px 2px light-dark(oklch(0.4 0.04 60 / 0.06), oklch(0 0 0 / 0.3)), 0 6px 16px -8px light-dark(oklch(0.4 0.04 60 / 0.16), oklch(0 0 0 / 0.5))",
+        "purpose": "--shadow-card: period cards, the detail panel and row arrows."
+      },
+      {
+        "name": "toolbar",
+        "value": "0 1px 2px light-dark(oklch(0.4 0.04 60 / 0.05), oklch(0 0 0 / 0.3))",
+        "purpose": "The toolbar only."
+      },
+      {
         "name": "popover",
         "value": "0 14px 36px -10px var(--shadow), 0 2px 6px -2px var(--shadow)",
-        "purpose": "Date-range and options popovers. The only other cast shadow is the stage's scroll edge."
+        "purpose": "Date-range and options popovers."
+      },
+      {
+        "name": "thumb",
+        "value": "0 1px 3px var(--shadow)",
+        "purpose": "The zoom slider thumb."
       },
       {
         "name": "shadow-color",
-        "value": "light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55))",
-        "purpose": "The --shadow colour used by the popover shadow in each scheme."
+        "value": "light-dark(oklch(0.4 0.04 60 / 0.14), oklch(0 0 0 / 0.5))",
+        "purpose": "The --shadow colour used by the popover and thumb shadows in each scheme."
       },
       {
-        "name": "inset-hairline",
+        "name": "selected-ring",
+        "value": "0 0 0 1px var(--accent), var(--shadow-card)",
+        "purpose": "The ring that, with the orange border and tint, marks the selected card. A drawn edge, not elevation."
+      },
+      {
+        "name": "selected-dot-ring",
+        "value": "0 0 0 4px color-mix(in oklab, var(--accent) 22%, transparent)",
+        "purpose": "The halo around the selected timeline dot."
+      },
+      {
+        "name": "grip-ring",
+        "value": "0 0 0 2px var(--paper)",
+        "purpose": "The paper ring that separates a solid orange grip from the window edge it sits on."
+      },
+      {
+        "name": "inset-line",
         "value": "inset 0 0 0 1px var(--line)",
-        "purpose": "A drawn edge for tracks, quiet chips and the brush track; a line, not elevation."
-      },
-      {
-        "name": "selected-edge",
-        "value": "inset 0 0 0 1.5px var(--accent-ink)",
-        "purpose": "The edge that carries selection on the orange rail block."
-      },
-      {
-        "name": "lineage-edge",
-        "value": "inset 0 0 0 1px var(--accent-line)",
-        "purpose": "The edge of the selected period's ancestors on the rail."
+        "purpose": "The drawn edge of the brush track; the current-level segment uses the same form with --accent-line."
       }
     ],
     "motion": [
       {
         "name": "ease-out",
         "value": "cubic-bezier(0.23, 1, 0.32, 1)",
-        "purpose": "--ease-out: quick to answer, slow to settle. Popover open, switch thumb, pinned level change."
+        "purpose": "--ease-out: quick to answer, slow to settle. Level changes, popover open, switch thumb, dot scale."
+      },
+      {
+        "name": "glide",
+        "value": "340ms, 1 - (1 - t)^4, per animation frame",
+        "purpose": "The row travelling to a view it was sent to, moving zoom position and place in time together. Skipped under reduced motion."
+      },
+      {
+        "name": "merge-leave",
+        "value": "300ms var(--ease-out): opacity to 0, translate var(--pull) 0, scale to 0.94",
+        "purpose": "Going coarser: child cards close in on the middle of their parent; --pull is 42% of the distance to it."
+      },
+      {
+        "name": "merge-arrive",
+        "value": "360ms var(--ease-out): opacity from 0, scale from 0.965",
+        "purpose": "Going coarser: the parent cards come up in place of their children."
+      },
+      {
+        "name": "split-leave",
+        "value": "260ms ease-out: opacity to 0, scale to 1.02",
+        "purpose": "Going finer: the parent cards give way."
+      },
+      {
+        "name": "split-arrive",
+        "value": "380ms var(--ease-out): opacity from 0, translate from var(--pull) 0, scale from 0.94",
+        "purpose": "Going finer: the children open out from the middle of their parent. The outgoing layer is removed after 380ms."
       },
       {
         "name": "hover",
         "value": "120ms ease-out",
-        "purpose": "Background and colour changes on buttons, crumbs and list rows; press scales to 0.97."
+        "purpose": "Background, border and colour changes on buttons, arrows and grips; press scales buttons to 0.97 and arrows to 0.94."
       },
       {
         "name": "segment",
         "value": "140ms ease-out",
-        "purpose": "Segment and switch track colour."
+        "purpose": "Segment, switch track and timeline dot changes."
       },
       {
-        "name": "arrive",
-        "value": "160ms ease-out, opacity only",
-        "purpose": "The summary body when the period changes."
+        "name": "card-state",
+        "value": "160ms ease-out",
+        "purpose": "Card border, tint and ring when hovered or selected."
       },
       {
         "name": "popover-open",
@@ -494,46 +832,84 @@
         "purpose": "Popover entry; a 140ms fade under reduced motion."
       },
       {
-        "name": "level-change",
-        "value": "280ms var(--ease-out) on --strata-w and --strata-tilt",
-        "purpose": "Rail rows easing to a pinned level; in Auto they follow the zoom directly."
+        "name": "detail-arrive",
+        "value": "200ms ease-out, opacity only",
+        "purpose": "The detail body when it opens or its period changes; not run under reduced motion."
       },
       {
-        "name": "rail-depth",
-        "value": "perspective 760px; translateZ(-40px) and -8% opacity per level",
-        "purpose": "Rows receding behind the active level; off under reduced motion."
-      },
-      {
-        "name": "breathe",
-        "value": "1.5s ease-in-out infinite alternate, opacity 1 to 0.45",
-        "purpose": "Skeleton lines while a summary loads."
-      },
-      {
-        "name": "sheen",
-        "value": "1.3s linear infinite",
-        "purpose": "A passing highlight on a rail block that is loading."
+        "name": "pulse",
+        "value": "1.4s ease-in-out infinite alternate, opacity 1 to 0.45",
+        "purpose": "Skeleton bars while a summary loads; still under reduced motion."
       }
     ],
     "breakpoints": [
       {
-        "name": "measures-two-up",
-        "value": "640px"
+        "name": "toolbar-wraps",
+        "value": "720px"
       },
       {
-        "name": "controls-minimal",
-        "value": "700px"
+        "name": "slider-hidden, detail-header-short",
+        "value": "820px"
       },
       {
-        "name": "controls-short-labels",
-        "value": "900px"
+        "name": "custom-range-icon-only",
+        "value": "940px"
       },
       {
-        "name": "aside",
+        "name": "detail-aside",
         "value": "960px"
       },
       {
-        "name": "wide",
+        "name": "level-labels-short",
         "value": "1180px"
+      },
+      {
+        "name": "reading-two-columns",
+        "value": "1240px"
+      },
+      {
+        "name": "detail-text-wider",
+        "value": "1400px"
+      },
+      {
+        "name": "measures-three-columns",
+        "value": "1700px"
+      },
+      {
+        "name": "detail-short (main block size)",
+        "value": "640px"
+      },
+      {
+        "name": "card-wide (card inline size)",
+        "value": "660px"
+      },
+      {
+        "name": "card-themes-one-row (card block size)",
+        "value": "540px"
+      },
+      {
+        "name": "card-tightens (card block size)",
+        "value": "440px"
+      },
+      {
+        "name": "card-key-one-line (card inline size, under 440px tall)",
+        "value": "280px"
+      },
+      {
+        "name": "card-headline-one-line (card block size)",
+        "value": "300px"
+      },
+      {
+        "name": "card-drops-themes (card block size)",
+        "value": "250px"
+      },
+      {
+        "name": "card-drops-counts (card block size)",
+        "value": "215px"
+      },
+      {
+        "name": "card-drops-measures (card block size)",
+        "value": "180px"
       }
     ]
   },
@@ -542,168 +918,169 @@
       "name": "Button",
       "kind": "button",
       "refersTo": "button",
-      "description": "Default action in the control strip and in empty states; here as the custom-range trigger.",
+      "description": "The default action: the custom-range trigger, quick ranges, retry.",
       "html": "<div class=\"ds-strata\"><button class=\"ds-button\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2.25\" y=\"3.25\" width=\"11.5\" height=\"10.5\" rx=\"2\"/><path d=\"M2.25 6.75h11.5M5.5 1.75v3M10.5 1.75v3\"/></svg>Custom</button></div>",
-      "css": ".ds-strata { color-scheme: light dark; --paper: var(--strata-paper, light-dark(oklch(0.995 0.002 85), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.965 0.006 80), oklch(0.155 0.008 62))); --surface: var(--strata-surface, light-dark(oklch(1 0 0), oklch(0.245 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.895 0.008 80), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.6 0.012 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.21 0.014 60), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.012 60), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.01 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.72 0.18 50), oklch(0.75 0.165 54))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.15 42), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, oklch(0.2 0.03 50)); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.95 0.045 68), oklch(0.31 0.055 56))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.8 0.11 60), oklch(0.5 0.1 54))); --shadow: light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --grad-stretch: 80%; --target: 36px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); font-size: 1rem; line-height: 1.45; } .ds-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--target); padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--paper); color: inherit; font: inherit; font-size: 0.875rem; font-weight: 540; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color 120ms ease-out, scale 120ms ease-out; } .ds-button:hover { background: var(--paper-2); } .ds-button:active { scale: 0.97; } .ds-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } "
+      "css": ".ds-strata { color-scheme: light; --paper: var(--strata-paper, light-dark(oklch(0.982 0.008 78), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.955 0.012 76), oklch(0.27 0.01 62))); --surface: var(--strata-surface, light-dark(oklch(0.998 0.003 85), oklch(0.235 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.905 0.012 76), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.62 0.014 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.2 0.014 55), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.014 58), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.012 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.58 0.172 40), oklch(0.74 0.16 52))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.155 40), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, light-dark(oklch(0.995 0.005 80), oklch(0.2 0.03 50))); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.968 0.024 62), oklch(0.285 0.04 55))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.83 0.095 55), oklch(0.5 0.1 54))); --positive: var(--strata-positive, light-dark(oklch(0.64 0.165 148), oklch(0.76 0.16 150))); --mixed: var(--strata-mixed, light-dark(oklch(0.77 0.15 80), oklch(0.83 0.135 85))); --negative: var(--strata-negative, light-dark(oklch(0.61 0.2 24), oklch(0.71 0.165 24))); --positive-ink: light-dark(oklch(from var(--positive) 0.43 min(c, 0.13) h), oklch(from var(--positive) 0.87 calc(c * 0.6) h)); --mixed-ink: light-dark(oklch(from var(--mixed) 0.43 min(c, 0.13) h), oklch(from var(--mixed) 0.87 calc(c * 0.6) h)); --negative-ink: light-dark(oklch(from var(--negative) 0.43 min(c, 0.13) h), oklch(from var(--negative) 0.87 calc(c * 0.6) h)); --positive-wash: light-dark(oklch(from var(--positive) 0.955 0.035 h), oklch(from var(--positive) 0.31 0.05 h)); --mixed-wash: light-dark(oklch(from var(--mixed) 0.955 0.035 h), oklch(from var(--mixed) 0.31 0.05 h)); --negative-wash: light-dark(oklch(from var(--negative) 0.955 0.035 h), oklch(from var(--negative) 0.31 0.05 h)); --tone: var(--line-strong); --tone-ink: var(--ink-2); --tone-wash: var(--paper-2); --danger: light-dark(oklch(0.5 0.17 28), oklch(0.78 0.12 30)); --shadow: light-dark(oklch(0.4 0.04 60 / 0.14), oklch(0 0 0 / 0.5)); --shadow-card: 0 1px 2px light-dark(oklch(0.4 0.04 60 / 0.06), oklch(0 0 0 / 0.3)), 0 6px 16px -8px light-dark(oklch(0.4 0.04 60 / 0.16), oklch(0 0 0 / 0.5)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --font: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); --font-display: var(--strata-font-display, 'Source Serif 4 Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif); --target: 40px; --radius: 16px; --card-pad: 16px; --card-text: 0.875rem; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink); font-family: var(--font); font-size: 1rem; line-height: 1.45; accent-color: var(--accent); } .ds-strata [data-tone='positive'] { --tone: var(--positive); --tone-ink: var(--positive-ink); --tone-wash: var(--positive-wash); } .ds-strata [data-tone='mixed'] { --tone: var(--mixed); --tone-ink: var(--mixed-ink); --tone-wash: var(--mixed-wash); } .ds-strata [data-tone='negative'] { --tone: var(--negative); --tone-ink: var(--negative-ink); --tone-wash: var(--negative-wash); } .ds-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--target); padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; font-size: 0.875rem; font-weight: 540; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color 120ms ease-out, border-color 120ms ease-out, scale 120ms ease-out; } .ds-button:hover { border-color: var(--line-strong); background: var(--paper-2); } .ds-button:active { scale: 0.97; } .ds-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } "
     },
     {
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one confirming action in a popover, and the active state of the custom-range trigger. Ink, not orange.",
+      "description": "The confirming action in a popover, and the custom-range trigger while a custom range is shown.",
       "html": "<div class=\"ds-strata\"><button class=\"ds-button ds-button-primary\">Show this range</button></div>",
-      "css": ".ds-strata { color-scheme: light dark; --paper: var(--strata-paper, light-dark(oklch(0.995 0.002 85), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.965 0.006 80), oklch(0.155 0.008 62))); --surface: var(--strata-surface, light-dark(oklch(1 0 0), oklch(0.245 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.895 0.008 80), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.6 0.012 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.21 0.014 60), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.012 60), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.01 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.72 0.18 50), oklch(0.75 0.165 54))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.15 42), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, oklch(0.2 0.03 50)); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.95 0.045 68), oklch(0.31 0.055 56))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.8 0.11 60), oklch(0.5 0.1 54))); --shadow: light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --grad-stretch: 80%; --target: 36px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); font-size: 1rem; line-height: 1.45; } .ds-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--target); padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--paper); color: inherit; font: inherit; font-size: 0.875rem; font-weight: 540; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color 120ms ease-out, scale 120ms ease-out; } .ds-button:hover { background: var(--paper-2); } .ds-button:active { scale: 0.97; } .ds-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .ds-button-primary { border-color: var(--ink); background: var(--ink); color: var(--paper); } .ds-button-primary:hover { background: color-mix(in oklab, var(--ink) 86%, var(--paper)); }"
-    },
-    {
-      "name": "Quiet Button",
-      "kind": "button",
-      "refersTo": "button-quiet",
-      "description": "Quick-range shortcuts inside the date popover.",
-      "html": "<div class=\"ds-strata\"><button class=\"ds-button ds-button-quiet\">Last 90 days</button><button class=\"ds-button ds-button-quiet\">Year to date</button></div>",
-      "css": ".ds-strata { color-scheme: light dark; --paper: var(--strata-paper, light-dark(oklch(0.995 0.002 85), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.965 0.006 80), oklch(0.155 0.008 62))); --surface: var(--strata-surface, light-dark(oklch(1 0 0), oklch(0.245 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.895 0.008 80), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.6 0.012 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.21 0.014 60), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.012 60), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.01 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.72 0.18 50), oklch(0.75 0.165 54))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.15 42), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, oklch(0.2 0.03 50)); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.95 0.045 68), oklch(0.31 0.055 56))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.8 0.11 60), oklch(0.5 0.1 54))); --shadow: light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --grad-stretch: 80%; --target: 36px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); font-size: 1rem; line-height: 1.45; } .ds-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--target); padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--paper); color: inherit; font: inherit; font-size: 0.875rem; font-weight: 540; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color 120ms ease-out, scale 120ms ease-out; } .ds-button:hover { background: var(--paper-2); } .ds-button:active { scale: 0.97; } .ds-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .ds-button-quiet { padding: 0 9px; border-color: var(--line); color: var(--ink-2); font-size: 0.8125rem; }"
-    },
-    {
-      "name": "Icon Button Group",
-      "kind": "button",
-      "refersTo": "icon-button",
-      "description": "Borderless square targets for stepping and zoom; the zoom pair shares one hairline frame.",
-      "html": "<div class=\"ds-strata\"><div class=\"ds-zoom\"><button class=\"ds-icon-button\" aria-label=\"Zoom out\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.25 8h9.5\"/></svg></button><button class=\"ds-icon-button\" aria-label=\"Zoom in\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 3.25v9.5M3.25 8h9.5\"/></svg></button></div></div>",
-      "css": ".ds-strata { color-scheme: light dark; --paper: var(--strata-paper, light-dark(oklch(0.995 0.002 85), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.965 0.006 80), oklch(0.155 0.008 62))); --surface: var(--strata-surface, light-dark(oklch(1 0 0), oklch(0.245 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.895 0.008 80), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.6 0.012 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.21 0.014 60), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.012 60), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.01 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.72 0.18 50), oklch(0.75 0.165 54))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.15 42), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, oklch(0.2 0.03 50)); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.95 0.045 68), oklch(0.31 0.055 56))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.8 0.11 60), oklch(0.5 0.1 54))); --shadow: light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --grad-stretch: 80%; --target: 36px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); font-size: 1rem; line-height: 1.45; } .ds-zoom { display: inline-flex; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); } .ds-icon-button { display: inline-flex; align-items: center; justify-content: center; width: var(--target); height: var(--target); padding: 0; border: 0; border-radius: 9px; background: none; color: var(--ink-2); cursor: pointer; transition: background-color 120ms ease-out, color 120ms ease-out, scale 120ms ease-out; } .ds-icon-button:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); color: var(--ink); } .ds-icon-button:active { scale: 0.97; } .ds-icon-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }"
+      "css": ".ds-strata { color-scheme: light; --paper: var(--strata-paper, light-dark(oklch(0.982 0.008 78), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.955 0.012 76), oklch(0.27 0.01 62))); --surface: var(--strata-surface, light-dark(oklch(0.998 0.003 85), oklch(0.235 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.905 0.012 76), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.62 0.014 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.2 0.014 55), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.014 58), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.012 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.58 0.172 40), oklch(0.74 0.16 52))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.155 40), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, light-dark(oklch(0.995 0.005 80), oklch(0.2 0.03 50))); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.968 0.024 62), oklch(0.285 0.04 55))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.83 0.095 55), oklch(0.5 0.1 54))); --positive: var(--strata-positive, light-dark(oklch(0.64 0.165 148), oklch(0.76 0.16 150))); --mixed: var(--strata-mixed, light-dark(oklch(0.77 0.15 80), oklch(0.83 0.135 85))); --negative: var(--strata-negative, light-dark(oklch(0.61 0.2 24), oklch(0.71 0.165 24))); --positive-ink: light-dark(oklch(from var(--positive) 0.43 min(c, 0.13) h), oklch(from var(--positive) 0.87 calc(c * 0.6) h)); --mixed-ink: light-dark(oklch(from var(--mixed) 0.43 min(c, 0.13) h), oklch(from var(--mixed) 0.87 calc(c * 0.6) h)); --negative-ink: light-dark(oklch(from var(--negative) 0.43 min(c, 0.13) h), oklch(from var(--negative) 0.87 calc(c * 0.6) h)); --positive-wash: light-dark(oklch(from var(--positive) 0.955 0.035 h), oklch(from var(--positive) 0.31 0.05 h)); --mixed-wash: light-dark(oklch(from var(--mixed) 0.955 0.035 h), oklch(from var(--mixed) 0.31 0.05 h)); --negative-wash: light-dark(oklch(from var(--negative) 0.955 0.035 h), oklch(from var(--negative) 0.31 0.05 h)); --tone: var(--line-strong); --tone-ink: var(--ink-2); --tone-wash: var(--paper-2); --danger: light-dark(oklch(0.5 0.17 28), oklch(0.78 0.12 30)); --shadow: light-dark(oklch(0.4 0.04 60 / 0.14), oklch(0 0 0 / 0.5)); --shadow-card: 0 1px 2px light-dark(oklch(0.4 0.04 60 / 0.06), oklch(0 0 0 / 0.3)), 0 6px 16px -8px light-dark(oklch(0.4 0.04 60 / 0.16), oklch(0 0 0 / 0.5)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --font: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); --font-display: var(--strata-font-display, 'Source Serif 4 Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif); --target: 40px; --radius: 16px; --card-pad: 16px; --card-text: 0.875rem; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink); font-family: var(--font); font-size: 1rem; line-height: 1.45; accent-color: var(--accent); } .ds-strata [data-tone='positive'] { --tone: var(--positive); --tone-ink: var(--positive-ink); --tone-wash: var(--positive-wash); } .ds-strata [data-tone='mixed'] { --tone: var(--mixed); --tone-ink: var(--mixed-ink); --tone-wash: var(--mixed-wash); } .ds-strata [data-tone='negative'] { --tone: var(--negative); --tone-ink: var(--negative-ink); --tone-wash: var(--negative-wash); } .ds-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--target); padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; font-size: 0.875rem; font-weight: 540; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color 120ms ease-out, border-color 120ms ease-out, scale 120ms ease-out; } .ds-button:hover { border-color: var(--line-strong); background: var(--paper-2); } .ds-button:active { scale: 0.97; } .ds-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .ds-button-primary, .ds-button-primary:hover { border-color: var(--accent); background: var(--accent); color: var(--on-accent); } .ds-button-primary:hover { background: color-mix(in oklab, var(--accent) 90%, var(--ink)); }"
     },
     {
       "name": "Segmented Control",
       "kind": "nav",
       "refersTo": "segmented",
-      "description": "Range and level pickers. Checked is ink on paper; the level Auto has reached carries an accent-ink underline.",
+      "description": "Range and level pickers. Checked is orange; the level Auto has reached is card white with an orange-line edge.",
       "html": "<div class=\"ds-strata\"><div class=\"ds-segmented\" role=\"radiogroup\" aria-label=\"Level\"><span class=\"ds-segment\" data-checked tabindex=\"0\">Auto</span><span class=\"ds-segment\" data-current tabindex=\"0\">Month</span><span class=\"ds-segment\" tabindex=\"0\">Quarter</span><span class=\"ds-segment\" tabindex=\"0\">Half-year</span><span class=\"ds-segment\" tabindex=\"0\">Year</span></div></div>",
-      "css": ".ds-strata { color-scheme: light dark; --paper: var(--strata-paper, light-dark(oklch(0.995 0.002 85), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.965 0.006 80), oklch(0.155 0.008 62))); --surface: var(--strata-surface, light-dark(oklch(1 0 0), oklch(0.245 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.895 0.008 80), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.6 0.012 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.21 0.014 60), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.012 60), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.01 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.72 0.18 50), oklch(0.75 0.165 54))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.15 42), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, oklch(0.2 0.03 50)); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.95 0.045 68), oklch(0.31 0.055 56))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.8 0.11 60), oklch(0.5 0.1 54))); --shadow: light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --grad-stretch: 80%; --target: 36px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); font-size: 1rem; line-height: 1.45; } .ds-segmented { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); } .ds-segment { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: var(--target); min-height: calc(var(--target) - 6px); padding: 0 12px; border-radius: 7px; color: var(--ink-2); font-size: 0.875rem; font-weight: 540; white-space: nowrap; cursor: pointer; transition: background-color 140ms ease-out, color 140ms ease-out; } .ds-segment:hover:not([data-checked]) { color: var(--ink); background: color-mix(in oklab, var(--ink) 7%, transparent); } .ds-segment[data-checked] { background: var(--ink); color: var(--paper); } .ds-segment[data-current] { color: var(--ink); } .ds-segment[data-current]::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 3px; height: 2px; border-radius: 1px; background: var(--accent-ink); } .ds-segment:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }"
+      "css": ".ds-strata { color-scheme: light; --paper: var(--strata-paper, light-dark(oklch(0.982 0.008 78), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.955 0.012 76), oklch(0.27 0.01 62))); --surface: var(--strata-surface, light-dark(oklch(0.998 0.003 85), oklch(0.235 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.905 0.012 76), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.62 0.014 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.2 0.014 55), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.014 58), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.012 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.58 0.172 40), oklch(0.74 0.16 52))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.155 40), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, light-dark(oklch(0.995 0.005 80), oklch(0.2 0.03 50))); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.968 0.024 62), oklch(0.285 0.04 55))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.83 0.095 55), oklch(0.5 0.1 54))); --positive: var(--strata-positive, light-dark(oklch(0.64 0.165 148), oklch(0.76 0.16 150))); --mixed: var(--strata-mixed, light-dark(oklch(0.77 0.15 80), oklch(0.83 0.135 85))); --negative: var(--strata-negative, light-dark(oklch(0.61 0.2 24), oklch(0.71 0.165 24))); --positive-ink: light-dark(oklch(from var(--positive) 0.43 min(c, 0.13) h), oklch(from var(--positive) 0.87 calc(c * 0.6) h)); --mixed-ink: light-dark(oklch(from var(--mixed) 0.43 min(c, 0.13) h), oklch(from var(--mixed) 0.87 calc(c * 0.6) h)); --negative-ink: light-dark(oklch(from var(--negative) 0.43 min(c, 0.13) h), oklch(from var(--negative) 0.87 calc(c * 0.6) h)); --positive-wash: light-dark(oklch(from var(--positive) 0.955 0.035 h), oklch(from var(--positive) 0.31 0.05 h)); --mixed-wash: light-dark(oklch(from var(--mixed) 0.955 0.035 h), oklch(from var(--mixed) 0.31 0.05 h)); --negative-wash: light-dark(oklch(from var(--negative) 0.955 0.035 h), oklch(from var(--negative) 0.31 0.05 h)); --tone: var(--line-strong); --tone-ink: var(--ink-2); --tone-wash: var(--paper-2); --danger: light-dark(oklch(0.5 0.17 28), oklch(0.78 0.12 30)); --shadow: light-dark(oklch(0.4 0.04 60 / 0.14), oklch(0 0 0 / 0.5)); --shadow-card: 0 1px 2px light-dark(oklch(0.4 0.04 60 / 0.06), oklch(0 0 0 / 0.3)), 0 6px 16px -8px light-dark(oklch(0.4 0.04 60 / 0.16), oklch(0 0 0 / 0.5)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --font: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); --font-display: var(--strata-font-display, 'Source Serif 4 Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif); --target: 40px; --radius: 16px; --card-pad: 16px; --card-text: 0.875rem; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink); font-family: var(--font); font-size: 1rem; line-height: 1.45; accent-color: var(--accent); } .ds-strata [data-tone='positive'] { --tone: var(--positive); --tone-ink: var(--positive-ink); --tone-wash: var(--positive-wash); } .ds-strata [data-tone='mixed'] { --tone: var(--mixed); --tone-ink: var(--mixed-ink); --tone-wash: var(--mixed-wash); } .ds-strata [data-tone='negative'] { --tone: var(--negative); --tone-ink: var(--negative-ink); --tone-wash: var(--negative-wash); } .ds-segmented { display: inline-flex; padding: 3px; border-radius: 11px; background: var(--paper-2); } .ds-segment { display: inline-flex; align-items: center; justify-content: center; min-width: var(--target); min-height: calc(var(--target) - 6px); padding: 0 12px; border-radius: 8px; color: var(--ink-2); font-size: 0.875rem; font-weight: 540; white-space: nowrap; cursor: pointer; transition: background-color 140ms ease-out, color 140ms ease-out; } .ds-segment:hover:not([data-checked]) { color: var(--ink); background: color-mix(in oklab, var(--ink) 7%, transparent); } .ds-segment[data-checked] { background: var(--accent); color: var(--on-accent); font-weight: 620; } .ds-segment[data-current] { color: var(--accent-ink); background: var(--surface); box-shadow: inset 0 0 0 1px var(--accent-line); } .ds-segment:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }"
     },
     {
-      "name": "Status Chips",
+      "name": "Zoom Slider",
+      "kind": "input",
+      "description": "A native range input between two icon buttons; the track is orange up to the value.",
+      "html": "<div class=\"ds-strata\"><div class=\"ds-zoom\" role=\"group\" aria-label=\"Zoom\"><button class=\"ds-icon-button\" aria-label=\"Zoom out\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.25 8h9.5\"/></svg></button><input class=\"ds-slider\" type=\"range\" min=\"0\" max=\"6\" step=\"1\" value=\"4\" aria-label=\"Zoom level\" style=\"--fill:0.6667\"><button class=\"ds-icon-button\" aria-label=\"Zoom in\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 3.25v9.5M3.25 8h9.5\"/></svg></button></div></div>",
+      "css": ".ds-strata { color-scheme: light; --paper: var(--strata-paper, light-dark(oklch(0.982 0.008 78), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.955 0.012 76), oklch(0.27 0.01 62))); --surface: var(--strata-surface, light-dark(oklch(0.998 0.003 85), oklch(0.235 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.905 0.012 76), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.62 0.014 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.2 0.014 55), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.014 58), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.012 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.58 0.172 40), oklch(0.74 0.16 52))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.155 40), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, light-dark(oklch(0.995 0.005 80), oklch(0.2 0.03 50))); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.968 0.024 62), oklch(0.285 0.04 55))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.83 0.095 55), oklch(0.5 0.1 54))); --positive: var(--strata-positive, light-dark(oklch(0.64 0.165 148), oklch(0.76 0.16 150))); --mixed: var(--strata-mixed, light-dark(oklch(0.77 0.15 80), oklch(0.83 0.135 85))); --negative: var(--strata-negative, light-dark(oklch(0.61 0.2 24), oklch(0.71 0.165 24))); --positive-ink: light-dark(oklch(from var(--positive) 0.43 min(c, 0.13) h), oklch(from var(--positive) 0.87 calc(c * 0.6) h)); --mixed-ink: light-dark(oklch(from var(--mixed) 0.43 min(c, 0.13) h), oklch(from var(--mixed) 0.87 calc(c * 0.6) h)); --negative-ink: light-dark(oklch(from var(--negative) 0.43 min(c, 0.13) h), oklch(from var(--negative) 0.87 calc(c * 0.6) h)); --positive-wash: light-dark(oklch(from var(--positive) 0.955 0.035 h), oklch(from var(--positive) 0.31 0.05 h)); --mixed-wash: light-dark(oklch(from var(--mixed) 0.955 0.035 h), oklch(from var(--mixed) 0.31 0.05 h)); --negative-wash: light-dark(oklch(from var(--negative) 0.955 0.035 h), oklch(from var(--negative) 0.31 0.05 h)); --tone: var(--line-strong); --tone-ink: var(--ink-2); --tone-wash: var(--paper-2); --danger: light-dark(oklch(0.5 0.17 28), oklch(0.78 0.12 30)); --shadow: light-dark(oklch(0.4 0.04 60 / 0.14), oklch(0 0 0 / 0.5)); --shadow-card: 0 1px 2px light-dark(oklch(0.4 0.04 60 / 0.06), oklch(0 0 0 / 0.3)), 0 6px 16px -8px light-dark(oklch(0.4 0.04 60 / 0.16), oklch(0 0 0 / 0.5)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --font: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); --font-display: var(--strata-font-display, 'Source Serif 4 Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif); --target: 40px; --radius: 16px; --card-pad: 16px; --card-text: 0.875rem; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink); font-family: var(--font); font-size: 1rem; line-height: 1.45; accent-color: var(--accent); } .ds-strata [data-tone='positive'] { --tone: var(--positive); --tone-ink: var(--positive-ink); --tone-wash: var(--positive-wash); } .ds-strata [data-tone='mixed'] { --tone: var(--mixed); --tone-ink: var(--mixed-ink); --tone-wash: var(--mixed-wash); } .ds-strata [data-tone='negative'] { --tone: var(--negative); --tone-ink: var(--negative-ink); --tone-wash: var(--negative-wash); } .ds-zoom { display: inline-flex; align-items: center; } .ds-icon-button { display: inline-flex; align-items: center; justify-content: center; width: var(--target); height: var(--target); padding: 0; border: 0; border-radius: 10px; background: none; color: var(--ink-2); cursor: pointer; transition: background-color 120ms ease-out, color 120ms ease-out, scale 120ms ease-out; } .ds-icon-button:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); color: var(--ink); } .ds-icon-button:active { scale: 0.97; } .ds-icon-button:focus-visible, .ds-slider:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .ds-slider { width: 112px; height: var(--target); margin: 0 2px; appearance: none; background: none; cursor: pointer; } .ds-slider::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) calc(var(--fill, 0) * 100%), var(--line) 0); } .ds-slider::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -7px; appearance: none; border: 2px solid var(--accent); border-radius: 50%; background: var(--surface); box-shadow: 0 1px 3px var(--shadow); transition: scale 120ms ease-out; } .ds-slider:active::-webkit-slider-thumb { scale: 1.12; } .ds-slider::-moz-range-track { height: 4px; border-radius: 2px; background: var(--line); } .ds-slider::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); } .ds-slider::-moz-range-thumb { width: 14px; height: 14px; border: 2px solid var(--accent); border-radius: 50%; background: var(--surface); box-shadow: 0 1px 3px var(--shadow); }"
+    },
+    {
+      "name": "Tone Pills",
       "kind": "chip",
-      "refersTo": "chip",
-      "description": "A fact about the period beside its dates: in progress (wash) or a quiet neutral note. Not interactive.",
-      "html": "<div class=\"ds-strata\"><span class=\"ds-chip\">In progress, through 6 Dec 2026</span><span class=\"ds-chip\" data-quiet>Nothing recorded</span></div>",
-      "css": ".ds-strata { color-scheme: light dark; --paper: var(--strata-paper, light-dark(oklch(0.995 0.002 85), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.965 0.006 80), oklch(0.155 0.008 62))); --surface: var(--strata-surface, light-dark(oklch(1 0 0), oklch(0.245 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.895 0.008 80), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.6 0.012 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.21 0.014 60), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.012 60), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.01 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.72 0.18 50), oklch(0.75 0.165 54))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.15 42), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, oklch(0.2 0.03 50)); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.95 0.045 68), oklch(0.31 0.055 56))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.8 0.11 60), oklch(0.5 0.1 54))); --shadow: light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --grad-stretch: 80%; --target: 36px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); font-size: 1rem; line-height: 1.45; } .ds-chip { padding: 2px 9px; border-radius: 999px; background: var(--accent-wash); color: var(--accent-ink); font-size: 0.8125rem; font-weight: 560; } .ds-chip[data-quiet] { background: var(--paper-2); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }"
+      "refersTo": "tone-pill-positive",
+      "description": "Sentiment in colour, word and figure: a dot of the sentiment colour, its name, its signed score. Not interactive.",
+      "html": "<div class=\"ds-strata\"><p class=\"ds-tone\" data-tone=\"positive\"><span class=\"ds-tone-dot\"></span><span>Positive</span><span class=\"ds-tone-score\">+0.32</span></p><p class=\"ds-tone\" data-tone=\"mixed\"><span class=\"ds-tone-dot\"></span><span>Mixed</span><span class=\"ds-tone-score\">−0.01</span></p><p class=\"ds-tone\" data-tone=\"negative\"><span class=\"ds-tone-dot\"></span><span>Negative</span><span class=\"ds-tone-score\">−0.24</span></p></div>",
+      "css": ".ds-strata { color-scheme: light; --paper: var(--strata-paper, light-dark(oklch(0.982 0.008 78), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.955 0.012 76), oklch(0.27 0.01 62))); --surface: var(--strata-surface, light-dark(oklch(0.998 0.003 85), oklch(0.235 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.905 0.012 76), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.62 0.014 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.2 0.014 55), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.014 58), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.012 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.58 0.172 40), oklch(0.74 0.16 52))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.155 40), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, light-dark(oklch(0.995 0.005 80), oklch(0.2 0.03 50))); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.968 0.024 62), oklch(0.285 0.04 55))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.83 0.095 55), oklch(0.5 0.1 54))); --positive: var(--strata-positive, light-dark(oklch(0.64 0.165 148), oklch(0.76 0.16 150))); --mixed: var(--strata-mixed, light-dark(oklch(0.77 0.15 80), oklch(0.83 0.135 85))); --negative: var(--strata-negative, light-dark(oklch(0.61 0.2 24), oklch(0.71 0.165 24))); --positive-ink: light-dark(oklch(from var(--positive) 0.43 min(c, 0.13) h), oklch(from var(--positive) 0.87 calc(c * 0.6) h)); --mixed-ink: light-dark(oklch(from var(--mixed) 0.43 min(c, 0.13) h), oklch(from var(--mixed) 0.87 calc(c * 0.6) h)); --negative-ink: light-dark(oklch(from var(--negative) 0.43 min(c, 0.13) h), oklch(from var(--negative) 0.87 calc(c * 0.6) h)); --positive-wash: light-dark(oklch(from var(--positive) 0.955 0.035 h), oklch(from var(--positive) 0.31 0.05 h)); --mixed-wash: light-dark(oklch(from var(--mixed) 0.955 0.035 h), oklch(from var(--mixed) 0.31 0.05 h)); --negative-wash: light-dark(oklch(from var(--negative) 0.955 0.035 h), oklch(from var(--negative) 0.31 0.05 h)); --tone: var(--line-strong); --tone-ink: var(--ink-2); --tone-wash: var(--paper-2); --danger: light-dark(oklch(0.5 0.17 28), oklch(0.78 0.12 30)); --shadow: light-dark(oklch(0.4 0.04 60 / 0.14), oklch(0 0 0 / 0.5)); --shadow-card: 0 1px 2px light-dark(oklch(0.4 0.04 60 / 0.06), oklch(0 0 0 / 0.3)), 0 6px 16px -8px light-dark(oklch(0.4 0.04 60 / 0.16), oklch(0 0 0 / 0.5)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --font: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); --font-display: var(--strata-font-display, 'Source Serif 4 Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif); --target: 40px; --radius: 16px; --card-pad: 16px; --card-text: 0.875rem; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink); font-family: var(--font); font-size: 1rem; line-height: 1.45; accent-color: var(--accent); } .ds-strata [data-tone='positive'] { --tone: var(--positive); --tone-ink: var(--positive-ink); --tone-wash: var(--positive-wash); } .ds-strata [data-tone='mixed'] { --tone: var(--mixed); --tone-ink: var(--mixed-ink); --tone-wash: var(--mixed-wash); } .ds-strata [data-tone='negative'] { --tone: var(--negative); --tone-ink: var(--negative-ink); --tone-wash: var(--negative-wash); } .ds-tone { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 3px 10px 3px 8px; border-radius: 999px; background: var(--tone-wash); color: var(--tone-ink); font-size: 0.8125rem; font-weight: 620; line-height: 1.4; white-space: nowrap; } .ds-tone-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tone); } .ds-tone-score { font-weight: 500; font-variant-numeric: tabular-nums; } "
     },
     {
-      "name": "Rail Row",
-      "kind": "custom",
-      "refersTo": "rail-block",
-      "description": "One level of the rail at full weight: resting blocks, a major graduation, a lineage block, and the selected period with its hatched unfinished part and the today marker.",
-      "html": "<div class=\"ds-strata\"><div class=\"ds-rail\"><button class=\"ds-block\" style=\"--volume:0.8\"><span class=\"ds-block-label\">Sep</span><span class=\"ds-block-volume\"></span></button><button class=\"ds-block\" data-major style=\"--volume:0.95\"><span class=\"ds-block-label\">Oct</span><span class=\"ds-block-volume\"></span></button><button class=\"ds-block\" data-state=\"lineage\" style=\"--volume:0.7\"><span class=\"ds-block-label\">Nov</span><span class=\"ds-block-volume\"></span></button><button class=\"ds-block\" data-state=\"selected\" data-partial style=\"--volume:0.3;--done:0.2\"><span class=\"ds-block-label\">Dec</span><span class=\"ds-block-volume\"></span></button><span class=\"ds-today\"><span>Today</span></span></div></div>",
-      "css": ".ds-strata { color-scheme: light dark; --paper: var(--strata-paper, light-dark(oklch(0.995 0.002 85), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.965 0.006 80), oklch(0.155 0.008 62))); --surface: var(--strata-surface, light-dark(oklch(1 0 0), oklch(0.245 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.895 0.008 80), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.6 0.012 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.21 0.014 60), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.012 60), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.01 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.72 0.18 50), oklch(0.75 0.165 54))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.15 42), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, oklch(0.2 0.03 50)); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.95 0.045 68), oklch(0.31 0.055 56))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.8 0.11 60), oklch(0.5 0.1 54))); --shadow: light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --grad-stretch: 80%; --target: 36px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); font-size: 1rem; line-height: 1.45; } .ds-rail { position: relative; display: flex; width: 420px; height: 58px; margin-top: 18px; } .ds-block { position: relative; flex: 1 1 0; display: flex; align-items: center; padding: 0 10px; overflow: hidden; border: 0; border-radius: 0; --block-fill: var(--surface); --block-start: var(--line); background-color: var(--block-fill); color: var(--ink); font: inherit; font-size: 0.875rem; font-weight: 660; font-stretch: var(--grad-stretch); font-variant-numeric: tabular-nums; line-height: 1; text-align: start; white-space: nowrap; cursor: pointer; box-shadow: inset 1px 0 0 var(--block-start), inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line); } .ds-block:first-child { border-radius: 5px 0 0 5px; } .ds-block[data-major] { --block-start: var(--line-strong); } .ds-block:hover { box-shadow: inset 0 0 0 1px var(--line-strong); } .ds-block:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; } .ds-block[data-state='lineage'] { --block-fill: var(--accent-wash); box-shadow: inset 0 0 0 1px var(--accent-line); } .ds-block[data-state='selected'] { --block-fill: var(--accent); color: var(--on-accent); font-weight: 700; border-radius: 0 5px 5px 0; box-shadow: inset 0 0 0 1.5px var(--accent-ink); } .ds-block-label { position: relative; z-index: 3; margin: -3px -4px; padding: 3px 4px; border-radius: 3px; background-color: var(--block-fill); } .ds-block-volume { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: currentColor; opacity: 0.34; scale: var(--volume, 0) 1; transform-origin: 0 50%; } .ds-block[data-partial]::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; left: calc(var(--done) * 100%); background: repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in oklab, currentColor 20%, transparent) 4px 5px); pointer-events: none; } .ds-today { position: absolute; top: -2px; bottom: -2px; left: 80%; z-index: 2; width: 0; border-left: 1.5px solid var(--accent-ink); pointer-events: none; } .ds-today span { position: absolute; bottom: 100%; right: -1.5px; padding: 0 5px; border-radius: 3px 3px 0 3px; background: var(--accent-ink); color: var(--paper); font-size: 0.6875rem; font-weight: 660; font-stretch: var(--grad-stretch); line-height: 15px; white-space: nowrap; }"
+      "name": "Badges and Theme Chips",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "The in-progress badge, the quiet clipped-period badge, and theme chips in the wash and ink of their sentiment.",
+      "html": "<div class=\"ds-strata\"><span class=\"ds-badge\">In progress</span><span class=\"ds-badge\" data-quiet>2 of 3 months</span><ul class=\"ds-chips\" data-tone=\"positive\"><li>Dosing interval</li><li>Access and coverage</li></ul></div>",
+      "css": ".ds-strata { color-scheme: light; --paper: var(--strata-paper, light-dark(oklch(0.982 0.008 78), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.955 0.012 76), oklch(0.27 0.01 62))); --surface: var(--strata-surface, light-dark(oklch(0.998 0.003 85), oklch(0.235 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.905 0.012 76), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.62 0.014 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.2 0.014 55), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.014 58), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.012 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.58 0.172 40), oklch(0.74 0.16 52))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.155 40), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, light-dark(oklch(0.995 0.005 80), oklch(0.2 0.03 50))); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.968 0.024 62), oklch(0.285 0.04 55))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.83 0.095 55), oklch(0.5 0.1 54))); --positive: var(--strata-positive, light-dark(oklch(0.64 0.165 148), oklch(0.76 0.16 150))); --mixed: var(--strata-mixed, light-dark(oklch(0.77 0.15 80), oklch(0.83 0.135 85))); --negative: var(--strata-negative, light-dark(oklch(0.61 0.2 24), oklch(0.71 0.165 24))); --positive-ink: light-dark(oklch(from var(--positive) 0.43 min(c, 0.13) h), oklch(from var(--positive) 0.87 calc(c * 0.6) h)); --mixed-ink: light-dark(oklch(from var(--mixed) 0.43 min(c, 0.13) h), oklch(from var(--mixed) 0.87 calc(c * 0.6) h)); --negative-ink: light-dark(oklch(from var(--negative) 0.43 min(c, 0.13) h), oklch(from var(--negative) 0.87 calc(c * 0.6) h)); --positive-wash: light-dark(oklch(from var(--positive) 0.955 0.035 h), oklch(from var(--positive) 0.31 0.05 h)); --mixed-wash: light-dark(oklch(from var(--mixed) 0.955 0.035 h), oklch(from var(--mixed) 0.31 0.05 h)); --negative-wash: light-dark(oklch(from var(--negative) 0.955 0.035 h), oklch(from var(--negative) 0.31 0.05 h)); --tone: var(--line-strong); --tone-ink: var(--ink-2); --tone-wash: var(--paper-2); --danger: light-dark(oklch(0.5 0.17 28), oklch(0.78 0.12 30)); --shadow: light-dark(oklch(0.4 0.04 60 / 0.14), oklch(0 0 0 / 0.5)); --shadow-card: 0 1px 2px light-dark(oklch(0.4 0.04 60 / 0.06), oklch(0 0 0 / 0.3)), 0 6px 16px -8px light-dark(oklch(0.4 0.04 60 / 0.16), oklch(0 0 0 / 0.5)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --font: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); --font-display: var(--strata-font-display, 'Source Serif 4 Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif); --target: 40px; --radius: 16px; --card-pad: 16px; --card-text: 0.875rem; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink); font-family: var(--font); font-size: 1rem; line-height: 1.45; accent-color: var(--accent); } .ds-strata [data-tone='positive'] { --tone: var(--positive); --tone-ink: var(--positive-ink); --tone-wash: var(--positive-wash); } .ds-strata [data-tone='mixed'] { --tone: var(--mixed); --tone-ink: var(--mixed-ink); --tone-wash: var(--mixed-wash); } .ds-strata [data-tone='negative'] { --tone: var(--negative); --tone-ink: var(--negative-ink); --tone-wash: var(--negative-wash); } .ds-badge { padding: 2px 8px; border-radius: 999px; background: var(--accent-wash); color: var(--accent-ink); font-size: 0.6875rem; font-weight: 620; line-height: 1.5; white-space: nowrap; } .ds-badge[data-quiet] { background: var(--paper-2); color: var(--ink-2); } .ds-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; } .ds-chips li { padding: 2px 9px; border-radius: 999px; background: var(--tone-wash); color: var(--tone-ink); font-size: 0.75rem; font-weight: 540; line-height: 1.6; white-space: nowrap; }"
     },
     {
-      "name": "Share Bars",
-      "kind": "custom",
-      "description": "Themes by share: a label, a tabular value and a 3px bar. Only the lead bar takes the accent ink.",
-      "html": "<div class=\"ds-strata\"><ul class=\"ds-bars\"><li><span class=\"ds-bar-label\">Dosing interval</span><span class=\"ds-bar-value\">24%</span><span class=\"ds-bar\" style=\"--share:24%\"></span></li><li><span class=\"ds-bar-label\">Access and coverage</span><span class=\"ds-bar-value\">24%</span><span class=\"ds-bar\" style=\"--share:24%\"></span></li><li><span class=\"ds-bar-label\">Real-world evidence</span><span class=\"ds-bar-value\">21%</span><span class=\"ds-bar\" style=\"--share:21%\"></span></li></ul></div>",
-      "css": ".ds-strata { color-scheme: light dark; --paper: var(--strata-paper, light-dark(oklch(0.995 0.002 85), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.965 0.006 80), oklch(0.155 0.008 62))); --surface: var(--strata-surface, light-dark(oklch(1 0 0), oklch(0.245 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.895 0.008 80), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.6 0.012 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.21 0.014 60), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.012 60), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.01 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.72 0.18 50), oklch(0.75 0.165 54))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.15 42), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, oklch(0.2 0.03 50)); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.95 0.045 68), oklch(0.31 0.055 56))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.8 0.11 60), oklch(0.5 0.1 54))); --shadow: light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --grad-stretch: 80%; --target: 36px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); font-size: 1rem; line-height: 1.45; } .ds-bars { display: grid; gap: 11px; width: 260px; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; } .ds-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 5px 10px; } .ds-bar-label { font-weight: 540; } .ds-bar-value { font-variant-numeric: tabular-nums; color: var(--ink-2); } .ds-bar { grid-column: 1 / -1; height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--line-strong) var(--share), var(--line) 0); } .ds-bars li:first-child .ds-bar { background: linear-gradient(to right, var(--accent-ink) var(--share), var(--line) 0); }"
+      "name": "Period Card",
+      "kind": "card",
+      "refersTo": "period-card",
+      "description": "A period as a card: serif title, tone pill, headline, excerpt, distribution bar with its key, and the sparkline along the bottom edge. The second card is selected and in progress.",
+      "html": "<div class=\"ds-strata\"><article class=\"ds-card\" data-tone=\"mixed\" tabindex=\"0\"><header class=\"ds-card-head\"><h3 class=\"ds-card-title\">Sep 2026</h3></header><p class=\"ds-tone\" data-tone=\"mixed\"><span class=\"ds-tone-dot\"></span><span>Mixed</span><span class=\"ds-tone-score\">−0.01</span></p><p class=\"ds-card-headline\">Two formulary committees schedule reviews</p><p class=\"ds-card-text\">Field teams logged 173 interactions with 80 HCPs across 26 institutions, up 5% on the previous month.</p><div class=\"ds-dist\"><div class=\"ds-dist-bar\"><span style=\"flex-grow:35;background:var(--positive)\"></span><span style=\"flex-grow:29;background:var(--mixed)\"></span><span style=\"flex-grow:36;background:var(--negative)\"></span></div><ul class=\"ds-dist-key\"><li><span class=\"ds-swatch\" style=\"background:var(--positive)\"></span><span class=\"ds-dist-share\">35%</span><span class=\"ds-dist-label\">Positive</span></li><li><span class=\"ds-swatch\" style=\"background:var(--mixed)\"></span><span class=\"ds-dist-share\">29%</span><span class=\"ds-dist-label\">Mixed</span></li><li><span class=\"ds-swatch\" style=\"background:var(--negative)\"></span><span class=\"ds-dist-share\">36%</span><span class=\"ds-dist-label\">Negative</span></li></ul></div><svg class=\"ds-spark\" viewBox=\"0 0 100 32\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><defs><linearGradient id=\"ds-spark-mixed\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"var(--tone)\" stop-opacity=\"0.34\"/><stop offset=\"1\" stop-color=\"var(--tone)\" stop-opacity=\"0\"/></linearGradient></defs><path d=\"M0 12 C10 8 18 15 28 13 C40 10 50 16 62 12 C74 8 86 15 100 11 L100 32 L0 32 Z\" fill=\"url(#ds-spark-mixed)\"/><path class=\"ds-spark-line\" d=\"M0 12 C10 8 18 15 28 13 C40 10 50 16 62 12 C74 8 86 15 100 11\"/></svg></article><article class=\"ds-card\" data-tone=\"positive\" data-selected tabindex=\"0\"><header class=\"ds-card-head\"><h3 class=\"ds-card-title\">Dec 2026</h3><span class=\"ds-badge\">In progress</span></header><p class=\"ds-tone\" data-tone=\"positive\"><span class=\"ds-tone-dot\"></span><span>Positive</span><span class=\"ds-tone-score\">+0.32</span></p><p class=\"ds-card-headline\">A steady month, led by dosing interval at 24%</p><p class=\"ds-card-text\">Field teams logged 30 interactions with 24 HCPs across 12 institutions, down 9% on the previous month.</p><div class=\"ds-dist\"><div class=\"ds-dist-bar\"><span style=\"flex-grow:53;background:var(--positive)\"></span><span style=\"flex-grow:26;background:var(--mixed)\"></span><span style=\"flex-grow:21;background:var(--negative)\"></span></div><ul class=\"ds-dist-key\"><li><span class=\"ds-swatch\" style=\"background:var(--positive)\"></span><span class=\"ds-dist-share\">53%</span><span class=\"ds-dist-label\">Positive</span></li><li><span class=\"ds-swatch\" style=\"background:var(--mixed)\"></span><span class=\"ds-dist-share\">26%</span><span class=\"ds-dist-label\">Mixed</span></li><li><span class=\"ds-swatch\" style=\"background:var(--negative)\"></span><span class=\"ds-dist-share\">21%</span><span class=\"ds-dist-label\">Negative</span></li></ul></div><svg class=\"ds-spark\" viewBox=\"0 0 100 32\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><defs><linearGradient id=\"ds-spark-positive\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"var(--tone)\" stop-opacity=\"0.34\"/><stop offset=\"1\" stop-color=\"var(--tone)\" stop-opacity=\"0\"/></linearGradient></defs><path d=\"M0 13 C14 12 26 13 40 12 C54 11 68 10 82 12 C90 13 96 12 100 12 L100 32 L0 32 Z\" fill=\"url(#ds-spark-positive)\"/><path class=\"ds-spark-line\" d=\"M0 13 C14 12 26 13 40 12 C54 11 68 10 82 12 C90 13 96 12 100 12\"/></svg></article></div>",
+      "css": ".ds-strata { color-scheme: light; --paper: var(--strata-paper, light-dark(oklch(0.982 0.008 78), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.955 0.012 76), oklch(0.27 0.01 62))); --surface: var(--strata-surface, light-dark(oklch(0.998 0.003 85), oklch(0.235 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.905 0.012 76), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.62 0.014 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.2 0.014 55), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.014 58), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.012 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.58 0.172 40), oklch(0.74 0.16 52))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.155 40), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, light-dark(oklch(0.995 0.005 80), oklch(0.2 0.03 50))); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.968 0.024 62), oklch(0.285 0.04 55))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.83 0.095 55), oklch(0.5 0.1 54))); --positive: var(--strata-positive, light-dark(oklch(0.64 0.165 148), oklch(0.76 0.16 150))); --mixed: var(--strata-mixed, light-dark(oklch(0.77 0.15 80), oklch(0.83 0.135 85))); --negative: var(--strata-negative, light-dark(oklch(0.61 0.2 24), oklch(0.71 0.165 24))); --positive-ink: light-dark(oklch(from var(--positive) 0.43 min(c, 0.13) h), oklch(from var(--positive) 0.87 calc(c * 0.6) h)); --mixed-ink: light-dark(oklch(from var(--mixed) 0.43 min(c, 0.13) h), oklch(from var(--mixed) 0.87 calc(c * 0.6) h)); --negative-ink: light-dark(oklch(from var(--negative) 0.43 min(c, 0.13) h), oklch(from var(--negative) 0.87 calc(c * 0.6) h)); --positive-wash: light-dark(oklch(from var(--positive) 0.955 0.035 h), oklch(from var(--positive) 0.31 0.05 h)); --mixed-wash: light-dark(oklch(from var(--mixed) 0.955 0.035 h), oklch(from var(--mixed) 0.31 0.05 h)); --negative-wash: light-dark(oklch(from var(--negative) 0.955 0.035 h), oklch(from var(--negative) 0.31 0.05 h)); --tone: var(--line-strong); --tone-ink: var(--ink-2); --tone-wash: var(--paper-2); --danger: light-dark(oklch(0.5 0.17 28), oklch(0.78 0.12 30)); --shadow: light-dark(oklch(0.4 0.04 60 / 0.14), oklch(0 0 0 / 0.5)); --shadow-card: 0 1px 2px light-dark(oklch(0.4 0.04 60 / 0.06), oklch(0 0 0 / 0.3)), 0 6px 16px -8px light-dark(oklch(0.4 0.04 60 / 0.16), oklch(0 0 0 / 0.5)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --font: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); --font-display: var(--strata-font-display, 'Source Serif 4 Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif); --target: 40px; --radius: 16px; --card-pad: 16px; --card-text: 0.875rem; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink); font-family: var(--font); font-size: 1rem; line-height: 1.45; accent-color: var(--accent); } .ds-strata [data-tone='positive'] { --tone: var(--positive); --tone-ink: var(--positive-ink); --tone-wash: var(--positive-wash); } .ds-strata [data-tone='mixed'] { --tone: var(--mixed); --tone-ink: var(--mixed-ink); --tone-wash: var(--mixed-wash); } .ds-strata [data-tone='negative'] { --tone: var(--negative); --tone-ink: var(--negative-ink); --tone-wash: var(--negative-wash); } .ds-tone { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 3px 10px 3px 8px; border-radius: 999px; background: var(--tone-wash); color: var(--tone-ink); font-size: 0.8125rem; font-weight: 620; line-height: 1.4; white-space: nowrap; } .ds-tone-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tone); } .ds-tone-score { font-weight: 500; font-variant-numeric: tabular-nums; } .ds-strata { align-items: stretch; gap: 14px; } .ds-card { position: relative; display: flex; flex-direction: column; gap: 10px; width: 280px; padding: var(--card-pad) var(--card-pad) 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-card); font-size: var(--card-text); cursor: pointer; transition: border-color 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out; } .ds-card:hover:not([data-selected]) { border-color: var(--line-strong); } .ds-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .ds-card[data-selected] { border-color: var(--accent); background: color-mix(in oklab, var(--accent-wash) 55%, var(--surface)); box-shadow: 0 0 0 1px var(--accent), var(--shadow-card); } .ds-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; } .ds-card-title { margin: 0; font-family: var(--font-display); font-size: 1.3125rem; font-weight: 620; line-height: 1.25; letter-spacing: -0.01em; } .ds-badge { padding: 2px 8px; border-radius: 999px; background: var(--accent-wash); color: var(--accent-ink); font-size: 0.6875rem; font-weight: 620; line-height: 1.5; white-space: nowrap; } .ds-tone { align-self: flex-start; } .ds-card-headline { margin: 0; font-size: 0.9375rem; font-weight: 640; line-height: 1.3; text-wrap: balance; } .ds-card-text { margin: 0; color: var(--ink-2); line-height: 1.5; text-wrap: pretty; } .ds-dist { display: grid; gap: 7px; } .ds-dist-bar { display: flex; gap: 2px; height: 8px; overflow: hidden; border-radius: 4px; } .ds-dist-bar span { flex: 0 1 0; min-width: 3px; } .ds-dist-key { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 8px; margin: 0; padding: 0; list-style: none; font-size: 0.6875rem; color: var(--ink-2); } .ds-dist-key li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 5px; line-height: 1.35; } .ds-swatch { width: 8px; height: 8px; border-radius: 2px; } .ds-dist-share { grid-area: 1 / 2; font-size: 0.8125rem; font-weight: 640; color: var(--ink); font-variant-numeric: tabular-nums; } .ds-dist-label { grid-area: 2 / 1 / auto / span 2; } .ds-spark { display: block; width: calc(100% + 2 * var(--card-pad)); height: 38px; margin: 0 calc(-1 * var(--card-pad)); } .ds-spark-line { fill: none; stroke: var(--tone); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }"
+    },
+    {
+      "name": "Timeline",
+      "kind": "nav",
+      "refersTo": "timeline-window",
+      "description": "One dot per period on a hairline, with the orange window over the periods on screen and a solid orange grip at each edge. Dots are neutral or orange, never a sentiment colour.",
+      "html": "<div class=\"ds-strata\"><div class=\"ds-timeline\"><span class=\"ds-timeline-line\"></span><span class=\"ds-window\"><span class=\"ds-window-handle\" data-edge=\"start\"></span><span class=\"ds-window-handle\" data-edge=\"end\"></span></span><ul class=\"ds-dots\"><li><button class=\"ds-dot\"><span class=\"ds-dot-mark\"></span><span class=\"ds-dot-label\">Jul</span></button></li><li><button class=\"ds-dot\" data-status=\"empty\"><span class=\"ds-dot-mark\"></span><span class=\"ds-dot-label\">Aug</span></button></li><li><button class=\"ds-dot\"><span class=\"ds-dot-mark\"></span><span class=\"ds-dot-label\">Sep</span></button></li><li><button class=\"ds-dot\" data-in-window><span class=\"ds-dot-mark\"></span><span class=\"ds-dot-label\">Oct</span></button></li><li><button class=\"ds-dot\" data-in-window><span class=\"ds-dot-mark\"></span><span class=\"ds-dot-label\">Nov</span></button></li><li><button class=\"ds-dot\" data-in-window aria-current=\"true\"><span class=\"ds-dot-mark\"></span><span class=\"ds-dot-label\">Dec</span></button></li></ul></div></div>",
+      "css": ".ds-strata { color-scheme: light; --paper: var(--strata-paper, light-dark(oklch(0.982 0.008 78), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.955 0.012 76), oklch(0.27 0.01 62))); --surface: var(--strata-surface, light-dark(oklch(0.998 0.003 85), oklch(0.235 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.905 0.012 76), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.62 0.014 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.2 0.014 55), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.014 58), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.012 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.58 0.172 40), oklch(0.74 0.16 52))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.155 40), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, light-dark(oklch(0.995 0.005 80), oklch(0.2 0.03 50))); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.968 0.024 62), oklch(0.285 0.04 55))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.83 0.095 55), oklch(0.5 0.1 54))); --positive: var(--strata-positive, light-dark(oklch(0.64 0.165 148), oklch(0.76 0.16 150))); --mixed: var(--strata-mixed, light-dark(oklch(0.77 0.15 80), oklch(0.83 0.135 85))); --negative: var(--strata-negative, light-dark(oklch(0.61 0.2 24), oklch(0.71 0.165 24))); --positive-ink: light-dark(oklch(from var(--positive) 0.43 min(c, 0.13) h), oklch(from var(--positive) 0.87 calc(c * 0.6) h)); --mixed-ink: light-dark(oklch(from var(--mixed) 0.43 min(c, 0.13) h), oklch(from var(--mixed) 0.87 calc(c * 0.6) h)); --negative-ink: light-dark(oklch(from var(--negative) 0.43 min(c, 0.13) h), oklch(from var(--negative) 0.87 calc(c * 0.6) h)); --positive-wash: light-dark(oklch(from var(--positive) 0.955 0.035 h), oklch(from var(--positive) 0.31 0.05 h)); --mixed-wash: light-dark(oklch(from var(--mixed) 0.955 0.035 h), oklch(from var(--mixed) 0.31 0.05 h)); --negative-wash: light-dark(oklch(from var(--negative) 0.955 0.035 h), oklch(from var(--negative) 0.31 0.05 h)); --tone: var(--line-strong); --tone-ink: var(--ink-2); --tone-wash: var(--paper-2); --danger: light-dark(oklch(0.5 0.17 28), oklch(0.78 0.12 30)); --shadow: light-dark(oklch(0.4 0.04 60 / 0.14), oklch(0 0 0 / 0.5)); --shadow-card: 0 1px 2px light-dark(oklch(0.4 0.04 60 / 0.06), oklch(0 0 0 / 0.3)), 0 6px 16px -8px light-dark(oklch(0.4 0.04 60 / 0.16), oklch(0 0 0 / 0.5)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --font: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); --font-display: var(--strata-font-display, 'Source Serif 4 Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif); --target: 40px; --radius: 16px; --card-pad: 16px; --card-text: 0.875rem; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink); font-family: var(--font); font-size: 1rem; line-height: 1.45; accent-color: var(--accent); } .ds-strata [data-tone='positive'] { --tone: var(--positive); --tone-ink: var(--positive-ink); --tone-wash: var(--positive-wash); } .ds-strata [data-tone='mixed'] { --tone: var(--mixed); --tone-ink: var(--mixed-ink); --tone-wash: var(--mixed-wash); } .ds-strata [data-tone='negative'] { --tone: var(--negative); --tone-ink: var(--negative-ink); --tone-wash: var(--negative-wash); } .ds-timeline { position: relative; width: 480px; height: 64px; } .ds-timeline-line { position: absolute; top: 19px; left: 40px; right: 40px; height: 2px; border-radius: 1px; background: var(--line); } .ds-dots { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); height: 100%; margin: 0; padding: 0; list-style: none; } .ds-dot { position: relative; z-index: 1; display: grid; align-content: start; justify-items: center; gap: 5px; width: 100%; height: 100%; padding: 13px 0 0; border: 0; border-radius: 10px; background: none; font: inherit; cursor: pointer; } .ds-dot:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; } .ds-dot-mark { width: 14px; height: 14px; border: 2px solid var(--line-strong); border-radius: 50%; background: var(--paper); transition: scale 140ms var(--ease-out), border-color 140ms ease-out, background-color 140ms ease-out; } .ds-dot[data-in-window] .ds-dot-mark { border-color: var(--accent); background: var(--surface); } .ds-dot[data-status='empty'] .ds-dot-mark { border-style: dashed; background: none; } .ds-dot[aria-current='true'] .ds-dot-mark { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 22%, transparent); } .ds-dot:hover:not([aria-current='true']) .ds-dot-mark { scale: 1.2; border-style: solid; border-color: var(--accent); } .ds-dot-label { font-size: 0.75rem; font-weight: 540; line-height: 1.25; color: var(--ink-2); } .ds-dot[data-in-window] .ds-dot-label { color: var(--ink); } .ds-dot[aria-current='true'] .ds-dot-label { font-weight: 680; color: var(--accent-ink); } .ds-window { position: absolute; top: 0; bottom: 0; left: 50%; right: 0; border: 1.5px solid var(--accent); border-radius: 13px; background: color-mix(in oklab, var(--accent-wash) 70%, transparent); } .ds-window-handle { position: absolute; top: 0; bottom: 0; z-index: 2; width: 18px; cursor: ew-resize; } .ds-window-handle[data-edge='start'] { left: -10px; } .ds-window-handle[data-edge='end'] { right: -10px; } .ds-window-handle::before { content: ''; position: absolute; top: calc(50% - 14px); bottom: calc(50% - 14px); left: calc(50% - 4px); width: 8px; border-radius: 4px; background: var(--accent); box-shadow: 0 0 0 2px var(--paper); transition: background-color 120ms ease-out, scale 120ms ease-out; } .ds-window-handle:hover::before { background: var(--accent-ink); scale: 1.15 1; }"
     },
     {
       "name": "Date Field",
       "kind": "input",
-      "refersTo": "popover",
-      "description": "Label over a bordered field on paper, inside the date-range popover. Invalid fields take the danger border.",
-      "html": "<div class=\"ds-strata\"><div class=\"ds-popover\"><div class=\"ds-field\"><label for=\"ds-from\">From</label><input id=\"ds-from\" value=\"8 Sep 2026\"></div><div class=\"ds-field\"><label for=\"ds-to\">To</label><input id=\"ds-to\" value=\"6 Dec 2026\"></div></div></div>",
-      "css": ".ds-strata { color-scheme: light dark; --paper: var(--strata-paper, light-dark(oklch(0.995 0.002 85), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.965 0.006 80), oklch(0.155 0.008 62))); --surface: var(--strata-surface, light-dark(oklch(1 0 0), oklch(0.245 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.895 0.008 80), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.6 0.012 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.21 0.014 60), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.012 60), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.01 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.72 0.18 50), oklch(0.75 0.165 54))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.15 42), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, oklch(0.2 0.03 50)); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.95 0.045 68), oklch(0.31 0.055 56))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.8 0.11 60), oklch(0.5 0.1 54))); --shadow: light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --grad-stretch: 80%; --target: 36px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); font-size: 1rem; line-height: 1.45; } .ds-popover { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 300px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 14px 36px -10px var(--shadow), 0 2px 6px -2px var(--shadow); } .ds-field { display: grid; gap: 4px; min-width: 0; } .ds-field label { font-size: 0.8125rem; font-weight: 560; color: var(--ink-2); } .ds-field input { width: 100%; min-width: 0; min-height: 40px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: inherit; font: inherit; font-size: 1rem; font-variant-numeric: tabular-nums; } .ds-field input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }"
+      "refersTo": "field",
+      "description": "Label over a bordered field inside the date-range popover. An invalid field takes the danger border.",
+      "html": "<div class=\"ds-strata\"><div class=\"ds-popover\"><div class=\"ds-field\"><label for=\"ds-from\">From</label><input id=\"ds-from\" value=\"14 Sep 2026\"></div><div class=\"ds-field\"><label for=\"ds-to\">To</label><input id=\"ds-to\" value=\"2 Nov 2026\"></div></div></div>",
+      "css": ".ds-strata { color-scheme: light; --paper: var(--strata-paper, light-dark(oklch(0.982 0.008 78), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.955 0.012 76), oklch(0.27 0.01 62))); --surface: var(--strata-surface, light-dark(oklch(0.998 0.003 85), oklch(0.235 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.905 0.012 76), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.62 0.014 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.2 0.014 55), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.014 58), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.012 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.58 0.172 40), oklch(0.74 0.16 52))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.155 40), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, light-dark(oklch(0.995 0.005 80), oklch(0.2 0.03 50))); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.968 0.024 62), oklch(0.285 0.04 55))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.83 0.095 55), oklch(0.5 0.1 54))); --positive: var(--strata-positive, light-dark(oklch(0.64 0.165 148), oklch(0.76 0.16 150))); --mixed: var(--strata-mixed, light-dark(oklch(0.77 0.15 80), oklch(0.83 0.135 85))); --negative: var(--strata-negative, light-dark(oklch(0.61 0.2 24), oklch(0.71 0.165 24))); --positive-ink: light-dark(oklch(from var(--positive) 0.43 min(c, 0.13) h), oklch(from var(--positive) 0.87 calc(c * 0.6) h)); --mixed-ink: light-dark(oklch(from var(--mixed) 0.43 min(c, 0.13) h), oklch(from var(--mixed) 0.87 calc(c * 0.6) h)); --negative-ink: light-dark(oklch(from var(--negative) 0.43 min(c, 0.13) h), oklch(from var(--negative) 0.87 calc(c * 0.6) h)); --positive-wash: light-dark(oklch(from var(--positive) 0.955 0.035 h), oklch(from var(--positive) 0.31 0.05 h)); --mixed-wash: light-dark(oklch(from var(--mixed) 0.955 0.035 h), oklch(from var(--mixed) 0.31 0.05 h)); --negative-wash: light-dark(oklch(from var(--negative) 0.955 0.035 h), oklch(from var(--negative) 0.31 0.05 h)); --tone: var(--line-strong); --tone-ink: var(--ink-2); --tone-wash: var(--paper-2); --danger: light-dark(oklch(0.5 0.17 28), oklch(0.78 0.12 30)); --shadow: light-dark(oklch(0.4 0.04 60 / 0.14), oklch(0 0 0 / 0.5)); --shadow-card: 0 1px 2px light-dark(oklch(0.4 0.04 60 / 0.06), oklch(0 0 0 / 0.3)), 0 6px 16px -8px light-dark(oklch(0.4 0.04 60 / 0.16), oklch(0 0 0 / 0.5)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --font: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); --font-display: var(--strata-font-display, 'Source Serif 4 Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif); --target: 40px; --radius: 16px; --card-pad: 16px; --card-text: 0.875rem; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink); font-family: var(--font); font-size: 1rem; line-height: 1.45; accent-color: var(--accent); } .ds-strata [data-tone='positive'] { --tone: var(--positive); --tone-ink: var(--positive-ink); --tone-wash: var(--positive-wash); } .ds-strata [data-tone='mixed'] { --tone: var(--mixed); --tone-ink: var(--mixed-ink); --tone-wash: var(--mixed-wash); } .ds-strata [data-tone='negative'] { --tone: var(--negative); --tone-ink: var(--negative-ink); --tone-wash: var(--negative-wash); } .ds-popover { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 340px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 14px 36px -10px var(--shadow), 0 2px 6px -2px var(--shadow); } .ds-field { display: grid; gap: 4px; min-width: 0; } .ds-field label { font-size: 0.8125rem; font-weight: 560; color: var(--ink-2); } .ds-field input { width: 100%; min-width: 0; min-height: var(--target); padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface); color: inherit; font: inherit; font-size: 1rem; font-variant-numeric: tabular-nums; } .ds-field input[aria-invalid='true'] { border-color: var(--danger); } .ds-field input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }"
     },
     {
       "name": "Switch",
       "kind": "input",
-      "refersTo": "popover",
-      "description": "An option row in the options popover: label, hint and a pill switch that turns ink when on.",
-      "html": "<div class=\"ds-strata\"><label class=\"ds-switch\"><span>Depth on the timeline<span class=\"ds-switch-hint\">Levels recede as you zoom</span></span><input type=\"checkbox\" role=\"switch\" checked></label></div>",
-      "css": ".ds-strata { color-scheme: light dark; --paper: var(--strata-paper, light-dark(oklch(0.995 0.002 85), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.965 0.006 80), oklch(0.155 0.008 62))); --surface: var(--strata-surface, light-dark(oklch(1 0 0), oklch(0.245 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.895 0.008 80), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.6 0.012 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.21 0.014 60), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.012 60), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.01 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.72 0.18 50), oklch(0.75 0.165 54))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.15 42), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, oklch(0.2 0.03 50)); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.95 0.045 68), oklch(0.31 0.055 56))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.8 0.11 60), oklch(0.5 0.1 54))); --shadow: light-dark(oklch(0.25 0.03 60 / 0.2), oklch(0 0 0 / 0.55)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --grad-stretch: 80%; --target: 36px; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); font-size: 1rem; line-height: 1.45; } .ds-switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 300px; min-height: var(--target); padding: 7px 0; border-top: 1px solid var(--line); line-height: 1.3; font-size: 0.9375rem; font-weight: 540; cursor: pointer; } .ds-switch-hint { display: block; font-size: 0.8125rem; font-weight: 400; color: var(--ink-2); } .ds-switch input { position: relative; flex: none; width: 40px; height: 24px; margin: 0; appearance: none; border-radius: 999px; background: var(--line-strong); cursor: inherit; transition: background-color 140ms ease-out; } .ds-switch input::before { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--paper); transition: translate 160ms var(--ease-out); } .ds-switch input:checked { background: var(--ink); } .ds-switch input:checked::before { translate: 16px 0; } .ds-switch input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }"
+      "description": "An option row in the options popover: label, hint and a pill switch that turns orange when on.",
+      "html": "<div class=\"ds-strata\"><label class=\"ds-switch\"><span>Measures<span class=\"ds-switch-hint\">Sentiment, counts, themes and charts</span></span><input type=\"checkbox\" role=\"switch\" checked></label></div>",
+      "css": ".ds-strata { color-scheme: light; --paper: var(--strata-paper, light-dark(oklch(0.982 0.008 78), oklch(0.19 0.008 62))); --paper-2: var(--strata-paper-2, light-dark(oklch(0.955 0.012 76), oklch(0.27 0.01 62))); --surface: var(--strata-surface, light-dark(oklch(0.998 0.003 85), oklch(0.235 0.009 62))); --line: var(--strata-line, light-dark(oklch(0.905 0.012 76), oklch(0.33 0.01 62))); --line-strong: var(--strata-line-strong, light-dark(oklch(0.62 0.014 70), oklch(0.58 0.012 70))); --ink: var(--strata-ink, light-dark(oklch(0.2 0.014 55), oklch(0.955 0.006 85))); --ink-2: var(--strata-ink-2, light-dark(oklch(0.4 0.014 58), oklch(0.8 0.008 80))); --ink-3: var(--strata-ink-3, light-dark(oklch(0.5 0.012 60), oklch(0.68 0.008 80))); --accent: var(--strata-accent, light-dark(oklch(0.58 0.172 40), oklch(0.74 0.16 52))); --accent-ink: var(--strata-accent-ink, light-dark(oklch(0.5 0.155 40), oklch(0.82 0.13 60))); --on-accent: var(--strata-on-accent, light-dark(oklch(0.995 0.005 80), oklch(0.2 0.03 50))); --accent-wash: var(--strata-accent-wash, light-dark(oklch(0.968 0.024 62), oklch(0.285 0.04 55))); --accent-line: var(--strata-accent-line, light-dark(oklch(0.83 0.095 55), oklch(0.5 0.1 54))); --positive: var(--strata-positive, light-dark(oklch(0.64 0.165 148), oklch(0.76 0.16 150))); --mixed: var(--strata-mixed, light-dark(oklch(0.77 0.15 80), oklch(0.83 0.135 85))); --negative: var(--strata-negative, light-dark(oklch(0.61 0.2 24), oklch(0.71 0.165 24))); --positive-ink: light-dark(oklch(from var(--positive) 0.43 min(c, 0.13) h), oklch(from var(--positive) 0.87 calc(c * 0.6) h)); --mixed-ink: light-dark(oklch(from var(--mixed) 0.43 min(c, 0.13) h), oklch(from var(--mixed) 0.87 calc(c * 0.6) h)); --negative-ink: light-dark(oklch(from var(--negative) 0.43 min(c, 0.13) h), oklch(from var(--negative) 0.87 calc(c * 0.6) h)); --positive-wash: light-dark(oklch(from var(--positive) 0.955 0.035 h), oklch(from var(--positive) 0.31 0.05 h)); --mixed-wash: light-dark(oklch(from var(--mixed) 0.955 0.035 h), oklch(from var(--mixed) 0.31 0.05 h)); --negative-wash: light-dark(oklch(from var(--negative) 0.955 0.035 h), oklch(from var(--negative) 0.31 0.05 h)); --tone: var(--line-strong); --tone-ink: var(--ink-2); --tone-wash: var(--paper-2); --danger: light-dark(oklch(0.5 0.17 28), oklch(0.78 0.12 30)); --shadow: light-dark(oklch(0.4 0.04 60 / 0.14), oklch(0 0 0 / 0.5)); --shadow-card: 0 1px 2px light-dark(oklch(0.4 0.04 60 / 0.06), oklch(0 0 0 / 0.3)), 0 6px 16px -8px light-dark(oklch(0.4 0.04 60 / 0.16), oklch(0 0 0 / 0.5)); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --font: var(--strata-font, 'Archivo Variable', ui-sans-serif, system-ui, sans-serif); --font-display: var(--strata-font-display, 'Source Serif 4 Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif); --target: 40px; --radius: 16px; --card-pad: 16px; --card-text: 0.875rem; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink); font-family: var(--font); font-size: 1rem; line-height: 1.45; accent-color: var(--accent); } .ds-strata [data-tone='positive'] { --tone: var(--positive); --tone-ink: var(--positive-ink); --tone-wash: var(--positive-wash); } .ds-strata [data-tone='mixed'] { --tone: var(--mixed); --tone-ink: var(--mixed-ink); --tone-wash: var(--mixed-wash); } .ds-strata [data-tone='negative'] { --tone: var(--negative); --tone-ink: var(--negative-ink); --tone-wash: var(--negative-wash); } .ds-switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 340px; min-height: var(--target); padding: 7px 0; border-top: 1px solid var(--line); line-height: 1.3; font-size: 0.9375rem; font-weight: 540; cursor: pointer; } .ds-switch-hint { display: block; font-size: 0.8125rem; font-weight: 400; color: var(--ink-2); } .ds-switch input { position: relative; flex: none; width: 40px; height: 24px; margin: 0; appearance: none; border-radius: 999px; background: var(--line-strong); cursor: inherit; transition: background-color 140ms ease-out; } .ds-switch input::before { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--surface); transition: translate 160ms var(--ease-out); } .ds-switch input:checked { background: var(--accent); } .ds-switch input:checked::before { translate: 16px 0; } .ds-switch input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }"
     }
   ],
   "narrative": {
-    "northStar": "The Surveyor's Staff",
-    "overview": "Strata Timeline is drawn like a graduated measuring staff laid along the bottom of a sheet of white paper. The ground is paper, the text is warm ink, divisions are hairlines, and one survey orange is kept for the reading: the period in hand, the periods it belongs to, and today. Every level of the hierarchy (month, quarter, half-year, year) is on the rail at once; the active level is a tall band and the others shrink toward tick marks behind it.\n\nThe surface is an operating tool, not a page. There is no header, navigation or footer. The summary owns the top of the screen, one control strip sits directly above the rail, and the rail is a fixed band at the bottom. Controls are ink, never orange, so the accent always means \"this is what you are reading\". Both themes come from the same tokens through `light-dark()`; the dark theme is warm near-black paper with the same roles, not an inverted palette.\n\nEvery colour and the typeface read a host property first (`--strata-paper`, `--strata-ink`, `--strata-accent` and so on, plus `--strata-font`), so a host can re-ink the component without editing the stylesheet. The internal names (`--paper`, `--ink`, `--accent`) are what component styles use.",
+    "northStar": "The Reading Desk",
+    "overview": "Strata Timeline is laid out like a desk with papers on it. The ground is warm near-white paper; each period is a white card with a hairline edge and a soft shadow. The periods of one level (month, quarter, half-year, year) sit side by side in a row. Zooming out fits more cards and then swaps them for the level above, each parent arriving where its children were. The selected period is read in full in a panel under the row, and a single line of dots along the bottom shows the whole range with a window over the periods on screen.\n\nTwo kinds of colour carry meaning. One burnt orange marks what the reader has chosen: the selected card, the timeline window, checked controls and the confirming action. Three sentiment colours mean one thing each wherever they appear: green is positive, amber is mixed, red is negative. A sentiment colour is always accompanied by its word and its figure.\n\nThe surface is an operating tool with no header, navigation or footer. From top to bottom it has four parts: one toolbar, the card row, the detail panel, the timeline. Light is the default colour scheme whatever the system prefers (`color-scheme: light`); dark and system are options the reader chooses, and both schemes come from the same tokens through `light-dark()`. Every colour and both typefaces read a host property first (`--strata-paper`, `--strata-accent`, `--strata-positive`, `--strata-font`, `--strata-font-display` and so on), so a host can set a palette without editing the stylesheet.",
     "keyCharacteristics": [
-      "White paper, warm ink, hairline divisions; no cards and no top chrome.",
-      "One accent, reserved for selection, lineage, today and the single lead datum of a measure.",
-      "One typeface, Archivo Variable: condensed for graduations, regular for reading.",
-      "A fixed-height rail of four stacked rows; the active row is tall, the rest recede.",
-      "Sized for touch: a 36px target that becomes 44px on coarse pointers."
+      "Warm paper, white cards with a hairline and one soft shadow.",
+      "One orange for the reader's choice; green, amber and red for sentiment, never without a word and a figure.",
+      "A serif for period titles, headlines and large figures; a grotesque for text and controls.",
+      "A card keeps every part and tightens each one as it loses height; the excerpt gives up lines first.",
+      "Targets are 40px with a fine pointer and 44px with a coarse one."
     ],
     "rules": [
       {
-        "name": "The Reading Rule",
-        "body": "Orange marks what is being read and nothing else: the selected period, its lineage, today, and at most one lead datum per measure. A control is never orange.",
+        "name": "The Word And Figure Rule",
+        "body": "A sentiment colour never appears without its word and its value. The tone pill is dot, name, score; every band of the bar or ring has a key entry with its name and share. Under forced colours the sentiment marks keep their own colours.",
         "section": "colors"
       },
       {
-        "name": "The Ink Controls Rule",
-        "body": "Checked, active and primary states are a `--ink` fill with `--paper` text. Focus is a 2px `--ink` outline offset 2px (inset 2px on rail blocks). Native form controls take `accent-color: var(--ink)`.",
+        "name": "The Chosen Rule",
+        "body": "Orange means the reader chose it or is about to: selection, the window, checked and primary controls. Its only use on data is to mark quantity in the detail measures (the peak column, the filled part of a theme bar), never sentiment.",
         "section": "colors"
       },
       {
-        "name": "The Dark Ink On Orange Rule",
-        "body": "Text on a `--accent` fill is `--on-accent`, never white. As built, the one paper-coloured label on an orange tone is the today flag, which sits on the deeper `--accent-ink`.",
+        "name": "The Neutral Dots Rule",
+        "body": "Timeline dots are neutral or orange. They do not carry sentiment, so the orange accent and the amber of a mixed period never sit side by side as dots.",
         "section": "colors"
       },
       {
-        "name": "The Edge Carries State Rule",
-        "body": "The orange fill alone is under 3:1 against white, so the selected block also carries a 1.5px `--accent-ink` inset edge and weight 700. Never signal selection by fill alone.",
+        "name": "The Three Hues Rule",
+        "body": "A host sets three sentiment colours; every ink and wash is derived from them. Do not hand-pick a sentiment ink or wash.",
         "section": "colors"
       },
       {
-        "name": "The One Face Rule",
-        "body": "Archivo Variable is the only typeface. Hierarchy comes from weight, size and width, never from a second family, uppercase or letter-spaced labels.",
-        "section": "typography"
-      },
-      {
-        "name": "The Condensed Graduation Rule",
-        "body": "`--grad-stretch` applies to scale labels only: rail blocks, chart axes, brush ticks, the today flag. Sentences are never condensed; the note inside a wide rail block returns to 100%.",
+        "name": "The Two Faces Rule",
+        "body": "The serif is for period titles, headlines and large figures only. Text, labels, controls and small figures are Archivo. There is no uppercase and no added letter-spacing anywhere.",
         "section": "typography"
       },
       {
         "name": "The Tabular Figures Rule",
-        "body": "Any number that can change in place (figures, dates, shares, range buttons) uses `font-variant-numeric: tabular-nums`.",
+        "body": "Any number that can change in place (scores, shares, counts, dates, range buttons) uses `font-variant-numeric: tabular-nums`.",
         "section": "typography"
       },
       {
-        "name": "The Fixed Rail Rule",
-        "body": "Nothing below the summary changes height when the range, level or data changes. New controls go in the strip or a popover, never in a new band.",
-        "section": "layout"
-      },
-      {
         "name": "The Own-Width Rule",
-        "body": "Size with `cqi` and `@container strata`, not viewport units or media queries. Media queries are for input and preference only (pointer, hover, reduced motion, forced colours).",
+        "body": "Size with container queries and `cqi`/`cqb`, not viewport units or width media queries. Media queries are for input and preference only (pointer, hover, reduced motion, forced colours).",
         "section": "layout"
       },
       {
-        "name": "The Front Row Is Flat Rule",
-        "body": "The active row carries no transform, so its text sits on the pixel grid. Rows go straight back and are never tilted, because a tilted row shears its text. Depth is transform and opacity only, and is off under reduced motion.",
+        "name": "The Tighten By Height Rule",
+        "body": "A card never scrolls and never cuts a line in half. As its height drops it keeps every part and tightens each one, and the excerpt gives up lines first. Under 540px the \"Key themes\" title is visually hidden and the chips hold one row. Under 440px the gaps tighten, the counts lose their hairline, the sparkline is 28px and, on a card 280px wide or more, the distribution key runs on one line as swatch, name, share. Under 300px the headline is one line and the sparkline 20px. Parts go only at the very end: themes under 250px, counts under 215px, the measures and sparkline under 180px.",
+        "section": "layout"
+      },
+      {
+        "name": "The Fixed Share Rule",
+        "body": "The detail panel's height depends on the space, never on its content. Longer content scrolls inside it.",
+        "section": "layout"
+      },
+      {
+        "name": "The One Card Shadow Rule",
+        "body": "Anything that is a sheet on the desk uses `--shadow-card` unchanged. Hover changes the border colour, not the shadow. An empty period has no fill and no shadow, so it reads as a gap.",
         "section": "elevation"
       },
       {
         "name": "The Never Cut Dead Rule",
-        "body": "Where content continues past an edge it is never cut dead. The stage keeps its text fully legible and shows a soft 14px shadow at whichever edge has more to scroll to; the rail fades through a 32px mask at whichever end runs on.",
+        "body": "Content that continues past an edge fades, it is not cut. The card row fades through a mask across its padding at both ends; the detail body fades over its last 26px; a card excerpt that runs past its space fades its last line toward the end of the line.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do set colours through the tokens and give both schemes with `light-dark()`; expose anything a host may need as `--strata-*` with the internal token as its reader.",
-      "Do keep orange for the reading: the selected period, its lineage, today, and one lead datum per measure.",
-      "Do pair every orange fill with an `--accent-ink` edge or rule so state does not rest on a sub-3:1 fill.",
-      "Do make checked, active and primary controls ink on paper, with a 2px ink focus outline.",
-      "Do size interactive things from `--target`, and rail rows from `--row-min` and `--row-max`.",
-      "Do condense scale labels with `--grad-stretch` and use tabular numerals for figures.",
-      "Do divide content with 1px hairlines and space; keep the stage, strip and rail as the only three bands.",
-      "Do gate hover styles behind `(hover: hover) and (pointer: fine)` and decorative motion behind `prefers-reduced-motion: no-preference`."
+      "Do set colours through the tokens and give both schemes with `light-dark()`; expose anything a host may need as `--strata-*`.",
+      "Do put a sentiment's word and value beside its colour, every time.",
+      "Do colour sentiment through `data-tone` and the `--tone`, `--tone-ink` and `--tone-wash` properties.",
+      "Do keep orange for the reader's choice: selection, the window, checked and primary controls.",
+      "Do use the serif for period titles, headlines and large figures, and Archivo for everything else.",
+      "Do size interactive things from `--target`, and align to the row with `--pad`.",
+      "Do let a card tighten by height with container queries, keep every part as long as it can, and cut text to whole lines with the last line faded.",
+      "Do use `--shadow-card` for sheets on the desk and `--radius` for their corners.",
+      "Do animate level changes with opacity, translate and scale, and give a reduced-motion path that jumps."
     ],
     "donts": [
-      "Don't put white or paper-coloured text on `--accent`; use `--on-accent`.",
-      "Don't use orange for buttons, switches, focus rings or links.",
-      "Don't add a second accent or a second typeface; the brief rules out green.",
-      "Don't wrap measures in cards, add drop shadows outside popovers and the stage's scroll edges, or add a header, toolbar or footer.",
-      "Don't tilt or transform the active rail row, and don't animate layout properties in the rail.",
-      "Don't let the rail or control strip change height with the data.",
-      "Don't use viewport units or width media queries for layout; the component may not be full-window in a host.",
-      "Don't set sentences in the condensed width or label sections in uppercase."
+      "Don't show a sentiment colour on its own, as a dot, a border or a fill, without its name and figure.",
+      "Don't colour timeline dots by sentiment; they are neutral or orange.",
+      "Don't use orange to mean a sentiment, or add a fourth sentiment hue or a second accent. The accent is never green.",
+      "Don't hand-pick sentiment inks or washes; derive them from the three hues.",
+      "Don't set body text, labels or controls in the serif, and don't use uppercase or letter-spaced labels.",
+      "Don't deepen the shadow to show selection or hover; change the border and the tint.",
+      "Don't let the detail panel's height follow its content, or let a card scroll.",
+      "Don't add a second control band, a header or a footer; new controls go in the toolbar or a popover.",
+      "Don't use viewport units or width media queries for layout; the component may not be full-window in a host."
     ]
   }
 }

@@ -1,10 +1,15 @@
 # Strata Timeline
 
-A full-screen React component for reading summaries over time. Months roll up into quarters, half-years and years. A rail along the bottom shows every level at once; drag it to move through time, and zoom it to change the level you are reading.
+A full-screen React component for reading summaries over time. Months roll up into quarters, half-years and years. Each period is a card; the cards of one level sit side by side, and the colour of a card's sentiment runs through everything on it. Zoom out to fit more cards, and further to step up a level. A line along the bottom shows the whole range and which part of it the cards are showing.
 
 The component knows nothing about any subject. It takes typed data and callbacks, and the host decides what a summary says. The demo fills it with invented field-medical insights.
 
-![The timeline at month level, light theme](docs/screenshots/laptop-light.png)
+![Months as cards, the selected month in full underneath, and the timeline](docs/screenshots/laptop-light.png)
+
+| | |
+| --- | --- |
+| ![The full summary folded away, cards at full height](docs/screenshots/cards-tall.png) | ![Quarters, after zooming out](docs/screenshots/level-quarter.png) |
+| ![Tablet, portrait](docs/screenshots/ipad-portrait-light.png) | ![Dark theme](docs/screenshots/laptop-dark.png) |
 
 ## Run the demo
 
@@ -21,7 +26,7 @@ Other commands:
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Unit tests (Vitest): dates, hierarchy, zoom levels, demo data |
+| `npm test` | Unit tests (Vitest): dates, hierarchy, zoom, sentiment, demo data |
 | `npm run test:e2e` | Browser tests (Playwright) against the built demo. First run: `npx playwright install chromium` |
 | `npm run typecheck` | TypeScript, strict |
 | `npm run lint` | ESLint |
@@ -46,11 +51,16 @@ All demo data is fictional. The compound, the study, the institutions, the terri
 - **Range.** 3 months, 6 months, 1 year (the default) or 2 years, ending with the month in progress, or a custom range of any two dates.
 - **Hierarchy.** A preset range resolves into months, quarters, half-years and years. By default groups follow the calendar (Q1 is January to March), and a group the range cuts short is marked partial. With *From range start* the months are grouped in threes, sixes and twelves from the start of the range, which is always balanced: 12 → 4 → 2 → 1.
 - **Month in progress.** The current month covers the days so far and is marked as in progress, as is every period that contains it.
-- **Custom range.** One summary for exactly those dates. The rail becomes a window over the available history that can be dragged or resized.
-- **Rail.** Drag or flick to pan. Scroll, pinch on a trackpad or pinch with two fingers to zoom. Zooming out past the point where a level's blocks get too small hands over to the next level up, and back again on the way in. The reader's place in time is kept, so zooming out and back in returns to the same month.
-- **Level mode.** *Auto* lets zoom choose the level. Choosing a level pins it: zoom then only scales the rail.
-- **Depth.** Levels away from the active one recede in 3D (CSS perspective on ordinary elements), tied to the same zoom value. It can be turned off in Options and is off under `prefers-reduced-motion`.
-- **Keyboard.** With focus in the rail: Left and Right step through periods, Up and Down change level, Home and End jump to the ends, `+` and `-` zoom.
+- **Custom range.** One summary for exactly those dates, on one card. The timeline becomes a window over the available history that can be dragged or resized.
+- **Cards.** One card per period at the level on screen. A card carries the period's title, its sentiment as a word and a score, a headline, as much of the summary as fits, how the sentiment divides, up to three counts, the leading themes and a small curve of volume. A short card keeps all of these and gives up lines of the summary first; where the summary runs on, its last line fades. The selected card has the accent border; a period still in progress is badged. Arrows at the edges page the row; drag or swipe to pan it.
+- **Sentiment colour.** Green is positive, amber is mixed, red is negative, by the score (±0.15) or by a tone the host states. The pill, the distribution bar, its key, the theme chips and the curve on a card all take that one colour, and so does the ring in the detail. A colour never stands alone: its word and its figure are always beside it.
+- **Full summary.** The selected period's whole summary sits in a panel under the cards, with the richer measures: a ring of the sentiment distribution, top themes with their shares, figures, volume over time, coverage, and the periods it was built from. It scrolls on its own when it has to; the page never does. Fold it away and the cards take the height and show far more of each summary. On a tablet held upright the text comes first and the measures follow it inside the panel.
+- **Timeline.** One line with a dot and a label for every period of the level on screen; the selected dot is filled. The window over it marks the periods whose cards are showing: drag it to pan the cards, drag a handle to show more or fewer, click a dot to select that period.
+- **Zoom.** Scroll, pinch on a trackpad, pinch with two fingers, or use the minus, slider and plus in the toolbar. Zooming out first fits more cards of the same level, then hands over to the next level up, whose cards arrive where the cards they are built from were; zooming in reverses it. The selected period stays on screen, so zooming out and back in returns to the same month.
+- **Level mode.** *Auto* lets zoom choose the level and marks the one it has reached. Choosing a level pins it: zoom then only changes how many cards show.
+- **Keyboard.** With focus on a card: Left and Right step through periods, Up and Down change level, Home and End jump to the ends, `+` and `-` zoom. The timeline's dots, its window and both handles are focusable and take the arrow keys.
+- **Motion.** A change of level closes the finer cards into their parent, or opens the parent out into them. Under `prefers-reduced-motion` the level changes at once.
+- **Theme.** Light by default, whatever the system prefers. Dark, and following the system, are choices in Options.
 
 ## Use the component
 
@@ -89,12 +99,12 @@ The component fills its parent, so give the parent a height.
 | `defaultRange` | `RangeValue` | Defaults to `{ kind: 'preset', preset: '1y' }` |
 | `onRangeChange` | `(range) => void` | Called when the reader changes the range |
 | `onSelect` | `(period) => void` | Called when a period is selected |
-| `defaultOptions` | `Partial<TimelineOptions>` | Opening level, alignment, density, measures, depth, theme |
+| `defaultOptions` | `Partial<TimelineOptions>` | Opening level, alignment, density, measures, full summary open or folded, theme |
 | `storageKey` | `string \| null` | Where the reader's options are kept in `localStorage`. `null` keeps nothing |
 | `sources`, `sourceId`, `onSourceChange` | | Lets the reader switch between sources in Options |
-| `panels` | `TimelinePanel[]` | The panels of the summary area. Defaults to `defaultPanels` |
-| `tokens` | `TimelineTokens` | Colours and font |
-| `labels`, `locale` | | Level names and number and date formatting |
+| `panels` | `TimelinePanel[]` | The panels of the selected period's detail. Defaults to `defaultPanels` |
+| `tokens` | `TimelineTokens` | Colours, including the three sentiment colours, and fonts |
+| `labels`, `locale` | | Level and sentiment names, and number and date formatting |
 
 ### The request
 
@@ -121,13 +131,33 @@ interface PeriodSummary {
   headline?: string;
   summary?: string;          // blank lines separate paragraphs
   empty?: boolean;           // nothing recorded; `summary` is then shown as the reason
-  metrics?: PeriodMetrics;   // stats, sentiment, series, themes, figures, breakdowns
-  activity?: number;         // relative volume, drawn in the rail
+  metrics?: PeriodMetrics;   // stats, sentiment, trend, series, themes, figures, breakdowns
   extra?: Record<string, unknown>; // for your own panels
 }
 ```
 
-Every part of `metrics` is optional and is left out cleanly when absent. A period returned with `empty: true`, or not returned at all once the request has finished, shows the empty state.
+Every part of `metrics` is optional and is left out cleanly when absent. A period returned with `empty: true`, or not returned at all once the request has finished, shows the empty state on its card, on its dot and in the detail.
+
+What a card draws from `metrics`:
+
+```ts
+metrics: {
+  sentiment: {
+    score: 0.31,                       // -1 to 1; decides the card's colour
+    tone: 'positive',                  // optional: state the tone instead of deriving it from the score
+    distribution: [                    // optional: the bar, its key and the ring
+      { label: 'Positive', share: 0.52 },
+      { label: 'Mixed', share: 0.27 },
+      { label: 'Negative', share: 0.21 },
+    ],
+  },
+  stats: [{ label: 'Interactions', value: 173, change: 0.05, icon: 'notes' }], // the first three, with icons
+  themes: [{ label: 'Dosing interval', share: 0.27, trend: 'flat' }],          // the first three, as chips
+  trend: { points: [4, 6, 5, 9, 7] },  // the curve along the card's bottom edge; falls back to `series`
+}
+```
+
+`icon` is one of `notes`, `people`, `places`, `messages`, `calendar`, `chart`, or any node of your own.
 
 ### An authenticated, per-user source
 
@@ -174,7 +204,7 @@ Things to keep on the server: who the user is and which territories, institution
 
 ### Your own panels
 
-The summary area is a list of panels. The built-in ones are ordinary values, so you can reorder them, leave some out or add your own.
+The detail of the selected period is a list of panels. The built-in ones are ordinary values, so you can reorder them, leave some out or add your own.
 
 ```tsx
 import { StrataTimeline, defaultPanels, sentimentPanel, themesPanel, type TimelinePanel } from './src';
@@ -211,27 +241,28 @@ Every colour reads a `--strata-*` custom property first. Set them with the `toke
 
 | Token | CSS property | Used for |
 | --- | --- | --- |
-| `paper`, `paper2`, `surface` | `--strata-paper`, `--strata-paper-2`, `--strata-surface` | Main ground, rail ground, raised surfaces |
+| `paper`, `paper2`, `surface` | `--strata-paper`, `--strata-paper-2`, `--strata-surface` | Main ground, wells, cards and panels |
 | `line`, `lineStrong` | `--strata-line`, `--strata-line-strong` | Hairlines; control boundaries (keep 3:1) |
 | `ink`, `ink2`, `ink3` | `--strata-ink`, `--strata-ink-2`, `--strata-ink-3` | Text, from primary to quietest (keep 4.5:1) |
 | `accent`, `onAccent` | `--strata-accent`, `--strata-on-accent` | The selected period and the text on it (keep 4.5:1) |
 | `accentInk` | `--strata-accent-ink` | Accent as text and as the edge of accent shapes (keep 4.5:1) |
-| `accentWash`, `accentLine` | `--strata-accent-wash`, `--strata-accent-line` | The selected period's lineage |
-| `font` | `--strata-font` | Typeface |
+| `accentWash`, `accentLine` | `--strata-accent-wash`, `--strata-accent-line` | The selected card's tint, the timeline window, quiet accent edges |
+| `positive`, `mixed`, `negative` | `--strata-positive`, `--strata-mixed`, `--strata-negative` | The three sentiment colours. Their text and tint shades are derived from these |
+| `font`, `fontDisplay` | `--strata-font`, `--strata-font-display` | Text and controls; period titles, headlines and large figures |
 
-`?palette=cobalt` in the demo shows a palette set this way.
+`?palette=cobalt` in the demo shows a palette set this way. It changes the accent and leaves the sentiment colours alone: keep the accent away from green, amber and red so the two are never confused.
 
 ## Project layout
 
 ```
 src/
-  StrataTimeline.tsx      the component: one reducer for range, rail view, place in time and level mode
+  StrataTimeline.tsx      the component: one reducer for range, row view, place in time and level mode
   strata-timeline.css     all styling, both themes, tokens
-  panels.tsx              the built-in summary panels
+  panels.tsx              the built-in panels of the detail
   hooks.ts                element width, reduced motion, stored options, summary loading
   types.ts                the public types
-  components/             rail, custom-range brush, summary area, controls
-  lib/                    dates, period hierarchy, zoom and level maths, formatting (unit-tested)
+  components/             card row, period card, timeline, detail panel, toolbar controls, custom-range brush
+  lib/                    dates, period hierarchy, zoom stops and row geometry, sentiment, formatting (unit-tested)
 demo/                     the demo page and its fictional data
 e2e/                      browser tests
 ```
@@ -243,7 +274,7 @@ State is local React state: one small reducer in the component, the reader's opt
 All open source and free.
 
 - **Radix Popover** (`@radix-ui/react-popover`, MIT) for the two popovers: focus handling, dismissal and collision-aware placement, with no styles of its own.
-- **Archivo** (`@fontsource-variable/archivo`, OFL) as the typeface, self-hosted.
-- Everything else is native: radio inputs for the segmented controls, `<input type="date">` for the custom range, authored SVG icons, CSS for layout, themes, depth and motion.
+- **Archivo** (`@fontsource-variable/archivo`, OFL) for text and controls and **Source Serif 4** (`@fontsource-variable/source-serif-4`, OFL) for period titles, headlines and large figures, both self-hosted.
+- Everything else is native: radio inputs for the segmented controls, a range input for the zoom slider, `<input type="date">` for the custom range, authored SVG for icons, the sparkline and the ring, CSS for layout, themes and motion.
 
 Astryx was evaluated for the controls and not used. It is a full design system that expects to own the page's tokens and theme, adds a StyleX build step and tens of megabytes of dependencies, and is pre-1.0; this component has to drop into a host with its own look and needs only a popover, so a single unstyled primitive fits better.
