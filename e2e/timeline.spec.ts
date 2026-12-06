@@ -150,10 +150,14 @@ test.describe('the page', () => {
     const body = await page.locator('.strata-detail-body').evaluate((element) => ({
       scrolls: element.scrollHeight > element.clientHeight,
       overflow: getComputedStyle(element).overflowY,
+      mask: getComputedStyle(element).maskImage,
+      nestedScrollers: [...element.querySelectorAll('*')].filter(
+        (child) => ['auto', 'scroll'].includes(getComputedStyle(child).overflowY) && child.scrollHeight > child.clientHeight,
+      ).length,
       focusable: element.tabIndex,
       pageScrolls: document.documentElement.scrollHeight > window.innerHeight,
     }));
-    expect(body).toEqual({ scrolls: true, overflow: 'auto', focusable: 0, pageScrolls: false });
+    expect(body).toEqual({ scrolls: true, overflow: 'auto', mask: 'none', nestedScrollers: 0, focusable: 0, pageScrolls: false });
   });
 
   test('folds the full summary away to give the cards the height', async ({ page }) => {

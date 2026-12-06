@@ -1749,13 +1749,14 @@
   flex: 1 1 0;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: 22px clamp(28px, 3.4cqi, 56px);
+  align-items: start;
+  gap: 24px clamp(24px, 3cqi, 48px);
   min-block-size: 0;
   padding: 18px 20px 24px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* What continues below fades out instead of being cut; the padding keeps the last line clear of it. */
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--line-strong) transparent;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1770,7 +1771,7 @@
 
 @container strata (inline-size >= 960px) {
   .strata-detail-body[data-aside] {
-    grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   }
 }
 
@@ -1785,10 +1786,11 @@
 }
 
 .strata-reading-text {
-  max-inline-size: 70ch;
+  max-inline-size: 72ch;
   font-size: var(--read-size);
   line-height: var(--read-leading);
   text-wrap: pretty;
+  overflow-wrap: anywhere;
 }
 
 .strata-reading-text p + p {
@@ -1801,19 +1803,16 @@
   font-size: 0.875rem;
 }
 
-/* Where the measures can spare it the text takes more of the width, so the longest summary still fits. */
-@container strata (inline-size >= 1400px) and (inline-size < 1700px) {
-  .strata-detail-body[data-aside] {
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  }
-}
-
-/* With the width for it, the summary runs in two short columns and stays in view without scrolling. */
+/* A comfortable pair of reading columns leaves room for the measures alongside. */
 @container strata (inline-size >= 1240px) {
+  .strata-detail-body[data-aside] {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+
   .strata-detail-body[data-aside] .strata-reading-text {
-    max-inline-size: none;
-    columns: 2;
-    column-gap: 32px;
+    max-inline-size: 112ch;
+    columns: 30ch 2;
+    column-gap: 24px;
     font-size: 0.9375rem;
     line-height: 1.58;
   }
@@ -1855,10 +1854,15 @@
 
 .strata-measures {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 20px clamp(20px, 2.4cqi, 36px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 20px clamp(16px, 2cqi, 28px);
   align-content: start;
   font-size: 0.875rem;
+}
+
+.strata-measure {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .strata-measure h4 {
@@ -1877,24 +1881,8 @@
 
 .strata-measure:has(> .strata-measure-group + .strata-measure-group) {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 20px clamp(20px, 2.4cqi, 36px);
-}
-
-/* Wide: three columns, with the figures stacked in the third instead of under the other two. */
-@container strata (inline-size >= 1700px) {
-  .strata-detail-body[data-aside] .strata-measures {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .strata-detail-body[data-aside] .strata-measure[data-panel='stats'] {
-    grid-column: auto;
-  }
-
-  .strata-detail-body[data-aside] .strata-measure[data-panel='stats'] .strata-figures[data-large] {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 20px clamp(16px, 2cqi, 28px);
 }
 
 .strata-figures {
