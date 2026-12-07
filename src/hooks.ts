@@ -73,7 +73,6 @@ export const DEFAULT_OPTIONS: TimelineOptions = {
   includeCurrentMonth: true,
   density: 'comfortable',
   showMeasures: true,
-  showFullCardSummaries: false,
   showDetail: true,
   theme: 'light',
 };

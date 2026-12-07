@@ -204,8 +204,6 @@ export interface TimelineOptions {
   density: Density;
   /** Sentiment, counts, themes and charts on the cards and in the detail. */
   showMeasures: boolean;
-  /** Start cards with their complete summaries available to scroll. */
-  showFullCardSummaries?: boolean;
   /** The selected period's full summary, open under the cards. */
   showDetail: boolean;
   /** Light unless the reader chooses otherwise. */

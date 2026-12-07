@@ -682,7 +682,6 @@ export function StrataTimeline({
               selected={selected}
               summaries={summaries}
               showMeasures={options.showMeasures}
-              showFullCardSummaries={options.showFullCardSummaries ?? false}
               reducedMotion={reducedMotion}
               entrance={entrance}
               labels={labels}
