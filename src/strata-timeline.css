@@ -1179,14 +1179,24 @@ a.strata-button {
   touch-action: pan-y;
   user-select: text;
   cursor: auto;
-  scrollbar-color: var(--line-strong) transparent;
-  /* The local covers move with the text and hide each shadow at its scroll limit. */
+  scrollbar-width: none;
+  /* Short, stationary shadows paint behind the text at edges with more to read. */
   background:
-    linear-gradient(var(--selected-card-surface) 30%, transparent) top / 100% 1.5rem no-repeat local,
-    linear-gradient(transparent, var(--selected-card-surface) 70%) bottom / 100% 1.5rem no-repeat local,
-    radial-gradient(farthest-side at 50% 0, var(--line-strong), transparent) top / 100% 0.5rem no-repeat,
-    radial-gradient(farthest-side at 50% 100%, var(--line-strong), transparent) bottom / 100% 0.5rem no-repeat,
+    radial-gradient(farthest-side at top, var(--scroll-shadow-top, transparent), transparent) top / 2rem 4px no-repeat,
+    radial-gradient(farthest-side at bottom, var(--scroll-shadow-bottom, transparent), transparent) bottom / 2rem 4px no-repeat,
     var(--selected-card-surface);
+}
+
+.strata-card-text[data-card-scroll]::-webkit-scrollbar {
+  display: none;
+}
+
+.strata-card-text[data-card-scroll][data-more-above] {
+  --scroll-shadow-top: var(--ink-3);
+}
+
+.strata-card-text[data-card-scroll][data-more-below] {
+  --scroll-shadow-bottom: var(--ink-3);
 }
 
 .strata-card-text[data-card-scroll]:focus-visible {
