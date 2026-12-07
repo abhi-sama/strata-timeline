@@ -1,5 +1,3 @@
-import '@fontsource-variable/archivo/standard.css';
-import '@fontsource-variable/source-serif-4/opsz.css';
 import './strata-timeline.css';
 
 import {

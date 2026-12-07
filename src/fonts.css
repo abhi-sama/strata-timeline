@@ -1,0 +1,4 @@
+/* Optional web fonts for strata-timeline: Archivo (text) and Source Serif 4 (titles and figures), self-hosted.
+   Import it once next to styles.css. Without it the component falls back to the system fonts. */
+@import '@fontsource-variable/archivo/standard.css';
+@import '@fontsource-variable/source-serif-4/opsz.css';

@@ -18,15 +18,22 @@ The host supplies the summaries and measures. Advisers can review client sentime
 npm install strata-timeline
 ```
 
-React and React DOM 19.2 or later are peer dependencies; install them if the app does not have them. The package brings `@radix-ui/react-popover` and the two fonts (`@fontsource-variable/archivo`, `@fontsource-variable/source-serif-4`) with it. It ships ES modules, type declarations and one stylesheet, and works with any bundler that resolves `exports` and CSS imports (Vite, webpack, Next.js and similar).
+React and React DOM 19.2 or later are peer dependencies; install them if the app does not have them. The package brings `@radix-ui/react-popover` with it. It ships ES modules, type declarations and two stylesheets, and its JavaScript imports no CSS, so it loads in plain Node, server rendering and test runners. Styles are imported by your app, with any bundler that resolves `exports` and CSS imports (Vite, webpack, Next.js and similar).
+
+The two web fonts are optional. To use them, install them next to the package:
+
+```sh
+npm install @fontsource-variable/archivo @fontsource-variable/source-serif-4
+```
 
 ## Quick start
 
-Import the component and its stylesheet once, and give the component a parent with a height: it fills its parent.
+Import the component and its stylesheet once, and give the component a parent with a height: it fills its parent. The fonts import is optional: leave it out, and skip the font packages, and the component falls back to your system fonts.
 
 ```tsx
 import { StrataTimeline, type SummaryLoader } from 'strata-timeline';
 import 'strata-timeline/styles.css';
+import 'strata-timeline/fonts.css'; // optional: Archivo and Source Serif 4, needs the two font packages
 
 const loadSummaries: SummaryLoader = async ({ periods, signal }) => {
   const response = await fetch('/api/summaries', {
