@@ -1,0 +1,1 @@
+Strata Timeline is a React timeline where zooming out changes what a card is: months close into quarters, half-years and a year, and every level is a summary in its own right. Pick a period to read all of it, or start from nothing and one button writes all 19 summaries. npm install strata-timeline · github.com/abhi-sama/strata-timeline

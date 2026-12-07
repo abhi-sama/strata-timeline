@@ -10,3 +10,6 @@ playwright-report
 
 .impeccable/hook.cache.json
 dist-lib
+
+brag-output/
+brag-output-*/
