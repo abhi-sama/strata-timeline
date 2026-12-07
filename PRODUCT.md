@@ -14,7 +14,7 @@ React + TypeScript component, shipped with a Vite demo app. Local React state on
 
 ## Users
 
-People who read AI-generated period summaries of a body of field data and need to move between the short view and the long view quickly. The first audience is field medical teams (MSLs) and the people who review what they hear from HCPs and institutions across a region or territory. They sit at a laptop or desktop, or hold an iPad in landscape or portrait, usually between visits or in a review meeting. The job: pick a span of time, read what happened in it, and step up or down a level to see whether a signal is a blip or a trend.
+People who read period summaries and need to move quickly between recent detail and longer trends. A relationship manager can review household concerns, an analyst can trace estimate revisions, a support lead can compare ticket patterns, a district manager can follow store performance, and a medical affairs team can review what it hears from clinicians and institutions. The reader picks a span, reads what happened, and moves up or down a level to see whether a change persists.
 
 Secondary audience *(assumed)*: developers who embed the component in a host application and wire it to their own summary service.
 
@@ -36,11 +36,11 @@ The zoom level is the level of abstraction. Other timelines zoom to show more or
 
 ## Capabilities and Constraints
 
-- Domain-agnostic: the component takes typed period nodes and callbacks and knows nothing about medicine. The same UI must serve drug or trial insights, institution insights and, later, unrelated subjects.
+- The host supplies typed period summaries, measures, and callbacks. The same component presents each source.
 - Levels: month, quarter, half-year, year, custom. The default level is configurable.
 - Input: mouse drag, wheel, trackpad pinch, touch pan and pinch, keyboard. Targets are sized for touch.
 - Light by default, whatever the system prefers; dark is an option the reader chooses.
-- Demonstration data is entirely fictional: invented compound, study, institution and people names. No real company, product or person.
+- The demo uses entirely fictional organisations, products, people, and records.
 - Out of scope: real AI calls, authentication, npm publishing, deployment.
 - Undecided: the package name for an eventual open-source release, and its licence.
 
@@ -52,7 +52,7 @@ The zoom level is the level of abstraction. Other timelines zoom to show more or
 
 ## Evidence on Hand
 
-No real data, customers or testimonials exist. The demo ships two synthetic datasets (a therapy-area insight feed and an institution insight feed), both labelled as demonstration data. Nothing may be presented as a real finding.
+The demo ships six fictional sources covering wealth management, equity research, customer support, retail operations, therapy insights, and institution insights.
 
 ## Product Principles
 

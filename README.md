@@ -1,16 +1,16 @@
 # Strata Timeline
 
-A full-screen React component for reading summaries over time. Months roll up into quarters, half-years and years. Each period is a card; the cards of one level sit side by side, and the colour of a card's sentiment runs through everything on it. Zoom out to fit more cards, and further to step up a level. A line along the bottom shows the whole range and which part of it the cards are showing.
+Strata Timeline is a React component for reading and comparing summaries over time. Each period has a card with a headline, sentiment, themes, and measures. Select a card to read the full summary and see what changed.
 
-The component knows nothing about any subject. It takes typed data and callbacks, and the host decides what a summary says. The demo fills it with invented field-medical insights.
+The host supplies the summaries and measures. Advisers can review client sentiment, analysts can follow estimate revisions, support teams can track ticket patterns, retailers can compare store performance, and medical affairs teams can review field insights. The screenshots below use fictional data.
 
-![Months as cards, the selected month in full underneath, and the timeline](docs/screenshots/laptop-light.png)
+| Wealth management | Customer support | Retail operations |
+| --- | --- | --- |
+| ![Client reviews, net flows, and household concerns](docs/screenshots/gallery-wealth-light.png) | ![Ticket volume, resolution times, and support themes](docs/screenshots/gallery-support-light.png) | ![Store reports, footfall, and basket size](docs/screenshots/gallery-retail-light.png) |
 
-| | |
-| --- | --- |
-| ![The full summary folded away, cards at full height](docs/screenshots/cards-tall.png) | ![Quarters, after zooming out](docs/screenshots/level-quarter.png) |
-| ![Tablet, portrait](docs/screenshots/ipad-portrait-light.png) | ![Dark theme](docs/screenshots/laptop-dark.png) |
-| ![A first run: what will be generated, and one button](docs/screenshots/state-first-run.png) | ![Generating: rounds with counts while the cards fill in](docs/screenshots/state-generating.png) |
+## Why the name
+
+*Strata* are layers. Monthly summaries roll up into quarters, quarters into half-years, and half-years into years. Zoom out to move up a layer and see a longer period, or zoom in to move down and see more detail. The timeline is the line you move along to find a period at the current layer.
 
 ## Install
 
@@ -54,12 +54,16 @@ Choose a fictional source under **Options → Source**, or open it using the `da
 
 | Source | Light | Dark |
 | --- | --- | --- |
-| **Therapy insights** · `dataset=therapy`<br>For field medical teams tracking the questions clinicians ask about a therapy. | ![Therapy insights in light mode](docs/screenshots/gallery-therapy-light.png) | ![Therapy insights in dark mode](docs/screenshots/gallery-therapy-dark.png) |
-| **Institution insights** · `dataset=institution`<br>For field medical teams following formulary decisions, care pathways, and research at a hospital. | ![Institution insights in light mode](docs/screenshots/gallery-institution-light.png) | ![Institution insights in dark mode](docs/screenshots/gallery-institution-dark.png) |
 | **Wealth management** · `dataset=wealth`<br>For relationship managers tracking household concerns, retirement planning, and net flows. | ![Wealth management in light mode](docs/screenshots/gallery-wealth-light.png) | ![Wealth management in dark mode](docs/screenshots/gallery-wealth-dark.png) |
 | **Equity research** · `dataset=research`<br>For analysts reviewing earnings estimate revisions and coverage of the heat-cell ferry sector. | ![Equity research in light mode](docs/screenshots/gallery-research-light.png) | ![Equity research in dark mode](docs/screenshots/gallery-research-dark.png) |
 | **Customer support** · `dataset=support`<br>For support leads monitoring ticket volume, resolution time, and customer satisfaction. | ![Customer support in light mode](docs/screenshots/gallery-support-light.png) | ![Customer support in dark mode](docs/screenshots/gallery-support-dark.png) |
 | **Retail operations** · `dataset=retail`<br>For district managers reviewing footfall, basket size, staffing, and stock-outs. | ![Retail operations in light mode](docs/screenshots/gallery-retail-light.png) | ![Retail operations in dark mode](docs/screenshots/gallery-retail-dark.png) |
+| **Therapy insights** · `dataset=therapy`<br>For field medical teams tracking the questions clinicians ask about a therapy. | ![Therapy insights in light mode](docs/screenshots/gallery-therapy-light.png) | ![Therapy insights in dark mode](docs/screenshots/gallery-therapy-dark.png) |
+| **Institution insights** · `dataset=institution`<br>For field medical teams following formulary decisions, care pathways, and research at a hospital. | ![Institution insights in light mode](docs/screenshots/gallery-institution-light.png) | ![Institution insights in dark mode](docs/screenshots/gallery-institution-dark.png) |
+
+| First run | Generating summaries |
+| --- | --- |
+| ![A first run showing how many periods will be summarised](docs/screenshots/state-first-run.png) | ![Generation progress by period as the cards fill in](docs/screenshots/state-generating.png) |
 
 ![Customer support on an iPad-size portrait viewport](docs/screenshots/gallery-support-ipad-portrait.png)
 
@@ -88,7 +92,7 @@ Other commands:
 
 | Parameter | Effect |
 | --- | --- |
-| `dataset=institution` | Open the second sample source (also switchable in Options) |
+| `dataset=wealth` | Open a sample source by its identifier from the [gallery](#gallery). Also switchable in Options |
 | `today=2026-12-06` | Pin the current date |
 | `state=first-run` | Where the demo starts: `ready` (the default), `first-run`, `partial` or `no-data`. Also in Options |
 | `speed=0` | Answer without the simulated delay (`speed=3` is three times slower) |
@@ -97,8 +101,6 @@ Other commands:
 | `theme=dark` | Start in a theme: `system`, `light` or `dark` |
 | `palette=cobalt` | Swap the palette through tokens |
 | `store=0` | Do not remember options between visits |
-
-All demo data is fictional. The compound, the study, the institutions, the territories and the people do not exist.
 
 ### Demo start states
 
