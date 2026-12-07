@@ -2,11 +2,21 @@ import '@fontsource-variable/archivo/standard.css';
 import '@fontsource-variable/source-serif-4/opsz.css';
 import './strata-timeline.css';
 
-import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
 import { Brush } from './components/Brush';
 import { CardRow, type RowGeometry } from './components/CardRow';
 import { LevelSwitch, OptionsMenu, RangeControl, ZoomControl } from './components/Controls';
 import { DetailPanel } from './components/DetailPanel';
+import { GenerationPanel, GuidedStart, MissingNotice, RangeEmpty, runAnnouncement } from './components/Generation';
 import { Timeline } from './components/Timeline';
 import {
   DEFAULT_OPTIONS,
@@ -18,6 +28,7 @@ import {
 } from './hooks';
 import { type IsoDate, civilFromDay, clamp, dayToIso, isoToDay, monthIndex, monthStartDay, todayIso } from './lib/dates';
 import { formatPeriod } from './lib/format';
+import { type WaitEstimate, defaultEstimate, formatWait, missingPeriods, rangeStage, remainingPeriods } from './lib/generation';
 import {
   type HierarchyLevel,
   type Period,
@@ -25,6 +36,7 @@ import {
   type RangeValue,
   anchorDay,
   buildPeriodTree,
+  inBuildOrder,
   periodAt,
   periodsAt,
 } from './lib/periods';
@@ -52,6 +64,7 @@ import {
 } from './lib/zoom';
 import { defaultPanels } from './panels';
 import type {
+  EmptyRangeContext,
   SummaryLoader,
   TimelineLabels,
   TimelineOptions,
@@ -61,8 +74,22 @@ import type {
 } from './types';
 
 export interface StrataTimelineProps {
-  /** Asks the host for the summaries of the periods in the range. */
+  /**
+   * Asks the host for the summaries of the periods in the range. A period can
+   * be answered with an `availability` in place of a summary.
+   */
   onRequestSummaries: SummaryLoader;
+  /**
+   * Generates summaries, and only when the reader asks. Give it and a period
+   * reported as `not-generated` is offered for generation, a custom range can
+   * be written again, and progress is shown as summaries are delivered.
+   * Without it nothing offers to generate.
+   */
+  onGenerateSummaries?: SummaryLoader;
+  /** How long generating these periods is expected to take, in seconds: one figure, or a low and a high one. */
+  estimateGeneration?(periods: Period[]): WaitEstimate;
+  /** Shown where a range has nothing to summarise: an action, or a line of your own. */
+  emptyAction?: ReactNode | ((context: EmptyRangeContext) => ReactNode);
   /** The reader's current date. Defaults to the device's local date. */
   today?: IsoDate;
   /** The earliest date a custom range may start. Defaults to 24 months of history. */
@@ -79,6 +106,8 @@ export interface StrataTimelineProps {
   sources?: TimelineSource[];
   sourceId?: string;
   onSourceChange?(id: string): void;
+  /** Controls of your own, at the end of the options. */
+  optionsExtra?: ReactNode;
   /**
    * The panels of the selected period's detail, in order. Defaults to
    * `defaultPanels`; pass your own list to reorder, leave out or add to them.
@@ -120,6 +149,17 @@ const DEFAULT_LABELS: TimelineLabels = {
 
 const DEFAULT_RANGE: RangeValue = { kind: 'preset', preset: '1y' };
 
+/** How long the cards take to come up when a first generation puts them on screen. */
+const ENTRANCE_MS = 900;
+
+/** Where focus goes when the thing that held it has left the screen. */
+const FOCUS_TARGETS = {
+  generation: '[data-focus="generation"]',
+  retry: '[data-focus="retry"]',
+  // Whatever the generation left behind: the guided start, the notice of what is missing, or the selected card.
+  rest: '[data-focus="stage"], [data-focus="notice"], .strata-layer[data-phase="current"] [aria-current="true"]',
+};
+
 /** How long the row takes to travel to a view it was sent to. */
 const GLIDE_MS = 340;
 
@@ -138,7 +178,8 @@ type Action =
   | { type: 'view'; view: CardView }
   | { type: 'focus'; day: number }
   | { type: 'pin'; pin: HierarchyLevel | null }
-  | { type: 'reopen' };
+  | { type: 'reopen' }
+  | { type: 'settle' };
 
 function reducer(state: State, action: Action): State {
   switch (action.type) {
@@ -152,6 +193,9 @@ function reducer(state: State, action: Action): State {
       return { ...state, focusDay: action.day };
     case 'reopen':
       return { ...state, view: null };
+    case 'settle':
+      // The opening view at the most recent period.
+      return { ...state, view: null, focusDay: null };
   }
 }
 
@@ -164,6 +208,9 @@ function reducer(state: State, action: Action): State {
  */
 export function StrataTimeline({
   onRequestSummaries,
+  onGenerateSummaries,
+  estimateGeneration,
+  emptyAction,
   today: todayProp,
   minDate: minDateProp,
   defaultRange = DEFAULT_RANGE,
@@ -174,6 +221,7 @@ export function StrataTimeline({
   sources,
   sourceId,
   onSourceChange,
+  optionsExtra,
   panels = defaultPanels,
   tokens,
   labels: labelsProp,
@@ -208,7 +256,56 @@ export function StrataTimeline({
     [state.range, today, options.alignment, options.includeCurrentMonth],
   );
   const levels = useMemo(() => hierarchyLevels(tree), [tree]);
-  const summaries = useSummaries(tree, onRequestSummaries, sourceId);
+
+  /** What the last generation came to, to be said aloud. It belongs to the range it was for. */
+  const [outcome, setOutcome] = useState<{ tree: typeof tree; sourceId: string | undefined; text: string } | null>(null);
+  const [entrance, setEntrance] = useState(false);
+  const entranceTimer = useRef<number | null>(null);
+  /** The generation began at the guided start, so its end is the first sight of the normal view. */
+  const firstRun = useRef(false);
+  const refocus = useRef<{ target: keyof typeof FOCUS_TARGETS; until: number } | null>(null);
+  const sendFocus = (target: keyof typeof FOCUS_TARGETS) => {
+    refocus.current = { target, until: performance.now() + 600 };
+  };
+  /** Focus that sat in the progress view has nowhere to be once the view goes. */
+  const focusInProgressView = () => document.activeElement?.closest('.strata-generation') != null;
+
+  const summaries = useSummaries(tree, onRequestSummaries, onGenerateSummaries, sourceId, {
+    onGenerationEnd(result, ended) {
+      const total = ended.periods.length;
+      const restoreFocus = refocus.current?.target === 'generation' || focusInProgressView();
+      const kept =
+        ended.arrived === 0
+          ? 'Nothing was written.'
+          : `${ended.arrived} of ${total} ${total === 1 ? 'summary' : 'summaries'} ${ended.arrived === 1 ? 'was' : 'were'} kept.`;
+      if (result === 'failed') {
+        // The failure is an alert in the progress view; saying it here as well would say it twice.
+        setOutcome(null);
+        if (restoreFocus) sendFocus('retry');
+        return;
+      }
+      if (restoreFocus) sendFocus('rest');
+      if (result === 'cancelled') {
+        setOutcome({ tree, sourceId, text: `Generation cancelled. ${kept}` });
+        return;
+      }
+      setOutcome({ tree, sourceId, text: total === 1 ? 'The summary is ready.' : `All ${total} summaries are ready.` });
+      if (firstRun.current) dispatch({ type: 'settle' });
+    },
+  });
+  const generation = summaries.generation;
+  const run = generation.run;
+  const stage = rangeStage(inBuildOrder(tree).map(summaries.statusOf));
+  const missing = missingPeriods(tree, summaries.statusOf);
+  /** What fills the main area: the cards, or one state for the whole range. */
+  const mode: 'cards' | 'start' | 'empty' = run
+    ? 'cards'
+    : stage === 'no-data'
+      ? 'empty'
+      : stage === 'start' && generation.available
+        ? 'start'
+        : 'cards';
+  const navigable = mode === 'cards';
 
   const hasHierarchy = levels.length > 0;
   // A pin only holds while the range has that level; otherwise zoom decides, as in Auto.
@@ -251,6 +348,21 @@ export function StrataTimeline({
     heading.current = null;
   };
   useEffect(() => stopMotion, []);
+  useEffect(
+    () => () => {
+      if (entranceTimer.current !== null) window.clearTimeout(entranceTimer.current);
+    },
+    [],
+  );
+
+  // Focus follows what the reader was doing when a generation starts, stops or ends.
+  useEffect(() => {
+    const wanted = refocus.current;
+    if (!wanted || !root) return;
+    const element = performance.now() < wanted.until ? root.querySelector<HTMLElement>(FOCUS_TARGETS[wanted.target]) : null;
+    if (element || performance.now() >= wanted.until) refocus.current = null;
+    element?.focus({ preventScroll: true });
+  });
 
   const setView = (next: CardView) => {
     live.current = next;
@@ -418,6 +530,26 @@ export function StrataTimeline({
     setView({ level: layout.level, count, nudge: 0, edge: dayOfIndex(tree, layout.level, first) });
   };
 
+  const waitFor = (periods: Period[]) => formatWait(estimateGeneration?.(periods) ?? defaultEstimate(periods.length));
+
+  /** The reader asked for these periods to be generated. */
+  const generate = (periods: Period[]) => {
+    if (periods.length === 0) return;
+    stopMotion();
+    firstRun.current = mode === 'start';
+    if (mode === 'start') {
+      // The cards come on screen with the generation, at the most recent period.
+      dispatch({ type: 'settle' });
+      setEntrance(true);
+      if (entranceTimer.current !== null) window.clearTimeout(entranceTimer.current);
+      entranceTimer.current = window.setTimeout(() => setEntrance(false), ENTRANCE_MS);
+    }
+    setOutcome(null);
+    sendFocus('generation');
+    generation.start(periods);
+  };
+  const generateOne = useStableCallback((period: Period) => generate([period]));
+
   const changeRange = (range: RangeValue) => {
     stopMotion();
     dispatch({ type: 'range', range });
@@ -462,6 +594,11 @@ export function StrataTimeline({
       ? `${shownCount} ${(shownCount === 1 ? labels.levels[activeLevel] : labels.levelsPlural[activeLevel]).toLowerCase()}`
       : '';
 
+  const showNotice = !run && stage === 'partial' && missing.length > 0;
+  // Said aloud: where a generation has got to, then how it ended.
+  const previousOutcome = outcome?.tree === tree && outcome.sourceId === sourceId ? outcome.text : '';
+  const spoken = run?.phase === 'running' ? runAnnouncement(tree, run, labels) : previousOutcome;
+
   const classes = ['strata', className].filter(Boolean).join(' ');
 
   return (
@@ -476,8 +613,8 @@ export function StrataTimeline({
           onChange={changeRange}
         />
         <LevelSwitch
-          levels={levels}
-          active={activeLevel === 'custom' ? null : activeLevel}
+          levels={navigable ? levels : []}
+          active={!navigable || activeLevel === 'custom' ? null : activeLevel}
           pinned={pin}
           labels={labels}
           onChange={setLevelMode}
@@ -485,7 +622,7 @@ export function StrataTimeline({
         <div className="strata-toolbar-end">
           <ZoomControl
             position={position}
-            last={stops.length - 1}
+            last={navigable ? stops.length - 1 : 0}
             valueText={zoomText}
             onStep={zoomStep}
             onChange={zoomTo}
@@ -496,6 +633,7 @@ export function StrataTimeline({
             sources={sources}
             sourceId={sourceId}
             container={root}
+            extra={optionsExtra}
             onChange={changeOptions}
             onSourceChange={(id) => onSourceChange?.(id)}
           />
@@ -504,47 +642,103 @@ export function StrataTimeline({
 
       <div
         className="strata-main"
-        data-detail={options.showDetail ? 'open' : 'closed'}
+        data-detail={options.showDetail || run ? 'open' : 'closed'}
+        data-mode={mode}
+        data-notice={showNotice || undefined}
         style={{ '--active-card-width': `${geometry.cardWidth}px` } as CSSProperties}
       >
-        <CardRow
-          tree={tree}
-          level={activeLevel}
-          geometry={geometry}
-          edge={view?.edge ?? tree.startDay}
-          width={width}
-          selected={selected}
-          summaries={summaries}
-          showMeasures={options.showMeasures}
-          showFullCardSummaries={options.showFullCardSummaries ?? false}
-          reducedMotion={reducedMotion}
-          labels={labels}
-          locale={locale}
-          onGestureStart={stopMotion}
-          onPan={pan}
-          onZoom={zoomBy}
-          onRelease={release}
-          onSelect={selectPeriod}
-          onPage={page}
-          onStepPeriod={(step) => fromKeys(() => stepPeriod(step))}
-          onStepLevel={(step) => fromKeys(() => stepLevel(step))}
-          onZoomStep={(direction) => fromKeys(() => zoomStep(direction))}
-        />
-        <DetailPanel
-          tree={tree}
-          period={selected}
-          summaries={summaries}
-          panels={panels}
-          labels={labels}
-          locale={locale}
-          showMeasures={options.showMeasures}
-          open={options.showDetail}
-          onToggle={(showDetail) => changeOptions({ showDetail })}
-          onSelect={selectPeriod}
-        />
+        {mode === 'empty' ? (
+          <RangeEmpty
+            tree={tree}
+            locale={locale}
+            action={typeof emptyAction === 'function' ? emptyAction({ range: state.range, tree, sourceId }) : emptyAction}
+          />
+        ) : mode === 'start' ? (
+          <GuidedStart
+            tree={tree}
+            missing={missing}
+            statusOf={summaries.statusOf}
+            wait={waitFor(missing)}
+            labels={labels}
+            locale={locale}
+            onGenerate={() => generate(missing)}
+          />
+        ) : (
+          <>
+            {showNotice ? (
+              <MissingNotice
+                tree={tree}
+                missing={missing}
+                labels={labels}
+                onGenerate={generation.available ? () => generate(missing) : undefined}
+              />
+            ) : null}
+            <CardRow
+              tree={tree}
+              level={activeLevel}
+              geometry={geometry}
+              edge={view?.edge ?? tree.startDay}
+              width={width}
+              selected={selected}
+              summaries={summaries}
+              showMeasures={options.showMeasures}
+              showFullCardSummaries={options.showFullCardSummaries ?? false}
+              reducedMotion={reducedMotion}
+              entrance={entrance}
+              labels={labels}
+              locale={locale}
+              onGestureStart={stopMotion}
+              onPan={pan}
+              onZoom={zoomBy}
+              onRelease={release}
+              onSelect={selectPeriod}
+              onGenerate={generation.available ? generateOne : undefined}
+              onPage={page}
+              onStepPeriod={(step) => fromKeys(() => stepPeriod(step))}
+              onStepLevel={(step) => fromKeys(() => stepLevel(step))}
+              onZoomStep={(direction) => fromKeys(() => zoomStep(direction))}
+            />
+            {run ? (
+              <GenerationPanel
+                tree={tree}
+                run={run}
+                statusOf={summaries.statusOf}
+                summaryOf={summaries.get}
+                wait={waitFor(remainingPeriods(run))}
+                labels={labels}
+                locale={locale}
+                onCancel={generation.cancel}
+                onRetry={() => {
+                  sendFocus('generation');
+                  generation.retry();
+                }}
+                onDismiss={() => {
+                  sendFocus('rest');
+                  generation.dismiss();
+                }}
+              />
+            ) : (
+              <DetailPanel
+                tree={tree}
+                period={selected}
+                summaries={summaries}
+                panels={panels}
+                labels={labels}
+                locale={locale}
+                showMeasures={options.showMeasures}
+                open={options.showDetail}
+                missingCount={missing.length}
+                onToggle={(showDetail) => changeOptions({ showDetail })}
+                onSelect={selectPeriod}
+                onGenerateMissing={generation.available && missing.length > 0 ? () => generate(missing) : undefined}
+                onGenerate={generation.available ? generate : undefined}
+              />
+            )}
+          </>
+        )}
       </div>
 
-      {layout && selected.level !== 'custom' ? (
+      {navigable && layout && selected.level !== 'custom' ? (
         <Timeline
           tree={tree}
           level={layout.level}
@@ -581,6 +775,9 @@ export function StrataTimeline({
 
       <p className="strata-sr-only" role="status">
         {labels.levels[selected.level]}: {formatPeriod(selected, { locale })}
+      </p>
+      <p className="strata-sr-only" role="status" data-role="generation-status">
+        {spoken}
       </p>
     </div>
   );

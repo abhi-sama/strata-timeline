@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { type RangePreset, type RangeValue, buildPeriodTree, isoToDay } from '../../src';
 import { composeSummary } from './compose';
-import { DATASETS, createMockLoader } from './source';
+import { DATASETS, createMockLoader, createMockSource } from './source';
 
 const TODAYS = ['2026-12-06', '2026-08-14', '2027-03-01', '2026-02-28'];
 const PRESETS: RangePreset[] = ['3m', '6m', '1y', '2y'];
@@ -182,5 +182,88 @@ describe('mock loader', () => {
     };
     expect((await headlines('therapy'))[0]).toContain('HCPs');
     expect((await headlines('institution'))[0]).toContain('clinicians');
+  });
+});
+
+describe('mock source', () => {
+  const today = '2026-12-06';
+  const tree = buildPeriodTree({ kind: 'preset', preset: '1y' }, { today });
+  const all = tree.levels.flatMap((level) => tree.byLevel[level] ?? []);
+  const request = (periods = all, source = tree) => ({
+    range: source.range,
+    periods,
+    tree: source,
+    sourceId: 'therapy',
+    signal: new AbortController().signal,
+  });
+  const read = async (loader: ReturnType<typeof createMockSource>['load'], periods = all, source = tree) => {
+    const seen = new Map<string, string>();
+    const returned = await loader(request(periods, source), (summaries) => {
+      for (const summary of summaries) seen.set(summary.id, summary.availability ?? 'available');
+    });
+    for (const summary of returned ?? []) seen.set(summary.id, summary.availability ?? 'available');
+    return seen;
+  };
+  const count = (seen: Map<string, string>, availability: string) =>
+    [...seen.values()].filter((value) => value === availability).length;
+
+  it('starts ready by default, with nothing to generate', async () => {
+    const seen = await read(createMockSource({ today, speed: 0 }).load);
+    expect(count(seen, 'available')).toBe(19);
+  });
+
+  it('reports every period as not generated on a first run, and never generates on a read', async () => {
+    const source = createMockSource({ today, speed: 0, state: 'first-run' });
+    expect(count(await read(source.load), 'not-generated')).toBe(19);
+    expect(count(await read(source.load), 'not-generated')).toBe(19);
+  });
+
+  it('generates in rounds, finest first, and keeps what it wrote', async () => {
+    const source = createMockSource({ today, speed: 0, state: 'first-run' });
+    const order: string[] = [];
+    await source.generate(request(), (summaries) => {
+      for (const summary of summaries) order.push(summary.id.split(':')[0]!);
+    });
+    expect(order).toHaveLength(19);
+    expect([...new Set(order)]).toEqual(['month', 'quarter', 'half', 'year']);
+    expect(count(await read(source.load), 'available')).toBe(19);
+  });
+
+  it('is missing everything that touches the last three months when partly generated', async () => {
+    const seen = await read(createMockSource({ today, speed: 0, state: 'partial' }).load);
+    const missing = [...seen].filter(([, availability]) => availability === 'not-generated').map(([id]) => id.split(':')[0]);
+    expect(missing.sort()).toEqual(['half', 'month', 'month', 'month', 'quarter', 'year']);
+    expect(count(seen, 'available')).toBe(13);
+  });
+
+  it('has nothing at all when there is no data', async () => {
+    expect(count(await read(createMockSource({ today, speed: 0, state: 'no-data' }).load), 'no-data')).toBe(19);
+  });
+
+  it('fails the first generation part-way and finishes the rest when asked again', async () => {
+    const source = createMockSource({ today, speed: 0, state: 'first-run', failGeneration: true });
+    const written: string[] = [];
+    const deliver = (summaries: { id: string }[]) => {
+      for (const summary of summaries) written.push(summary.id);
+    };
+    await expect(source.generate(request(), deliver)).rejects.toThrow('stopped responding');
+    expect(written).toHaveLength(5);
+    await source.generate(request(all.filter((period) => !written.includes(period.id))), deliver);
+    expect(new Set(written).size).toBe(19);
+  });
+
+  it('writes a custom range only when asked, then has it', async () => {
+    const custom = buildPeriodTree({ kind: 'custom', start: '2026-09-14', end: '2026-11-02' }, { today });
+    const periods = custom.byLevel.custom ?? [];
+    const source = createMockSource({ today, speed: 0 });
+    expect(count(await read(source.load, periods, custom), 'not-generated')).toBe(1);
+    await source.generate(request(periods, custom), () => {});
+    expect(count(await read(source.load, periods, custom), 'available')).toBe(1);
+  });
+
+  it('estimates a year of summaries at the pace it writes them', () => {
+    const [low, high] = createMockSource({ today }).estimate(all);
+    expect(low).toBeGreaterThan(10);
+    expect(high).toBeLessThan(35);
   });
 });

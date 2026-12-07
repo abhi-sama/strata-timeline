@@ -192,14 +192,14 @@ The component is a one-column (`minmax(0, 1fr)`), three-row grid that fills its 
 - **Row padding.** `--pad` is set by the component from its own width: 2.2% of the width, kept between 24px and 32px. The toolbar, the first card, the detail panel and the row arrows all align to it. Safe-area insets are honoured on all four sides.
 - **Toolbar.** One strip, 12px from the top: range presets and the custom-range button at the start, level centred, zoom and options at the end. Under 1180px the level labels shorten; under 940px the custom-range button drops its text and the slider narrows to 72px; under 820px the slider is hidden, leaving the minus and plus buttons; under 720px the strip wraps.
 - **Card row.** Cards are separated by 14px. A card slot (card plus gap) is never narrower than 244px; below that the row hands over to the next level up. A range opens near 350px per slot. Rows 560px and wider always show at least two cards. Cards are positioned by transform and fade through a mask at both ends of the row.
-- **Detail panel.** Open, it takes a fixed share of the main area, `clamp(232px, 53cqb, 480px)`, so the cards do not move as summaries arrive. The share is 49cqb when the main area is under 640px tall, and 59cqb capped at 620px when it is portrait. Folded, it is its header only. Inside: one column under 960px; text beside measures (1.22fr / 1fr) from 960px; the text runs in two columns with a 32px gap from 1240px; 1.6fr / 1fr between 1400px and 1700px; from 1700px the measures are three columns with the large figures stacked in the third.
+- **Detail panel.** Open, it takes a fixed share of the main area, `clamp(232px, 53cqb, 480px)`, so the cards do not move as summaries arrive. The share is 49cqb when the main area is under 640px tall, and 59cqb capped at 620px when it is portrait. Folded, it is its header only. The body is one scroll region. With measures present, text sits beside them from 960px (1.25fr / 1fr). From 1240px the text runs in up to two columns with a 24px gap, and the body uses a 1.5fr / 1fr split.
 - **Timeline.** `--timeline-height` is 64px (72px on coarse pointers) plus 8px above and below.
 - **Density.** Compact lowers card padding from 16px to 13px and the card and reading sizes by one step.
 
 ### Named Rules
 **The Own-Width Rule.** Size with container queries and `cqi`/`cqb`, not viewport units or width media queries. Media queries are for input and preference only (pointer, hover, reduced motion, forced colours).
 
-**The Tighten By Height Rule.** A card never scrolls and never cuts a line in half. As its height drops it keeps every part and tightens each one, and the excerpt gives up lines first. Under 540px the "Key themes" title is visually hidden and the chips hold one row. Under 440px the gaps tighten, the counts lose their hairline, the sparkline is 28px and, on a card 280px wide or more, the distribution key runs on one line as swatch, name, share. Under 300px the headline is one line and the sparkline 20px. Parts go only at the very end: themes under 250px, counts under 215px, the measures and sparkline under 180px.
+**The Tighten By Height Rule.** A preview gives up lines as the card gets shorter. Under 540px the "Key themes" title is visually hidden and the chips hold one row. Under 440px the gaps tighten, the counts lose their hairline, the sparkline is 28px and, on a card 280px wide or more, the distribution key runs on one line as swatch, name, share. Under 300px the headline is one line and the sparkline 20px. In the preview, themes go under 250px, counts under 215px, and the measures and sparkline under 180px. In the expanded view, the full text scrolls in the card. Below 350px, the card body can also scroll to its supporting measures.
 
 **The Fixed Share Rule.** The detail panel's height depends on the space, never on its content. Longer content scrolls inside it.
 
@@ -245,7 +245,7 @@ A native range input between a minus and a plus icon button, 112px wide. The tra
 
 ### Period card
 A white sheet with a hairline, 16px corners, the card shadow and `--card-pad` on three sides; the sparkline runs flush along the bottom edge. The title is the card's control and its target is the whole card.
-- **Ready:** title, tone pill, headline, excerpt, distribution, counts, themes, sparkline, tightened by height as described in Layout. An excerpt that is cut fades its last line. At 660px wide and up the words sit beside the measures: the words are capped at 40rem and the measures take the rest. While the full summary is open the card stays an excerpt with a 1.0625rem Archivo headline; with it folded, the headline is the serif at 1.25rem and the text is set at reading size in ink.
+- **Ready:** title, tone pill, headline, summary, distribution, counts, themes and sparkline, tightened by height as described in Layout. A preview that runs long fades its last line and offers *Read full summary*. *Show less* returns to the preview. As the card widens, its own width determines the split between text and measures. The reading area gains space and the sparkline spans the card.
 - **Loading:** the title, the word "Summarising…" and skeleton bars (9px, `--line`) that pulse to 45% opacity over 1.4s.
 - **Empty:** a dashed strong-line border, no fill, no shadow, a small run of marks with one missing, and "Nothing recorded" in second ink.
 - **Failed:** a headline and a default "Try again" button.
@@ -273,11 +273,28 @@ The row can be dragged, wheeled, pinched and driven from the keyboard. A round a
 
 ### Detail panel
 A white sheet with the card's border, corners and shadow.
-- **Header:** the period's name in the serif (1.375rem, 620), its tone pill, the level and dates in second ink at 0.8125rem, the in-progress badge, a "Part of" trail of underlined links to the parent periods, and a toggle that folds the panel. Folded, the header shows the headline as a one-line teaser. Under 820px the header drops the level, the date range, the "through" date in the badge and the "Part of" label.
-- **Reading text:** the serif headline, then the summary at reading size, in two columns when the component is 1240px or wider.
-- **Sentiment ring:** a 104px ring with an 11-unit stroke, one arc per band with a small gap between arcs, on a hairline track. The largest band's share and name are in the centre. Beside it, the signed score in the serif and the tone's name, both in the sentiment ink, and the key.
-- **Measures:** a grid of sections with 200px minimum columns (three equal columns from 1700px), each under a label title. Large figures in the serif with a small change beside them; a column chart whose peak is orange and labelled; labelled 4px share bars, orange for themes; and rows linking to the periods this one was built from.
-- **States:** loading shows skeleton lines; empty and failed show a short message and actions.
+- **Header:** the period's name in the serif (1.375rem, 620), the level and dates in second ink at 0.8125rem, the in-progress badge, a "Part of" trail of underlined links to the parent periods, and a toggle that folds the panel. Folded, the header shows the headline as a one-line teaser. Under 820px the header drops the level, the date range, the "through" date in the badge and the "Part of" label.
+- **Reading text:** the serif headline, then the summary at reading size. When displayed beside measures, the text can run in two columns from 1240px.
+- **Sentiment ring:** available as an optional panel. A 104px ring with an 11-unit stroke carries one arc per band. The largest band's share and name are in the centre, with the signed score, tone and key beside it.
+- **Measures:** a grid of sections with columns at least 12rem wide when space allows. The default panels show changes from the previous period, counts and themes beyond those already shown on the card, volume, supporting figures, coverage and links to child periods when available.
+- **States:** loading shows skeleton lines; empty and failed show a short message and actions. A period not generated yet says so under its name, with one default button for the rest of the range. A custom range that is there has a *Regenerate* button in the header, before the toggle.
+
+### Range states
+One state for the whole range, in place of the cards, set directly on the paper: nothing is laid on the desk yet, so there is no sheet.
+- **Layout:** a column at most 44rem wide, centred in the main area a little above the middle, left-aligned inside. A serif title at 1.75rem and 600, one or two sentences in second ink at reading size, then the actions 12px below.
+- **Nothing to summarise:** the empty mark at 40px above the title, a plain statement of the dates with nothing recorded, and the host's action as a default button. No primary button: there is nothing for the component to do.
+- **Guided start:** the dates, the number of summaries in ink at 620, the plan, then the one primary button with the wait beside it in second ink at 0.875rem. For a custom range the button names the exact dates and there is no plan.
+- **The plan:** a row for each level, label at 560, then a cell for each period spanning the months it covers on one shared grid, so a quarter sits under its three months. Cells are 16px tall with 4px corners and a mid-line border on card white; a period with nothing recorded is a dashed gap. Tabular figures throughout.
+- **Notice:** for a partly generated range, a strip above the cards with the accent line, an orange wash, card corners and 0.875rem text: the count in ink at 620, the levels in second ink, and *Generate the rest* as the primary button. It is a statement with one action, not a control band, and it goes when nothing is missing.
+
+### Generation panel
+While summaries are being written the panel under the cards is the generation, on the detail panel's sheet and at its height, opened even if the reader had folded it.
+- **Header:** *Generating summaries* in the serif, "5 of 19 written" and the wait left in second ink, and *Cancel* as a default button at the end. Under 820px the count stays and the wait drops.
+- **Progress line:** a native `<progress>` 3px tall across the sheet under the header, orange on a hairline track, in place of the header's rule.
+- **Rounds:** the plan again with 14px cells on `--paper-2`: written cells fill orange over 240ms, the round being written pulses its unwritten cells, rounds still to come are in third ink, and each row ends with "5 of 12". Beside it from 940px, and under it below that, the summaries written so far, the latest first, as hairline rows of name and headline.
+- **Single summary:** a custom range shows *Writing the summary for …* in the serif over skeleton lines, with the dates and the wait in the header.
+- **Stopped:** the header reads *Generation stopped* with no Cancel. A serif line says how many were not written, a sentence gives the reason and what was kept, then *Try again* (primary) and *Keep what arrived*. The rounds stay underneath as they stood.
+- **Cards and dots:** a period not generated yet has ruled, unfilled skeleton lines that do not pulse and a dotted ring for a dot; one being generated has the loading skeleton and a pulsing dot.
 
 ### Timeline
 A 2px hairline with one dot per period of the level on screen.
@@ -296,8 +313,9 @@ A card-white sheet with a hairline, 16px corners, 16px padding and the popover s
 - **Level merge.** Going coarser, the outgoing cards move 42% of the way toward the middle of their parent, shrink to 0.94 and fade over 300ms; the parent cards fade in from 0.965 over 360ms.
 - **Level split.** Going finer, the parent cards grow to 1.02 and fade over 260ms on a plain ease-out; the children open out from the parent's middle, from 0.94, over 380ms. The outgoing layer is removed after 380ms.
 - **Easing.** `--ease-out` is `cubic-bezier(0.23, 1, 0.32, 1)`. Level changes animate opacity, translate and scale only.
+- **Generation.** Starting a first run brings the cards up one after another, 45ms apart, over 360ms. A summary that arrives while its card is on screen settles in over 320ms from 6px lower and a 3px blur; a row in the written list does the same over 280ms. Plan cells change colour over 240ms and the progress line grows over 300ms. The range states, the notice and the generation panel fade in over 200ms.
 - **Small changes.** Hover and press 120ms; segments, dots and switches 140ms; card border and tint 160ms; popovers open in 180ms from 0.96; the detail body fades in over 200ms.
-- **Reduced motion.** The glide is skipped and the row jumps to its target. The outgoing level is not drawn and the incoming one does not animate. Popovers fade in 140ms with no scale, the detail body does not fade in, skeletons do not pulse, and the switch thumb does not slide.
+- **Reduced motion.** The glide is skipped and the row jumps to its target. The outgoing level is not drawn and the incoming one does not animate. Popovers fade in 140ms with no scale, the detail body does not fade in, skeletons do not pulse, and the switch thumb does not slide. Cards do not come up in sequence, an arriving summary fades in over 160ms without moving, and plan cells and dots do not pulse.
 
 ### Accessibility
 - Focus is a 2px ink outline offset 2px on every control; a card shows it around the whole card, a segment around the segment.
@@ -305,6 +323,9 @@ A card-white sheet with a hairline, 16px corners, 16px padding and the popover s
 - Segmented controls are radio groups of native inputs; the zoom control is a native range input with a spoken value; window and brush handles are sliders with spoken values.
 - The card row, the timeline and the brush answer the arrow keys, Home and End.
 - The selected card and dot carry `aria-current`; loading cards and the loading panel carry `aria-busy`; a failed summary is announced as an alert and a date problem as a status.
+- A generation is announced through a polite status: what is being generated when it starts, each round as the one before it finishes, and how it ended ("All 19 summaries are ready.", or how many were kept after a cancel). A failure is an alert. The progress line is a native `<progress>` with a name and is never focused.
+- Focus follows a generation: to the panel when it starts, to *Try again* when it fails, and when the panel goes, to the guided start, the notice's button or the selected card, if focus was inside the panel.
+- The rounds are an ordered list and the round being written carries `aria-current="step"`. The plan's cells are decoration; the counts beside them are the text.
 - State that is drawn is also said: hidden text gives a card's level and status, a tone pill's score, and a trend mark's direction; the ring has a text title listing every band.
 - Hover styles apply only with `(hover: hover) and (pointer: fine)`.
 - Under forced colours, selection and the windows are outlined in the system highlight, sentiment marks keep their colours, and the row's edge mask is removed.
@@ -329,6 +350,8 @@ A card-white sheet with a hairline, 16px corners, 16px padding and the popover s
 - **Don't** hand-pick sentiment inks or washes; derive them from the three hues.
 - **Don't** set body text, labels or controls in the serif, and don't use uppercase or letter-spaced labels.
 - **Don't** deepen the shadow to show selection or hover; change the border and the tint.
-- **Don't** let the detail panel's height follow its content, or let a card scroll.
-- **Don't** add a second control band, a header or a footer; new controls go in the toolbar or a popover.
+- **Don't** let the detail panel's height follow its content.
+- **Don't** add a second control band, a header or a footer; new controls go in the toolbar or a popover. The notice of missing summaries is a statement with one action and goes when it is no longer true.
+- **Don't** put more than one primary button in the main area, and don't generate anything the reader has not asked for.
+- **Don't** block the cards behind a spinner while summaries are written; each card fills in as its summary arrives.
 - **Don't** use viewport units or width media queries for layout; the component may not be full-window in a host.
