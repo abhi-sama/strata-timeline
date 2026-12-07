@@ -18,7 +18,7 @@ The host supplies the summaries and measures. Advisers can review client sentime
 npm install strata-timeline
 ```
 
-React and React DOM 19.2 or later are peer dependencies; install them if the app does not have them. The package brings `@radix-ui/react-popover` with it. It ships ES modules, type declarations and two stylesheets, and its JavaScript imports no CSS, so it loads in plain Node, server rendering and test runners. Styles are imported by your app, with any bundler that resolves `exports` and CSS imports (Vite, webpack, Next.js and similar).
+React and React DOM 19.2 or later are peer dependencies; install them if the app does not have them. The package brings `@radix-ui/react-popover` with it. It ships ES modules, type declarations and two stylesheets, and its JavaScript imports no CSS, so it loads in plain Node, server rendering and test runners. Styles are imported by your app, with any bundler that resolves `exports` and CSS imports (Vite, webpack, Next.js and similar). In Next.js, see [Next.js](#nextjs).
 
 The two web fonts are optional. To use them, install them next to the package:
 
@@ -54,6 +54,44 @@ export function Page() {
 ```
 
 The sections below cover [props](#props), the [data contract](#data-contract) and the [implementation guide](docs/IMPLEMENTATION-GUIDE.md) for generating and storing summaries from your own records. A coding agent can do the integration with the [agent skill](#agent-skill).
+
+## Next.js
+
+Next.js 16 or later, because the component needs React 19.2. The JavaScript starts with a `"use client"` directive, so the component imports straight into a Server Component with no wrapper.
+
+**App Router.** Import the stylesheet once in the root layout, and the component wherever you use it:
+
+```tsx
+// app/layout.tsx
+import 'strata-timeline/styles.css';
+import 'strata-timeline/fonts.css'; // optional, needs the two font packages
+```
+
+```tsx
+// app/page.tsx
+import { Suspense } from 'react';
+import { StrataTimeline, type SummaryLoader } from 'strata-timeline';
+
+const loadSummaries: SummaryLoader = async (request) => {
+  'use server';
+  return []; // read PeriodSummary[] for request.periods from your store
+};
+
+export default function Page() {
+  return (
+    <div style={{ height: '100dvh' }}>
+      <Suspense>
+        <StrataTimeline onRequestSummaries={loadSummaries} />
+      </Suspense>
+    </div>
+  );
+}
+```
+
+- A Server Component can pass the component only a Server Action as a callback. Any other function (`onSelect`, `emptyAction` as a function and so on) needs a small file of your own that starts with `"use client"`.
+- The `<Suspense>` is needed when `cacheComponents` is on, which `create-next-app` sets by default: with no `today` prop the component reads the current date while rendering.
+
+**Pages Router.** Import the stylesheets in `pages/_app.tsx`, and use the component in a page as in [Quick start](#quick-start).
 
 ## Gallery
 

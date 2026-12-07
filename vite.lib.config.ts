@@ -33,6 +33,9 @@ export default defineConfig({
     rollupOptions: {
       // Peers and runtime dependencies stay out of the bundle; the optional fonts are only reached through fonts.css.
       external: [/^react($|\/)/, /^react-dom($|\/)/, /^@radix-ui\//, /^@fontsource-variable\//],
+      // The component uses state and effects, so Next.js App Router needs it marked as a client module.
+      // A banner is written after minification, so the directive stays the first statement of the file.
+      output: { banner: "'use client';" },
     },
   },
 });
