@@ -68,6 +68,10 @@ export function useZoomGestures(
 
     const onPointerDown = (event: PointerEvent) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
+      if ((event.target as Element).closest('[data-card-scroll]')) {
+        suppressClick = false;
+        return;
+      }
       if (!drag) return;
       latest.current.onGestureStart();
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -152,6 +156,8 @@ export function useZoomGestures(
     };
 
     const onWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && !event.shiftKey && Math.abs(event.deltaY) >= Math.abs(event.deltaX) &&
+          (event.target as Element).closest('[data-card-scroll]')) return;
       event.preventDefault();
       if (wheelTimer === null) latest.current.onGestureStart();
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientWidth : 1;

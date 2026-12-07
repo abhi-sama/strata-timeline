@@ -4,7 +4,6 @@ import { formatDay, formatDayRange, formatPeriod } from '../lib/format';
 import { MONTHS_PER_LEVEL, type Period, type PeriodTree, ancestorsOf, childrenOf, periodsAt } from '../lib/periods';
 import { panelTitle } from '../panels';
 import type { PanelContext, TimelineLabels, TimelinePanel } from '../types';
-import { TonePill } from './Sentiment';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Retry } from './icons';
 
 interface DetailPanelProps {
@@ -83,7 +82,6 @@ export function DetailPanel({
   const below = shown.filter((panel) => panel.placement === 'below');
   const nearest = status === 'empty' ? nearestWithData(tree, period, summaries) : null;
   const unitMonths = period.level === 'custom' || period.level === 'month' ? 0 : MONTHS_PER_LEVEL[period.level];
-  const sentiment = context && showMeasures ? context.summary.metrics?.sentiment : undefined;
   const hasChildren = children.length > 0 && childLevel && childLevel !== 'custom';
 
   return (
@@ -96,7 +94,6 @@ export function DetailPanel({
       <header className="strata-detail-head">
         <div className="strata-detail-title">
           <h2 id={headingId}>{name}</h2>
-          {sentiment ? <TonePill sentiment={sentiment} labels={labels} /> : null}
           {!open && context?.summary.headline ? (
             <p className="strata-detail-teaser">{context.summary.headline}</p>
           ) : null}
@@ -161,6 +158,9 @@ export function DetailPanel({
                     <p key={index}>{paragraph}</p>
                   ))}
                 </div>
+                {shown.length === 0 && !hasChildren ? (
+                  <p className="strata-detail-note">No additional details for this period.</p>
+                ) : null}
                 {below.length > 0 ? (
                   <div className="strata-below">
                     <Panels panels={below} context={context} />
