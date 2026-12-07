@@ -62,7 +62,33 @@ function CardSummary({
   const textRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    if (!scrollable && textRef.current) textRef.current.scrollTop = 0;
+    const text = textRef.current;
+    if (!text) return;
+    if (!scrollable) {
+      text.scrollTop = 0;
+      return;
+    }
+
+    const updateScrollEdges = () => {
+      const { scrollTop, scrollHeight, clientHeight } = text;
+      const maxScroll = scrollHeight - clientHeight;
+      // The heights are rounded, while scrollTop can be fractional or overshoot during a bounce.
+      text.toggleAttribute('data-more-above', maxScroll > 0 && scrollTop > 0);
+      text.toggleAttribute('data-more-below', maxScroll > 0 && maxScroll - Math.max(0, scrollTop) > 0.5);
+    };
+
+    updateScrollEdges();
+    text.addEventListener('scroll', updateScrollEdges, { passive: true });
+    const observer = new ResizeObserver(updateScrollEdges);
+    observer.observe(text);
+    if (text.firstElementChild) observer.observe(text.firstElementChild);
+
+    return () => {
+      observer.disconnect();
+      text.removeEventListener('scroll', updateScrollEdges);
+      text.removeAttribute('data-more-above');
+      text.removeAttribute('data-more-below');
+    };
   }, [scrollable]);
 
   return (

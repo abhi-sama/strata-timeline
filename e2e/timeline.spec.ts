@@ -208,6 +208,13 @@ test.describe('cards', () => {
     const scrollTop = () => text.evaluate((element) => element.scrollTop);
     const initialZoom = await zoomSlider(page).inputValue();
 
+    await expect.poll(() => text.evaluate((element) => ({
+      gutter: (element as HTMLElement).offsetWidth - element.clientWidth,
+      scrollbar: getComputedStyle(element).scrollbarWidth,
+    }))).toEqual({ gutter: 0, scrollbar: 'none' });
+    await expect(text).not.toHaveAttribute('data-more-above');
+    await expect(text).toHaveAttribute('data-more-below');
+
     await december.getByRole('button', { name: /^Dec 2026/ }).focus();
     await page.keyboard.press('Tab');
     await expect(text).toBeFocused();
@@ -216,6 +223,8 @@ test.describe('cards', () => {
     await expect(zoomSlider(page)).toHaveValue(initialZoom);
     await page.mouse.wheel(0, 80);
     await expect.poll(scrollTop).toBeGreaterThan(0);
+    await expect(text).toHaveAttribute('data-more-above');
+    await expect(text).toHaveAttribute('data-more-below');
 
     await page.keyboard.press('End');
     await expect.poll(() => text.evaluate((element) => {
@@ -223,6 +232,8 @@ test.describe('cards', () => {
       const last = element.querySelector('p:last-child')!.getBoundingClientRect();
       return last.bottom <= bounds.bottom + 1 && window.scrollY === 0;
     })).toBe(true);
+    await expect(text).toHaveAttribute('data-more-above');
+    await expect(text).not.toHaveAttribute('data-more-below');
     await page.mouse.wheel(0, 300);
     await expect(zoomSlider(page)).toHaveValue(initialZoom);
     await expect(row(page)).toHaveAttribute('data-level', 'month');
