@@ -2,11 +2,11 @@
 
 Strata Timeline is a React component for reading and comparing summaries over time. Each period has a card with a headline, sentiment, themes, and measures. Select a card to read the full summary and see what changed.
 
-The host supplies the summaries and measures. Advisers can review client sentiment, analysts can follow estimate revisions, support teams can track ticket patterns, retailers can compare store performance, and medical affairs teams can review field insights. The screenshots below use fictional data.
+The host supplies the summaries and measures. Advisers can review client sentiment, analysts can follow estimate revisions, support teams can track ticket patterns, retailers can compare store performance, and medical affairs teams can review field insights. The recordings and screenshots below use fictional data.
 
-| Wealth management | Customer support | Retail operations |
-| --- | --- | --- |
-| ![Client reviews, net flows, and household concerns](docs/screenshots/gallery-wealth-light.png) | ![Ticket volume, resolution times, and support themes](docs/screenshots/gallery-support-light.png) | ![Store reports, footfall, and basket size](docs/screenshots/gallery-retail-light.png) |
+![A walkthrough of the timeline: zooming out through the months, quarters, half-years and a year, dragging the timeline, reading the summary of a period, and generating the summaries of a first run](docs/media/walkthrough.gif)
+
+The recording above is the demo. [Watch it as an MP4](docs/media/walkthrough.mp4).
 
 ## Why the name
 
@@ -106,9 +106,9 @@ Choose a fictional source under **Options → Source**, or open it using the `da
 | **Therapy insights** · `dataset=therapy`<br>For field medical teams tracking the questions clinicians ask about a therapy. | ![Therapy insights in light mode](docs/screenshots/gallery-therapy-light.png) | ![Therapy insights in dark mode](docs/screenshots/gallery-therapy-dark.png) |
 | **Institution insights** · `dataset=institution`<br>For field medical teams following formulary decisions, care pathways, and research at a hospital. | ![Institution insights in light mode](docs/screenshots/gallery-institution-light.png) | ![Institution insights in dark mode](docs/screenshots/gallery-institution-dark.png) |
 
-| First run | Generating summaries |
-| --- | --- |
-| ![A first run showing how many periods will be summarised](docs/screenshots/state-first-run.png) | ![Generation progress by period as the cards fill in](docs/screenshots/state-generating.png) |
+A first run starts from nothing: the guided start says what will be written, then the cards fill in as each summary arrives. Here the generation fails part-way, keeps what arrived, and *Try again* writes only the rest. [MP4](docs/media/generate.mp4)
+
+![A first run: what will be generated, the progress by round while the cards fill in, a failure part-way that keeps the five summaries that arrived, and Try again writing the rest](docs/media/generate.gif)
 
 ![Customer support on an iPad-size portrait viewport](docs/screenshots/gallery-support-ipad-portrait.png)
 
@@ -132,6 +132,7 @@ Other commands:
 | `npm run typecheck` | TypeScript, strict |
 | `npm run lint` | ESLint |
 | `npm run build` | Type-checks and builds the demo into `dist/` |
+| `npm run record:demo` | Records the animations above from the demo into `docs/media/` (an MP4 and a GIF for each). Needs `ffmpeg` and Chromium; run it again after a change to the interface |
 
 ### Demo URL parameters
 
@@ -160,12 +161,13 @@ Nothing in the demo calls a model or a server. A mock source stands in for a sum
 | `/?state=no-data` | Nothing has been recorded: the empty state, with the host's own action |
 | `/` then *Custom* | Choose dates and select *Generate summary for …*. Once the summary arrives, choose *Regenerate* to refresh it. |
 
-![A partly generated range](docs/screenshots/state-partial.png)
+A custom range is one summary for exactly the dates chosen. The range waits with one button, shows the summary being written, and offers *Regenerate* once it is there. [MP4](docs/media/custom-range.mp4)
 
-| | |
+![Choosing custom dates, generating the summary for them, and reading it](docs/media/custom-range.gif)
+
+| Nothing to summarise | Partly generated |
 | --- | --- |
-| ![Nothing to summarise](docs/screenshots/state-no-data.png) | ![A generation that stopped part-way](docs/screenshots/state-generation-failed.png) |
-| ![A custom range waiting to be generated](docs/screenshots/state-custom-ready.png) | ![A custom range being generated](docs/screenshots/state-custom-generating.png) |
+| ![Nothing to summarise](docs/screenshots/state-no-data.png) | ![A partly generated range](docs/screenshots/state-partial.png) |
 
 ## How it works
 

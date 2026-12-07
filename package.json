@@ -50,6 +50,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "record:demo": "node scripts/record-demo.mjs",
     "build:lib": "vite build -c vite.lib.config.ts && tsc -p tsconfig.build.json",
     "prepack": "npm run build:lib && node scripts/pack-readme.mjs rewrite",
     "postpack": "node scripts/pack-readme.mjs restore"
