@@ -31,9 +31,13 @@ interface CardRowProps extends ZoomGestureHandlers {
   showMeasures: boolean;
   showFullCardSummaries: boolean;
   reducedMotion: boolean;
+  /** The row has just come on screen for a generation: its cards come up one after another. */
+  entrance: boolean;
   labels: TimelineLabels;
   locale: string | undefined;
   onSelect(period: Period): void;
+  /** Asks for one period to be generated again. Absent when the host does not generate. */
+  onGenerate: ((period: Period) => void) | undefined;
   /** Shows the cards before or after the ones on screen. */
   onPage(direction: -1 | 1): void;
   onStepPeriod(step: -1 | 1 | 'first' | 'last'): void;
@@ -72,6 +76,7 @@ interface LayerProps {
   labels: TimelineLabels;
   locale: string | undefined;
   onSelect(period: Period): void;
+  onGenerate: ((period: Period) => void) | undefined;
 }
 
 function Layer({
@@ -88,6 +93,7 @@ function Layer({
   labels,
   locale,
   onSelect,
+  onGenerate,
 }: LayerProps) {
   const periods = periodsAt(tree, level);
   const { from, to } = visibleRange(geometry);
@@ -122,7 +128,7 @@ function Layer({
       <div
         key={period.id}
         className="strata-slot"
-        style={{ '--i': index, '--pull': `${pull.toFixed(1)}px` } as CSSProperties}
+        style={{ '--i': index, '--n': index - from, '--pull': `${pull.toFixed(1)}px` } as CSSProperties}
       >
         <PeriodCard
           period={period}
@@ -136,6 +142,7 @@ function Layer({
           locale={locale}
           onSelect={onSelect}
           onRetry={summaries.retry}
+          onGenerate={onGenerate}
         />
       </div>,
     );
@@ -255,6 +262,7 @@ export function CardRow(props: CardRowProps) {
     labels,
     locale,
     onSelect: props.onSelect,
+    onGenerate: props.onGenerate,
   };
 
   return (
@@ -294,6 +302,7 @@ export function CardRow(props: CardRowProps) {
         data-level={level}
         data-more-start={canPageBack || undefined}
         data-more-end={canPageOn || undefined}
+        data-entrance={props.entrance || undefined}
         onKeyDown={handleKeyDown}
       >
         {width > 0 && from !== null && leavingGeometry ? (

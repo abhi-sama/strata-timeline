@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import type { Summaries } from '../hooks';
+import type { Summaries, SummaryStatus } from '../hooks';
 import { formatDay, formatDayRange, formatPeriod } from '../lib/format';
 import { MONTHS_PER_LEVEL, type Period, type PeriodTree, ancestorsOf, childrenOf, periodsAt } from '../lib/periods';
 import { panelTitle } from '../panels';
@@ -15,9 +15,24 @@ interface DetailPanelProps {
   locale: string | undefined;
   showMeasures: boolean;
   open: boolean;
+  /** How many summaries of the range have something to summarise and have not been generated. */
+  missingCount: number;
   onToggle(open: boolean): void;
   onSelect(period: Period): void;
+  /** Generates every missing summary of the range. Absent when the host does not generate. */
+  onGenerateMissing: (() => void) | undefined;
+  /** Generates these periods again. Absent when the host does not generate. */
+  onGenerate: ((periods: Period[]) => void) | undefined;
 }
+
+const CHILD_STATE: Record<Exclude<SummaryStatus, 'ready'>, string> = {
+  loading: 'Summarising…',
+  empty: 'Nothing recorded',
+  failed: 'Could not be loaded',
+  'not-generated': 'Not generated yet',
+  generating: 'Generating…',
+  'generation-failed': 'Could not be generated',
+};
 
 /** The nearest periods at the same level, either side, that are not empty. */
 function nearestWithData(tree: PeriodTree, period: Period, summaries: Summaries) {
@@ -60,8 +75,11 @@ export function DetailPanel({
   locale,
   showMeasures,
   open,
+  missingCount,
   onToggle,
   onSelect,
+  onGenerateMissing,
+  onGenerate,
 }: DetailPanelProps) {
   const headingId = useId();
   const bodyId = useId();
@@ -83,13 +101,16 @@ export function DetailPanel({
   const nearest = status === 'empty' ? nearestWithData(tree, period, summaries) : null;
   const unitMonths = period.level === 'custom' || period.level === 'month' ? 0 : MONTHS_PER_LEVEL[period.level];
   const hasChildren = children.length > 0 && childLevel && childLevel !== 'custom';
+  const busy = status === 'loading' || status === 'generating';
+  // One summary for exactly these dates can be written again on request.
+  const canRegenerate = period.level === 'custom' && status === 'ready' && onGenerate !== undefined;
 
   return (
     <article
       className="strata-detail"
       data-open={open || undefined}
       aria-labelledby={headingId}
-      aria-busy={status === 'loading' || undefined}
+      aria-busy={busy || undefined}
     >
       <header className="strata-detail-head">
         <div className="strata-detail-title">
@@ -125,6 +146,12 @@ export function DetailPanel({
               ))}
             </ol>
           </nav>
+        ) : null}
+        {canRegenerate ? (
+          <button type="button" className="strata-button strata-detail-action" onClick={() => onGenerate([period])}>
+            <Retry />
+            Regenerate
+          </button>
         ) : null}
         <button
           type="button"
@@ -169,9 +196,11 @@ export function DetailPanel({
               </>
             ) : null}
 
-            {status === 'loading' ? (
+            {busy ? (
               <>
-                <h3 className="strata-pending-title">Summarising {name}</h3>
+                <h3 className="strata-pending-title">
+                  {status === 'generating' ? 'Generating' : 'Summarising'} {name}
+                </h3>
                 <div className="strata-skeleton" aria-hidden="true">
                   {[96, 100, 91, 97, 62, 0, 99, 94, 88, 41].map((line, index) =>
                     line === 0 ? <span key={index} data-gap /> : <span key={index} style={{ width: `${line}%` }} />,
@@ -188,6 +217,37 @@ export function DetailPanel({
                   <Retry />
                   Try again
                 </button>
+              </div>
+            ) : null}
+
+            {status === 'generation-failed' ? (
+              <div className="strata-problem" role="alert">
+                <h3>The summary for {name} could not be generated</h3>
+                <p>Nothing was changed.{onGenerate ? ' Try again in a moment.' : ''}</p>
+                {onGenerate ? (
+                  <button type="button" className="strata-button" onClick={() => onGenerate([period])}>
+                    <Retry />
+                    Try again
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+
+            {status === 'not-generated' ? (
+              <div className="strata-empty">
+                <h3>No summary for {name} yet</h3>
+                <p>
+                  There is something to summarise in this {levelName.toLowerCase()}, and its summary has not been
+                  generated.
+                  {missingCount > 1 ? ` It is one of ${missingCount} summaries missing from this range.` : ''}
+                </p>
+                {onGenerateMissing ? (
+                  <div className="strata-empty-actions">
+                    <button type="button" className="strata-button" onClick={onGenerateMissing}>
+                      {missingCount > 1 ? 'Generate the rest' : 'Generate it'}
+                    </button>
+                  </div>
+                ) : null}
               </div>
             ) : null}
 
@@ -237,11 +297,7 @@ export function DetailPanel({
                             <span className="strata-child-headline" data-status={childStatus}>
                               {childStatus === 'ready'
                                 ? (childSummary?.headline ?? 'Summary ready')
-                                : childStatus === 'loading'
-                                  ? 'Summarising…'
-                                  : childStatus === 'failed'
-                                    ? 'Could not be loaded'
-                                    : 'Nothing recorded'}
+                                : CHILD_STATE[childStatus]}
                             </span>
                             <ChevronRight />
                           </button>

@@ -356,6 +356,12 @@
   }
 }
 
+/* A host's action may be a link. */
+a.strata-button {
+  color: inherit;
+  text-decoration: none;
+}
+
 .strata-button:active,
 .strata-icon-button:active:not(:disabled) {
   scale: 0.97;
@@ -714,6 +720,12 @@
   background: var(--accent);
 }
 
+/* The host's own controls, after the component's. */
+.strata-options-extra {
+  margin-block-start: 2px;
+  border-block-start: 1px solid var(--line);
+}
+
 .strata-switch input:checked::before {
   translate: 16px 0;
 }
@@ -737,6 +749,16 @@
 /* Wider cards need fewer lines. Keep the folded panel next to the shorter row. */
 .strata-main[data-detail='closed']:has(.strata-layer[data-phase='current'] .strata-card[data-status='ready']) {
   max-block-size: max(28rem, calc(76rem - var(--active-card-width) * 0.72));
+}
+
+/* A notice of what is missing sits above the cards. */
+.strata-main[data-notice] {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+/* One state for the whole range has the area to itself. */
+.strata-main:is([data-mode='start'], [data-mode='empty']) {
+  grid-template-rows: minmax(0, 1fr);
 }
 
 /* ------------------------------------------------------------------- row */
@@ -810,6 +832,14 @@
 
   .strata-layer[data-phase='current'][data-motion='split'] .strata-slot {
     animation: strata-open-out 380ms var(--ease-out) both;
+  }
+}
+
+/* A first generation puts the cards on screen: they come up one after another, the earliest first. */
+@media (prefers-reduced-motion: no-preference) {
+  .strata-row-viewport[data-entrance] .strata-layer[data-phase='current'] .strata-slot {
+    animation: strata-rise 360ms var(--ease-out) both;
+    animation-delay: calc(var(--n, 0) * 45ms);
   }
 }
 
@@ -1534,6 +1564,34 @@
   }
 }
 
+/* Not generated yet: the lines are ruled and nothing is written on them. */
+.strata-skeleton[data-still] span:not([data-gap]) {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+  animation: none;
+}
+
+/* A summary that arrives while its card is on screen settles into it. */
+@media (prefers-reduced-motion: no-preference) {
+  .strata-card[data-arrived] > :not(.strata-card-head) {
+    animation: strata-arrive 320ms var(--ease-out) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strata-card[data-arrived] > :not(.strata-card-head) {
+    animation: strata-fade 160ms ease-out both;
+  }
+}
+
+@keyframes strata-arrive {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+    filter: blur(3px);
+  }
+}
+
 /* Nothing recorded: the card stays in its place in time, visibly a gap. */
 .strata-card[data-status='empty'] {
   border-style: dashed;
@@ -1737,6 +1795,15 @@
   margin-inline-start: auto;
 }
 
+/* An action on the whole summary: writing it again, or stopping it being written. */
+.strata-detail-action {
+  margin-inline-start: auto;
+}
+
+.strata-detail:has(.strata-detail-action) .strata-detail-toggle {
+  margin-inline-start: 0;
+}
+
 /* Narrow: the name and what it is part of stay on one line; the dates are in the name. */
 @container strata (inline-size < 820px) {
   .strata-crumbs-label,
@@ -1747,6 +1814,11 @@
 
   .strata-detail-head {
     gap: 2px 12px;
+  }
+
+  /* How far a generation has come is not said anywhere else in the header. */
+  .strata-generation .strata-when > span:first-child {
+    display: inline;
   }
 }
 
@@ -2241,6 +2313,18 @@
   background: none;
 }
 
+/* Not generated yet: a ring of points, there to be filled in. */
+.strata-dot:is([data-status='not-generated'], [data-status='generation-failed']) .strata-dot-mark {
+  border-style: dotted;
+  background: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .strata-dot[data-status='generating']:not([aria-current='true']) .strata-dot-mark {
+    animation: strata-pulse 1.4s ease-in-out infinite alternate;
+  }
+}
+
 .strata-dot[aria-current='true'] .strata-dot-mark {
   scale: 1;
   border-style: solid;
@@ -2488,6 +2572,329 @@
   inset: -4px -14px;
 }
 
+/* ----------------------------------------------------------- range states */
+
+/*
+ * One state for the whole range, in place of the cards: nothing to summarise,
+ * or something to summarise and nothing written yet. It sits on the paper, not
+ * on a sheet, so it reads as the desk before anything has been laid on it.
+ */
+.strata-stage {
+  display: grid;
+  min-block-size: 0;
+  padding: 24px max(var(--pad), env(safe-area-inset-right, 0px)) 24px max(var(--pad), env(safe-area-inset-left, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .strata-stage {
+    animation: strata-fade 200ms ease-out both;
+  }
+}
+
+.strata-stage-body {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  inline-size: min(100%, 44rem);
+  /* A little above the middle, where a page is opened. */
+  margin: auto;
+  padding-block-end: 5cqb;
+}
+
+.strata-stage h2 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.strata-stage h2:focus-visible {
+  outline: none;
+}
+
+.strata-stage p {
+  max-inline-size: 62ch;
+  color: var(--ink-2);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.strata-stage p strong {
+  color: var(--ink);
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+
+.strata-stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-block-start: 12px;
+}
+
+/* The one thing to do here. A button that names its dates may need a second line where there is little room. */
+.strata-stage-actions .strata-button[data-variant='primary'] {
+  padding: 8px 18px;
+  font-weight: 620;
+  white-space: normal;
+  text-align: start;
+}
+
+.strata-stage-wait {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.strata-empty-mark[data-large] {
+  gap: 7px;
+  block-size: 40px;
+  margin-block: 0 8px;
+}
+
+.strata-empty-mark[data-large] span {
+  inline-size: 9px;
+  border-radius: 5px;
+  background: color-mix(in oklab, var(--line-strong) 45%, var(--line));
+}
+
+.strata-empty-mark[data-large] span[data-gap] {
+  block-size: 9px;
+  background: none;
+}
+
+/*
+ * The range as its levels: a row for each, a cell for each period over the
+ * months it covers, so every quarter sits under its three months. Before a
+ * generation it is what will be written; during one, how far it has come.
+ */
+.strata-plan {
+  --cell: var(--surface);
+  --cell-size: 16px;
+  display: grid;
+  gap: 9px;
+  inline-size: 100%;
+  margin-block: 10px 2px;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.strata-plan li {
+  display: grid;
+  grid-template-columns: 6.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.strata-plan-label {
+  font-weight: 560;
+  white-space: nowrap;
+}
+
+.strata-plan-count {
+  min-inline-size: 4.25rem;
+  color: var(--ink-2);
+  text-align: end;
+  white-space: nowrap;
+}
+
+.strata-plan li[data-state='waiting'] :is(.strata-plan-label, .strata-plan-count) {
+  color: var(--ink-3);
+}
+
+.strata-plan li[data-state='done'] .strata-plan-count {
+  color: var(--ink);
+}
+
+.strata-plan-cells {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 3px;
+}
+
+.strata-plan-cells span {
+  block-size: var(--cell-size);
+  border: 1px solid color-mix(in oklab, var(--line-strong) 50%, var(--line));
+  border-radius: 4px;
+  background: var(--cell);
+  transition: background-color 240ms ease-out, border-color 240ms ease-out;
+}
+
+.strata-plan-cells span[data-state='done'] {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+/* Nothing recorded there: a gap in the row, as it is among the cards. */
+.strata-plan-cells span[data-state='gap'] {
+  border-style: dashed;
+  background: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .strata-plan li[data-state='active'] span[data-state='todo'] {
+    animation: strata-pulse 1.4s ease-in-out infinite alternate;
+  }
+}
+
+/* Part of the range is written and part is not. */
+.strata-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin: 10px max(var(--pad), env(safe-area-inset-right, 0px)) 0 max(var(--pad), env(safe-area-inset-left, 0px));
+  padding: 6px 6px 6px 16px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--accent-wash) 70%, var(--surface));
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.strata-notice p {
+  flex: 1 1 18rem;
+  min-inline-size: 0;
+  padding-block: 4px;
+}
+
+.strata-notice strong {
+  font-weight: 620;
+}
+
+.strata-notice span {
+  color: var(--ink-2);
+}
+
+.strata-notice .strata-button {
+  flex: none;
+  font-weight: 620;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .strata-notice {
+    animation: strata-fade 200ms ease-out both;
+  }
+}
+
+/* ------------------------------------------------------------ generation */
+
+/* A generation as it happens, in the place of the full summary. */
+/* Focus is sent here so the reader is where the work is; the panel is not a control and takes no ring. */
+.strata-generation:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .strata-generation {
+    animation: strata-fade 200ms ease-out both;
+  }
+}
+
+/* How much of it is written, as the line under the header. */
+.strata-progress {
+  display: block;
+  flex: none;
+  inline-size: 100%;
+  block-size: 3px;
+  margin-block-start: -1px;
+  appearance: none;
+  border: 0 solid;
+  background: var(--line);
+  overflow: clip;
+}
+
+.strata-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.strata-progress::-webkit-progress-value {
+  background: var(--accent);
+  transition: var(--progress-transition, inline-size 300ms var(--ease-out));
+}
+
+.strata-progress::-moz-progress-bar {
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strata-progress {
+    --progress-transition: none;
+  }
+}
+
+.strata-generation:has(.strata-progress) .strata-detail-head {
+  border-block-end-color: transparent;
+}
+
+.strata-generation-body {
+  gap: 20px;
+}
+
+.strata-generation-rounds {
+  display: grid;
+  align-items: start;
+  gap: 22px clamp(28px, 3.4cqi, 56px);
+}
+
+.strata-generation-plan {
+  display: grid;
+  gap: 14px;
+}
+
+.strata-generation .strata-plan {
+  --cell: var(--paper-2);
+  margin-block: 0;
+}
+
+.strata-generation-note {
+  max-inline-size: 60ch;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
+
+/* Each summary as it lands, the latest first, with the line it opens on. */
+.strata-written {
+  min-inline-size: 0;
+  font-size: 0.875rem;
+}
+
+.strata-written li {
+  display: grid;
+  grid-template-columns: 8.25rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  padding-block: 7px;
+  border-block-start: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .strata-written li {
+    animation: strata-arrive 280ms var(--ease-out) both;
+  }
+}
+
+@container strata (inline-size >= 940px) {
+  .strata-generation-rounds {
+    grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  }
+}
+
+.strata-generation .strata-problem h3 {
+  margin-block-end: 6px;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
 /* --------------------------------------------------------- forced colors */
 
 @media (forced-colors: active) {
@@ -2519,5 +2926,14 @@
 
   .strata-row-viewport {
     mask-image: none;
+  }
+
+  .strata-plan-cells span[data-state='done'] {
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  .strata-notice {
+    border-color: Highlight;
   }
 }

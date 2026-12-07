@@ -10,6 +10,7 @@ The component knows nothing about any subject. It takes typed data and callbacks
 | --- | --- |
 | ![The full summary folded away, cards at full height](docs/screenshots/cards-tall.png) | ![Quarters, after zooming out](docs/screenshots/level-quarter.png) |
 | ![Tablet, portrait](docs/screenshots/ipad-portrait-light.png) | ![Dark theme](docs/screenshots/laptop-dark.png) |
+| ![A first run: what will be generated, and one button](docs/screenshots/state-first-run.png) | ![Generating: rounds with counts while the cards fill in](docs/screenshots/state-generating.png) |
 
 ## Run the demo
 
@@ -26,7 +27,7 @@ Other commands:
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Unit tests (Vitest): dates, hierarchy, zoom, sentiment, demo data |
+| `npm test` | Unit tests (Vitest): dates, hierarchy, zoom, sentiment, availability and generation, demo data |
 | `npm run test:e2e` | Browser tests (Playwright) against the built demo. First run: `npx playwright install chromium` |
 | `npm run typecheck` | TypeScript, strict |
 | `npm run lint` | ESLint |
@@ -38,20 +39,46 @@ Other commands:
 | --- | --- |
 | `dataset=institution` | Open the second sample source (also switchable in Options) |
 | `today=2026-12-06` | Pin the current date |
+| `state=first-run` | Where the demo starts: `ready` (the default), `first-run`, `partial` or `no-data`. Also in Options |
 | `speed=0` | Answer without the simulated delay (`speed=3` is three times slower) |
 | `fail=1` | Fail the first request, to see the error state |
+| `fail=generate` | Fail the first generation part-way, to see what is kept and the retry |
 | `theme=dark` | Start in a theme: `system`, `light` or `dark` |
 | `palette=cobalt` | Swap the palette through tokens |
 | `store=0` | Do not remember options between visits |
 
 All demo data is fictional. The compound, the study, the institutions, the territories and the people do not exist.
 
+### Demo start states
+
+Nothing in the demo calls a model or a server. A mock source stands in for a summarising service: it writes one summary at a time, the months first, then the quarters, half-years and year built from them, at about a second each (around 20 seconds for a year, a few seconds for a custom range).
+
+| Open | What you see |
+| --- | --- |
+| `/` | Every summary of the range exists, as a returning reader finds it |
+| `/?state=first-run` | There is data and no summary yet: the guided start, then *Generate summaries* and the live progress |
+| `/?state=first-run&fail=generate` | The same, and the first generation fails part-way: what arrived is kept, *Try again* writes the rest |
+| `/?state=partial` | The last three months are missing: a notice says which periods, and *Generate the rest* writes them |
+| `/?state=no-data` | Nothing has been recorded: the empty state, with the host's own action |
+| `/` then *Custom* | Choose dates and select *Generate summary for …*. Once the summary arrives, choose *Regenerate* to refresh it. |
+
+![A partly generated range](docs/screenshots/state-partial.png)
+
+| | |
+| --- | --- |
+| ![Nothing to summarise](docs/screenshots/state-no-data.png) | ![A generation that stopped part-way](docs/screenshots/state-generation-failed.png) |
+| ![A custom range waiting to be generated](docs/screenshots/state-custom-ready.png) | ![A custom range being generated](docs/screenshots/state-custom-generating.png) |
+
 ## How it works
 
 - **Range.** 3 months, 6 months, 1 year (the default) or 2 years, ending with the month in progress, or a custom range of any two dates.
 - **Hierarchy.** A preset range resolves into months, quarters, half-years and years. By default groups follow the calendar (Q1 is January to March), and a group the range cuts short is marked partial. With *From range start* the months are grouped in threes, sixes and twelves from the start of the range, which is always balanced: 12 → 4 → 2 → 1.
 - **Month in progress.** The current month covers the days so far and is marked as in progress, as is every period that contains it.
-- **Custom range.** One summary for exactly those dates, on one card. The timeline becomes a window over the available history that can be dragged or resized.
+- **Custom range.** One summary for exactly those dates, on one card. The timeline becomes a window over the available history that can be dragged or resized. Where the host generates on demand, choosing the dates writes nothing: the range waits with one button that names the exact dates, shows the summary being written with a way to cancel, and offers *Regenerate* once it is there. Changing the dates while it is being written cancels the request.
+- **Nothing to summarise.** A range in which no period has anything recorded shows one plain statement in place of the cards, with an action of the host's own. The toolbar stays in use, so another range is one click away.
+- **First run.** A range with something to summarise and no summary yet shows the counts, the estimated wait and one button. A balanced year yields 12 monthly, 4 quarterly, 2 half-yearly and 1 yearly summary. Calendar alignment can add partial periods at either end, and the plan counts those periods too.
+- **Generation.** The cards come on screen at once and each fills in as its summary arrives. Under them the rounds are listed in the order they are written, each with its count, beside the summaries written so far, with a progress line and *Cancel*. Cancelling, or a failure, keeps what arrived; a failure says how many were not written and *Try again* asks only for those. A first run ends at the most recent period; topping up a range leaves the reader where they were.
+- **Partly generated.** A range with some summaries missing says how many and of which levels in a notice above the cards, and offers to generate the rest. A missing period says so on its card, on its dot and in the detail.
 - **Cards.** One card per period at the level on screen. A card carries the period's title, sentiment, headline, summary, up to three counts, leading themes and a small curve of volume. When a preview runs long, **Read full summary** lets the reader scroll through the text in place. **Show less** returns to the preview. Turn on **Full summaries in cards** in Options to start cards expanded. The selected card has the accent border and a period still in progress is badged. Arrows at the edges page the row alongside drag and swipe.
 - **Sentiment colour.** Green is positive, amber is mixed, red is negative, by the score (±0.15) or by a tone the host states. The pill, the distribution bar, its key, the theme chips and the curve on a card all take that one colour, and so does the ring in the detail. A colour never stands alone: its word and its figure are always beside it.
 - **Full summary.** The panel beneath the cards shows the selected period's full text. The default measures include percentage changes from the previous period, volume over time, engagement, coverage, any counts and themes beyond those in the card, and links to the periods it was built from. The panel scrolls when it needs more room. Folding it away gives the cards more height.
@@ -94,7 +121,10 @@ See the [implementation guide](docs/IMPLEMENTATION-GUIDE.md) to generate and sto
 
 | Prop | Type | Notes |
 | --- | --- | --- |
-| `onRequestSummaries` | `SummaryLoader` | Required. Asked for the periods that still need a summary |
+| `onRequestSummaries` | `SummaryLoader` | Required. Asked for the periods that still need a summary. Reads what exists; a period can be answered with an `availability` instead |
+| `onGenerateSummaries` | `SummaryLoader` | Optional. Called only when the reader asks to generate. Without it nothing offers to |
+| `estimateGeneration` | `(periods) => number \| [number, number]` | Seconds a generation of these periods takes, as one figure or a low and a high one. Defaults to 0.8 to 1.6 seconds a summary |
+| `emptyAction` | `ReactNode \| ((context) => ReactNode)` | Shown where a range has nothing to summarise: a button, a link or a line of your own |
 | `today` | `IsoDate` | Defaults to the device's local date |
 | `minDate` | `IsoDate` | Earliest start of a custom range. Defaults to 24 months back |
 | `defaultRange` | `RangeValue` | Defaults to `{ kind: 'preset', preset: '1y' }` |
@@ -103,6 +133,7 @@ See the [implementation guide](docs/IMPLEMENTATION-GUIDE.md) to generate and sto
 | `defaultOptions` | `Partial<TimelineOptions>` | Opening level, alignment, density, measures, full summary open or folded, theme |
 | `storageKey` | `string \| null` | Where the reader's options are kept in `localStorage`. `null` keeps nothing |
 | `sources`, `sourceId`, `onSourceChange` | | Lets the reader switch between sources in Options |
+| `optionsExtra` | `ReactNode` | Controls of your own at the end of Options. `Segmented` is exported for them |
 | `panels` | `TimelinePanel[]` | The panels of the selected period's detail. Defaults to `defaultPanels` |
 | `tokens` | `TimelineTokens` | Colours, including the three sentiment colours, and fonts |
 | `labels`, `locale` | | Level and sentiment names, and number and date formatting |
@@ -134,6 +165,7 @@ interface PeriodSummary {
   empty?: boolean;           // nothing recorded; `summary` is then shown as the reason
   metrics?: PeriodMetrics;   // stats, sentiment, trend, series, themes, figures, breakdowns
   extra?: Record<string, unknown>; // for your own panels
+  availability?: 'available' | 'not-generated' | 'generating' | 'no-data' | 'failed'; // see below
 }
 ```
 
@@ -159,6 +191,73 @@ metrics: {
 ```
 
 `icon` is one of `notes`, `people`, `places`, `messages`, `calendar`, `chart`, or any node of your own.
+
+### Summaries that are generated on demand
+
+A host whose summaries always exist needs none of this: return them from `onRequestSummaries` and stop reading here.
+
+Where a summary may not have been written yet, `onRequestSummaries` says so for each period, and a second callback writes them when the reader asks. The reading request never generates.
+
+| `availability` | Meaning | What the reader sees |
+| --- | --- | --- |
+| `available`, or left out with a `summary` | The summary is here | The summary |
+| `not-generated` | There is something to summarise and no summary yet | *Not generated yet*, and the offer to generate |
+| `generating` | You are already writing it and will `deliver` it on this request | *Generating…* until it arrives or the request ends |
+| `no-data`, `empty: true`, or not returned | Nothing to summarise | *Nothing recorded* |
+| `failed` | You tried and could not | *Could not be generated*, and the offer to try again |
+
+The range as a whole follows from its periods: every period `no-data` is the empty state (with `emptyAction`); none available and some not generated is the guided start; some of each is the notice above the cards. A custom range is one period under the same rules, so it shows at once when you report it `available`.
+
+```tsx
+import { StrataTimeline, type SummaryLoader } from './src';
+
+const body = (periods: { id: string; start: string; end: string; level: string }[]) =>
+  JSON.stringify(periods.map(({ id, start, end, level }) => ({ id, start, end, level })));
+
+// Reads what exists: [{ id, summary, metrics }, { id, availability: 'not-generated' }, { id, availability: 'no-data' }]
+const loadSummaries: SummaryLoader = async ({ periods, signal }) => {
+  const response = await fetch('/api/summaries/lookup', { method: 'POST', body: body(periods), signal });
+  if (!response.ok) throw new Error('The summaries could not be loaded.');
+  return response.json();
+};
+
+// Writes them: the service answers with one JSON line per summary, as each is finished.
+const generateSummaries: SummaryLoader = async ({ periods, signal }, deliver) => {
+  const response = await fetch('/api/summaries/generate', { method: 'POST', body: body(periods), signal });
+  if (!response.ok || !response.body) throw new Error('The summaries could not be generated.');
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let rest = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    const lines = (rest + value).split('\n');
+    rest = lines.pop() ?? '';
+    deliver(lines.filter(Boolean).map((line) => JSON.parse(line)));
+  }
+  if (rest.trim()) deliver([JSON.parse(rest)]);
+};
+
+export function Page() {
+  return (
+    <div style={{ height: '100dvh' }}>
+      <StrataTimeline
+        onRequestSummaries={loadSummaries}
+        onGenerateSummaries={generateSummaries}
+        estimateGeneration={(periods) => [periods.length * 0.8, periods.length * 1.6]}
+        emptyAction={<a className="strata-button" href="/import">Import records</a>}
+      />
+    </div>
+  );
+}
+```
+
+`onGenerateSummaries` takes the same request as `onRequestSummaries` and is only ever called because the reader pressed a button:
+
+- **`periods`** are the ones to write, each after the periods it is built from: the months, then the quarters, half-years and year. For a retry they are only the ones that did not arrive; for a custom range, or *Regenerate*, the one period.
+- **Progress** is what you `deliver`. Each summary delivered fills in its card and counts toward its round, so a service that works level by level shows the rounds completing in order with nothing more to report. A period delivered as `no-data` counts as written and shows as nothing recorded.
+- **`signal`** is aborted when the reader cancels, changes the range, the dates or the source, or the component unmounts. What was delivered before that is kept.
+- **Reject** to report a failure. If the request ends before it delivers a result for each requested period, the reader sees how many were kept and can use *Try again* to request the rest.
+- **`estimateGeneration`** only words the wait ("about 15 to 30 seconds"). It is asked again as summaries arrive, for what remains.
 
 ### An authenticated, per-user source
 
@@ -260,10 +359,12 @@ src/
   StrataTimeline.tsx      the component: one reducer for range, row view, place in time and level mode
   strata-timeline.css     all styling, both themes, tokens
   panels.tsx              the built-in panels of the detail
-  hooks.ts                element width, reduced motion, stored options, summary loading
+  hooks.ts                element width, reduced motion, stored options, summary loading and generation
   types.ts                the public types
-  components/             card row, period card, timeline, detail panel, toolbar controls, custom-range brush
-  lib/                    dates, period hierarchy, zoom stops and row geometry, sentiment, formatting (unit-tested)
+  components/             card row, period card, timeline, detail panel, range states and generation progress,
+                          toolbar controls, custom-range brush
+  lib/                    dates, period hierarchy, zoom stops and row geometry, sentiment, formatting,
+                          availability and generation state (unit-tested)
 demo/                     the demo page and its fictional data
 e2e/                      browser tests
 ```

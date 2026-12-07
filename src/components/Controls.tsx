@@ -326,11 +326,13 @@ interface OptionsMenuProps {
   sources: TimelineSource[] | undefined;
   sourceId: string | undefined;
   container: HTMLElement | null;
+  /** Controls of the host's own, after the component's. */
+  extra: ReactNode;
   onChange(patch: Partial<TimelineOptions>): void;
   onSourceChange(id: string): void;
 }
 
-export function OptionsMenu({ options, labels, sources, sourceId, container, onChange, onSourceChange }: OptionsMenuProps) {
+export function OptionsMenu({ options, labels, sources, sourceId, container, extra, onChange, onSourceChange }: OptionsMenuProps) {
   const sourceName = useId();
   return (
     <Popover.Root>
@@ -433,6 +435,8 @@ export function OptionsMenu({ options, labels, sources, sourceId, container, onC
               onChange={(showDetail) => onChange({ showDetail })}
             />
           </div>
+
+          {extra ? <div className="strata-options-extra">{extra}</div> : null}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

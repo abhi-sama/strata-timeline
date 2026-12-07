@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { Availability } from './lib/generation';
 import type { HierarchyLevel, Period, PeriodLevel, PeriodTree, RangeValue } from './lib/periods';
 import type { Tone } from './lib/sentiment';
 
@@ -14,6 +15,7 @@ export type {
 } from './lib/periods';
 
 export type { Tone } from './lib/sentiment';
+export type { Availability, WaitEstimate } from './lib/generation';
 
 export type Trend = 'up' | 'down' | 'flat';
 
@@ -69,6 +71,12 @@ export interface PeriodSummary {
    * A period with neither `summary` nor `empty` is treated as empty too.
    */
   empty?: boolean;
+  /**
+   * Where the summary stands, when the host has no text to return for the
+   * period: `not-generated`, `generating`, `no-data` or `failed`. Leave it out
+   * for a summary that is here; `available` is assumed.
+   */
+  availability?: Availability;
   metrics?: PeriodMetrics;
   /** Anything else the host wants its own panels to read. */
   extra?: Record<string, unknown>;
@@ -143,7 +151,11 @@ export interface TimelineTokens {
 export interface SummaryRequest {
   /** The range the reader chose. */
   range: RangeValue;
-  /** The periods that still need a summary, ordered so each comes after the periods it is built from. */
+  /**
+   * The periods asked for, ordered so each comes after the periods it is built
+   * from. For `onRequestSummaries` they are the periods the component knows
+   * nothing about yet; for `onGenerateSummaries`, the periods to generate.
+   */
   periods: Period[];
   /** Every period in the range, with the hierarchy that joins them. */
   tree: PeriodTree;
@@ -157,11 +169,23 @@ export interface SummaryRequest {
  * Asks the host for summaries. Deliver them as they become available by
  * calling `deliver`, or return them all when the promise resolves, or both.
  * Reject to report a failure.
+ *
+ * The same shape serves both requests. `onRequestSummaries` reads what
+ * exists: it may answer a period with an `availability` in place of a
+ * summary. `onGenerateSummaries` is only called when the reader asks for it,
+ * and produces the periods it is given.
  */
 export type SummaryLoader = (
   request: SummaryRequest,
   deliver: (summaries: PeriodSummary[]) => void,
 ) => Promise<PeriodSummary[] | void>;
+
+/** What the empty state of a range is given, for a host that offers an action there. */
+export interface EmptyRangeContext {
+  range: RangeValue;
+  tree: PeriodTree;
+  sourceId: string | undefined;
+}
 
 export interface TimelineSource {
   id: string;

@@ -7,6 +7,7 @@ import {
 import type { Summaries } from '../hooks';
 import { clamp } from '../lib/dates';
 import { formatPeriod, formatPeriodShort, formatPeriodTitle, periodYear } from '../lib/format';
+import { STATUS_SPOKEN } from '../lib/generation';
 import type { HierarchyLevel, Period, PeriodTree } from '../lib/periods';
 import { periodsAt } from '../lib/periods';
 import type { TimelineLabels } from '../types';
@@ -36,6 +37,7 @@ interface TimelineProps extends ZoomGestureHandlers {
 }
 
 type Part = 'window' | 'start' | 'end';
+
 
 /**
  * The whole range as one line: a dot and a label for each period of the level
@@ -234,7 +236,7 @@ export function Timeline(props: TimelineProps) {
                       data-partial={period.partial || undefined}
                       tabIndex={isSelected ? 0 : -1}
                       aria-current={isSelected ? 'true' : undefined}
-                      aria-label={`${labels.levels[level]}: ${formatPeriod(period, format)}${period.partial ? ', in progress' : ''}${status === 'loading' ? ', loading' : status === 'empty' ? ', nothing recorded' : status === 'failed' ? ', could not be loaded' : ''}`}
+                      aria-label={`${labels.levels[level]}: ${formatPeriod(period, format)}${period.partial ? ', in progress' : ''}${STATUS_SPOKEN[status]}`}
                       onClick={() => props.onSelect(period)}
                     >
                       <span className="strata-dot-mark" aria-hidden="true" />

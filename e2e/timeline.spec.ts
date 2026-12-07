@@ -676,12 +676,16 @@ test.describe('ranges', () => {
     await expect(page.locator('.strata-badge[data-quiet]')).toHaveCount(0);
   });
 
-  test('a custom range shows one summary for exactly those dates', async ({ page }) => {
+  test('a custom range shows one summary for exactly those dates, once it is asked for', async ({ page }) => {
     await open(page);
     await page.getByRole('button', { name: 'Custom' }).click();
     await page.getByRole('textbox', { name: 'From' }).fill('2026-09-14');
     await page.getByRole('textbox', { name: 'To' }).fill('2026-11-02');
     await page.getByRole('button', { name: 'Show this range' }).click();
+
+    // Choosing the dates writes nothing: the summary waits to be asked for.
+    await expect(cards(page)).toHaveCount(0);
+    await page.getByRole('button', { name: 'Generate summary for 14 Sep – 2 Nov 2026' }).click();
 
     await expect(selected(page)).toHaveText('14 Sep – 2 Nov 2026');
     await expect(cards(page)).toHaveCount(1);
@@ -697,7 +701,7 @@ test.describe('ranges', () => {
     const end = page.getByRole('slider', { name: 'Range end' });
     await end.focus();
     await page.keyboard.press('Shift+ArrowRight');
-    await expect(selected(page)).toHaveText('14 Sep – 9 Nov 2026');
+    await expect(page.getByRole('button', { name: 'Generate summary for 14 Sep – 9 Nov 2026' })).toBeVisible();
 
     await rangeControl(page).getByRole('radio', { name: '1 year' }).check();
     await expect(dots(page)).toHaveCount(12);
@@ -783,5 +787,274 @@ test.describe('options', () => {
     await open(page, `${DEMO}&palette=cobalt`);
     expect(await accent()).not.toBe(orange);
     expect(await positive()).toBe(green);
+  });
+});
+
+test.describe('generation', () => {
+  const at = (state: string, speed: number, extra = '') => `/?today=2026-12-06&store=0&state=${state}&speed=${speed}${extra}`;
+  const stage = (page: Page) => page.locator('.strata-stage');
+  const panel = (page: Page) => page.locator('.strata-generation');
+  const rounds = (page: Page) => page.getByRole('list', { name: 'Rounds' }).getByRole('listitem');
+  const said = (page: Page) => page.locator('[data-role="generation-status"]');
+  const notice = (page: Page) => page.getByRole('group', { name: 'Missing summaries' });
+  const chooseCustom = async (page: Page, from: string, to: string) => {
+    await page.locator('[data-role="custom-range"]').click();
+    await page.getByRole('textbox', { name: 'From' }).fill(from);
+    await page.getByRole('textbox', { name: 'To' }).fill(to);
+    await page.getByRole('button', { name: 'Show this range' }).click();
+  };
+
+  test('a first run says what will be generated, then shows it being written to the end', async ({ page }) => {
+    await page.goto(at('first-run', 0.15));
+
+    // The guided start: what will be written, in numbers, how long it takes, and one thing to press.
+    await expect(stage(page).getByRole('heading')).toHaveText('No summaries for this range yet');
+    await expect(stage(page)).toContainText('19 summaries');
+    await expect(page.getByRole('list', { name: 'What will be generated' }).getByRole('listitem')).toHaveText([
+      '12 months',
+      '4 quarters',
+      '2 half-years',
+      '1 year',
+    ]);
+    await expect(stage(page)).toContainText(/Takes (a few seconds|about \d+ to \d+ seconds)\./);
+    await expect(page.locator('.strata-main .strata-button[data-variant="primary"]')).toHaveCount(1);
+    await expect(cards(page)).toHaveCount(0);
+    await expect(dots(page)).toHaveCount(0);
+    await expect(rangeControl(page).getByRole('radio', { name: '6 months' })).toBeEnabled();
+    await expect(panel(page)).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Generate summaries' }).click();
+
+    // The rounds in the order they are written, with counts, and a way to stop.
+    await expect(panel(page).getByRole('heading', { level: 2 })).toHaveText('Generating summaries');
+    await expect(panel(page)).toBeFocused();
+    await expect(panel(page).getByRole('button', { name: 'Cancel' })).toBeVisible();
+    await expect(page.getByRole('progressbar', { name: 'Summaries written' })).toHaveAttribute('max', '19');
+    await expect(rounds(page)).toHaveCount(4);
+    await expect(rounds(page).nth(0)).toHaveAttribute('aria-current', 'step');
+    await expect(rounds(page).nth(0)).toContainText('Months');
+    await expect(said(page)).toHaveText('Generating 19 summaries. The months come first.');
+
+    // Cards fill in as their summaries arrive, while the rest are still being written.
+    await expect(card(page, 'month:2026-12')).toHaveAttribute('data-status', 'ready');
+    await expect(panel(page)).toBeVisible();
+    await expect(page.locator('.strata-written li').first()).toBeVisible();
+
+    // The quarters are not started until every month is written.
+    await expect(rounds(page).nth(1)).toHaveAttribute('aria-current', 'step');
+    await expect(rounds(page).nth(0)).toContainText('12 of 12');
+    await expect(said(page)).toHaveText('The months are done. Generating 4 quarters.');
+
+    // Done: the normal view, at the most recent period.
+    await expect(panel(page)).toHaveCount(0, { timeout: 15_000 });
+    await expect(selected(page)).toHaveText('December 2026');
+    await expect(said(page)).toHaveText('All 19 summaries are ready.');
+    await expect(dots(page)).toHaveCount(12);
+    await expect(notice(page)).toHaveCount(0);
+    await expect(page.locator('.strata-reading h3')).toHaveText(/dosing interval/i);
+    await page.locator('.strata-crumb', { hasText: /^2026$/ }).click();
+    await expect(card(page, 'year:2026')).toHaveAttribute('data-status', 'ready');
+  });
+
+  test('cancelling keeps what arrived and offers the rest', async ({ page }) => {
+    await page.goto(at('first-run', 0.3));
+    await page.getByRole('button', { name: 'Generate summaries' }).click();
+    await expect(panel(page)).toContainText(/[3-9] of 19 written/);
+    await panel(page).getByRole('button', { name: 'Cancel' }).click();
+
+    await expect(panel(page)).toHaveCount(0);
+    await expect(said(page)).toHaveText(/^Generation cancelled\. \d+ of 19 summaries were kept\.$/);
+    await expect(card(page, 'month:2026-12')).toHaveAttribute('data-status', 'ready');
+    await expect(notice(page)).toContainText('have not been generated');
+    const rest = notice(page).getByRole('button', { name: 'Generate the rest' });
+    await expect(rest).toBeFocused();
+    // Nothing more arrives once it is cancelled.
+    const missing = await notice(page).locator('strong').textContent();
+    await page.waitForTimeout(900);
+    await expect(notice(page).locator('strong')).toHaveText(missing!);
+
+    await rest.click();
+    await expect(panel(page)).toBeVisible();
+    await expect(panel(page)).toHaveCount(0, { timeout: 20_000 });
+    await expect(notice(page)).toHaveCount(0);
+    await expect(said(page)).toHaveText(/summaries are ready\.$/);
+  });
+
+  test('switching sources stops generation without bringing back the old progress panel', async ({ page }) => {
+    await page.goto(at('first-run', 0.6));
+    await page.getByRole('button', { name: 'Generate summaries' }).click();
+    await expect(card(page, 'month:2026-12')).toHaveAttribute('data-status', 'ready');
+
+    const options = page.getByRole('button', { name: 'Options' });
+    await options.click();
+    await page.getByRole('radio', { name: /Institution insights/ }).check();
+    await expect(stage(page)).toContainText('19 summaries');
+    await expect(panel(page)).toHaveCount(0);
+
+    await page.getByRole('radio', { name: /Therapy insights/ }).check();
+    await expect(panel(page)).toHaveCount(0);
+    await expect(notice(page)).toBeVisible();
+    await expect(card(page, 'month:2026-12')).toHaveAttribute('data-status', 'ready');
+  });
+
+  test('generation updates its counts with reduced motion enabled', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(at('first-run', 0.4));
+    await page.getByRole('button', { name: 'Generate summaries' }).click();
+    const pending = cards(page).locator('.strata-skeleton span').first();
+    await expect(pending).toHaveCSS('animation-name', 'none');
+    await expect(rounds(page).first().locator('[data-state="todo"]').first()).toHaveCSS('animation-name', 'none');
+
+    const progress = page.getByRole('progressbar', { name: 'Summaries written' });
+    expect(await progress.evaluate((element) => getComputedStyle(element, '::-webkit-progress-value').transitionDuration)).toBe('0s');
+    await expect(progress).toHaveAttribute('value', /^[1-9]/);
+    await panel(page).getByRole('button', { name: 'Cancel' }).click();
+  });
+
+  test('a failure says what was kept, and trying again writes only the rest', async ({ page }) => {
+    await page.goto(at('first-run', 0.15, '&fail=generate'));
+    await page.getByRole('button', { name: 'Generate summaries' }).click();
+
+    const alert = page.getByRole('alert');
+    await expect(alert).toContainText('14 summaries were not written');
+    await expect(alert).toContainText('The summary service stopped responding.');
+    await expect(alert).toContainText('The 5 summaries that arrived have been kept.');
+    await expect(panel(page).getByRole('heading', { level: 2 })).toHaveText('Generation stopped');
+    await expect(panel(page).getByRole('button', { name: 'Cancel' })).toHaveCount(0);
+    await expect(card(page, 'month:2026-12')).toHaveAttribute('data-status', 'ready');
+    const again = alert.getByRole('button', { name: 'Try again' });
+    await expect(again).toBeFocused();
+
+    await again.click();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(page.getByRole('progressbar', { name: 'Summaries written' })).toHaveAttribute('max', '14');
+    await expect(panel(page)).toHaveCount(0, { timeout: 15_000 });
+    await expect(said(page)).toHaveText('All 14 summaries are ready.');
+    await expect(selected(page)).toHaveText('December 2026');
+    await expect(notice(page)).toHaveCount(0);
+  });
+
+  test('a failure can be put aside, leaving the range partly generated', async ({ page }) => {
+    await page.goto(at('first-run', 0.1, '&fail=generate'));
+    await page.getByRole('button', { name: 'Generate summaries' }).click();
+    await page.getByRole('alert').getByRole('button', { name: 'Keep what arrived' }).click();
+    await expect(panel(page)).toHaveCount(0);
+    await expect(notice(page)).toContainText('14 summaries have not been generated.');
+    await expect(card(page, 'month:2026-12')).toHaveAttribute('data-status', 'ready');
+  });
+
+  test('a partly generated range says what is missing and generates the rest', async ({ page }) => {
+    await page.goto(at('partial', 0.15));
+    await expect(notice(page)).toContainText('6 summaries have not been generated.');
+    await expect(notice(page)).toContainText('3 months, 1 quarter, 1 half-year and 1 year are missing from this range.');
+    await expect(card(page, 'month:2026-12')).toHaveAttribute('data-status', 'not-generated');
+    await expect(card(page, 'month:2026-12')).toContainText('Not generated yet');
+    await expect(dot(page, 'month:2026-12')).toHaveAccessibleName(/not generated yet$/);
+    await expect(dot(page, 'month:2026-09')).toHaveAttribute('data-status', 'ready');
+    await expect(page.locator('.strata-detail')).toContainText('No summary for December 2026 yet');
+
+    // The reader's place is kept: this is a top-up, not a first sight of the range.
+    await dot(page, 'month:2026-10').click();
+    await atRest(page);
+    await notice(page).getByRole('button', { name: 'Generate the rest' }).click();
+    await expect(rounds(page).nth(0)).toContainText(/\d of 3/);
+    await expect(page.getByRole('progressbar', { name: 'Summaries written' })).toHaveAttribute('max', '6');
+    await expect(panel(page)).toHaveCount(0, { timeout: 15_000 });
+    await expect(notice(page)).toHaveCount(0);
+    await expect(selected(page)).toHaveText('October 2026');
+    await expect(card(page, 'month:2026-10')).toHaveAttribute('data-status', 'ready');
+    await expect(said(page)).toHaveText('All 6 summaries are ready.');
+  });
+
+  test('a custom range is generated when asked, shown live, and can be written again', async ({ page }) => {
+    await page.goto(at('ready', 0.3));
+    await chooseCustom(page, '2026-09-14', '2026-11-02');
+
+    // Ready, not fetched: the exact dates on the one button.
+    await expect(stage(page).getByRole('heading')).toHaveText('No summary for these dates yet');
+    await expect(stage(page)).toContainText('14 Sep – 2 Nov 2026, 50 days');
+    const generate = page.getByRole('button', { name: 'Generate summary for 14 Sep – 2 Nov 2026' });
+    await expect(page.locator('.strata-main .strata-button[data-variant="primary"]')).toHaveCount(1);
+    await page.waitForTimeout(1200);
+    await expect(generate).toBeVisible();
+    await expect(cards(page)).toHaveCount(0);
+
+    await generate.click();
+    await expect(panel(page).getByRole('heading', { level: 2 })).toHaveText('Generating summary');
+    await expect(panel(page)).toContainText('Writing the summary for 14 Sep – 2 Nov 2026');
+    await expect(panel(page).getByRole('button', { name: 'Cancel' })).toBeVisible();
+    await expect(cards(page)).toHaveAttribute('data-status', 'generating');
+    await expect(cards(page)).toContainText('Generating');
+
+    await expect(selected(page)).toHaveText('14 Sep – 2 Nov 2026');
+    await expect(cards(page)).toHaveAttribute('data-status', 'ready');
+    await expect(page.locator('.strata-reading-text p').first()).toContainText('between 14 Sep and 2 Nov 2026');
+    await expect(said(page)).toHaveText('The summary is ready.');
+    const regenerate = page.getByRole('button', { name: 'Regenerate' });
+    await expect(regenerate).toBeVisible();
+
+    // Generated this session: coming back to the same dates shows it at once.
+    await rangeControl(page).getByRole('radio', { name: '3 months' }).check();
+    await expect(dots(page)).toHaveCount(3);
+    await chooseCustom(page, '2026-09-14', '2026-11-02');
+    await expect(selected(page)).toHaveText('14 Sep – 2 Nov 2026');
+    await expect(cards(page)).toHaveAttribute('data-status', 'ready');
+    await expect(stage(page)).toHaveCount(0);
+
+    await regenerate.click();
+    await expect(cards(page)).toHaveAttribute('data-status', 'generating');
+    await panel(page).getByRole('button', { name: 'Cancel' }).click();
+    // Cancelling a rewrite leaves the summary that was there.
+    await expect(cards(page)).toHaveAttribute('data-status', 'ready');
+    await expect(selected(page)).toHaveText('14 Sep – 2 Nov 2026');
+  });
+
+  test('changing the dates while a custom range is generating cancels it', async ({ page }) => {
+    await page.goto(at('ready', 0.6));
+    await chooseCustom(page, '2026-09-14', '2026-11-02');
+    await page.getByRole('button', { name: 'Generate summary for 14 Sep – 2 Nov 2026' }).click();
+    await expect(cards(page)).toHaveAttribute('data-status', 'generating');
+
+    const end = page.getByRole('slider', { name: 'Range end' });
+    await end.focus();
+    await page.keyboard.press('Shift+ArrowRight');
+    await expect(panel(page)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Generate summary for 14 Sep – 9 Nov 2026' })).toBeVisible();
+
+    // The request for the first dates was abandoned: nothing was written for them.
+    await page.waitForTimeout(2400);
+    await end.focus();
+    await page.keyboard.press('Shift+ArrowLeft');
+    await expect(page.getByRole('button', { name: 'Generate summary for 14 Sep – 2 Nov 2026' })).toBeVisible();
+    await expect(cards(page)).toHaveCount(0);
+  });
+
+  test('a range with nothing to summarise says so and leaves the next step to the host', async ({ page }) => {
+    await page.goto(at('no-data', 0));
+    await expect(stage(page).getByRole('heading')).toHaveText('Nothing to summarise yet');
+    await expect(stage(page)).toContainText('Nothing has been recorded from 1 Jan 2026 to 6 Dec 2026');
+    await expect(cards(page)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Generate/ })).toHaveCount(0);
+
+    // The toolbar still works.
+    await rangeControl(page).getByRole('radio', { name: '6 months' }).check();
+    await expect(stage(page)).toContainText('Nothing has been recorded from 1 Jul 2026 to 6 Dec 2026');
+
+    // The action is the host's own.
+    await stage(page).getByRole('button', { name: 'Add the sample data' }).click();
+    await expect(page).toHaveURL(/state=first-run/);
+    await expect(stage(page).getByRole('heading')).toHaveText('No summaries for this range yet');
+    await expect(stage(page)).toContainText('9 summaries');
+  });
+
+  test('the demo starts in each state from the options', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Options' }).click();
+    const states = page.getByRole('radiogroup', { name: 'Demo: start state' });
+    await expect(states.getByRole('radio', { name: 'All ready' })).toBeChecked();
+    // A different start state is a fresh timeline, so the options close with the old one.
+    await states.getByRole('radio', { name: 'First run' }).click();
+    await expect(page).toHaveURL(/state=first-run/);
+    await expect(stage(page).getByRole('heading')).toHaveText('No summaries for this range yet');
   });
 });

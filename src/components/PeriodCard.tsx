@@ -1,6 +1,7 @@
 import { type MouseEvent, type ReactNode, memo, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { SummaryStatus } from '../hooks';
 import { formatDay, formatNumber, formatPeriodTitle } from '../lib/format';
+import { STATUS_SPOKEN } from '../lib/generation';
 import { MONTHS_PER_LEVEL, type Period } from '../lib/periods';
 import { bandsOf } from '../lib/sentiment';
 import { CARD_ITEM_LIMIT } from '../panels';
@@ -21,18 +22,24 @@ interface PeriodCardProps {
   labels: TimelineLabels;
   locale: string | undefined;
   onSelect(period: Period): void;
+  /** Asks again for a summary that could not be loaded. */
   onRetry(): void;
+  /** Asks for this period to be generated again. Absent when the host does not generate. */
+  onGenerate: ((period: Period) => void) | undefined;
 }
+
+
+const isBusy = (status: SummaryStatus) => status === 'loading' || status === 'generating';
 
 function figureIcon(icon: Figure['icon']): ReactNode {
   if (typeof icon === 'string' && icon in FIGURE_ICONS) return FIGURE_ICONS[icon as keyof typeof FIGURE_ICONS];
   return icon ?? null;
 }
 
-/** The lines of a summary still on their way, in the shape of the text that will replace them. */
-function Skeleton() {
+/** The lines of a summary still on their way, in the shape of the text that will replace them. `still` is a summary nobody has asked for yet. */
+function Skeleton({ still }: { still?: boolean }) {
   return (
-    <div className="strata-skeleton" aria-hidden="true">
+    <div className="strata-skeleton" data-still={still || undefined} aria-hidden="true">
       {[52, 0, 96, 100, 91, 97, 62].map((line, index) =>
         line === 0 ? <span key={index} data-gap /> : <span key={index} style={{ width: `${line}%` }} />,
       )}
@@ -126,6 +133,7 @@ export const PeriodCard = memo(function PeriodCard({
   locale,
   onSelect,
   onRetry,
+  onGenerate,
 }: PeriodCardProps) {
   const titleId = useId();
   const [summaryView, setSummaryView] = useState({ preference: showFullCardSummaries, expanded: showFullCardSummaries });
@@ -133,6 +141,9 @@ export const PeriodCard = memo(function PeriodCard({
     setSummaryView({ preference: showFullCardSummaries, expanded: showFullCardSummaries });
   }
   const expanded = summaryView.expanded && Boolean(summary?.summary) && status === 'ready';
+  // A summary that arrives while its card is on screen is brought in; one that was already there is not.
+  const [seen, setSeen] = useState({ status, arrived: false });
+  if (seen.status !== status) setSeen({ status, arrived: status === 'ready' && isBusy(seen.status) });
   const format = { locale };
   const periodName = formatPeriodTitle(period, format);
   const levelName = labels.levels[period.level];
@@ -159,9 +170,10 @@ export const PeriodCard = memo(function PeriodCard({
       data-status={status}
       data-selected={selected || undefined}
       data-summary-expanded={expanded || undefined}
+      data-arrived={seen.arrived || undefined}
       data-tone={sentiment ? toneOf(sentiment) : undefined}
       aria-labelledby={titleId}
-      aria-busy={status === 'loading' || undefined}
+      aria-busy={isBusy(status) || undefined}
       onClick={handleClick}
     >
       <header className="strata-card-head">
@@ -177,7 +189,7 @@ export const PeriodCard = memo(function PeriodCard({
             {periodName}
             <span className="strata-sr-only">
               , {levelName.toLowerCase()}
-              {status === 'loading' ? ', loading' : status === 'empty' ? ', nothing recorded' : status === 'failed' ? ', could not be loaded' : ''}
+              {STATUS_SPOKEN[status]}
             </span>
           </button>
         </h3>
@@ -238,10 +250,17 @@ export const PeriodCard = memo(function PeriodCard({
         </>
       ) : null}
 
-      {status === 'loading' ? (
+      {isBusy(status) ? (
         <>
-          <p className="strata-card-state">Summarising…</p>
+          <p className="strata-card-state">{status === 'generating' ? 'Generating…' : 'Summarising…'}</p>
           <Skeleton />
+        </>
+      ) : null}
+
+      {status === 'not-generated' ? (
+        <>
+          <p className="strata-card-state">Not generated yet</p>
+          <Skeleton still />
         </>
       ) : null}
 
@@ -270,6 +289,18 @@ export const PeriodCard = memo(function PeriodCard({
             <Retry />
             Try again
           </button>
+        </div>
+      ) : null}
+
+      {status === 'generation-failed' ? (
+        <div className="strata-card-failed">
+          <p className="strata-card-headline">This summary could not be generated</p>
+          {onGenerate ? (
+            <button type="button" className="strata-button" onClick={() => onGenerate(period)}>
+              <Retry />
+              Try again
+            </button>
+          ) : null}
         </div>
       ) : null}
     </article>
