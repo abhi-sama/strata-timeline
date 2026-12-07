@@ -12,6 +12,42 @@ The component knows nothing about any subject. It takes typed data and callbacks
 | ![Tablet, portrait](docs/screenshots/ipad-portrait-light.png) | ![Dark theme](docs/screenshots/laptop-dark.png) |
 | ![A first run: what will be generated, and one button](docs/screenshots/state-first-run.png) | ![Generating: rounds with counts while the cards fill in](docs/screenshots/state-generating.png) |
 
+## Install
+
+```sh
+npm install strata-timeline
+```
+
+React and React DOM 19.2 or later are peer dependencies; install them if the app does not have them. The package brings `@radix-ui/react-popover` and the two fonts (`@fontsource-variable/archivo`, `@fontsource-variable/source-serif-4`) with it. It ships ES modules, type declarations and one stylesheet, and works with any bundler that resolves `exports` and CSS imports (Vite, webpack, Next.js and similar).
+
+## Quick start
+
+Import the component and its stylesheet once, and give the component a parent with a height: it fills its parent.
+
+```tsx
+import { StrataTimeline, type SummaryLoader } from 'strata-timeline';
+import 'strata-timeline/styles.css';
+
+const loadSummaries: SummaryLoader = async ({ periods, signal }) => {
+  const response = await fetch('/api/summaries', {
+    method: 'POST',
+    body: JSON.stringify(periods.map(({ id, start, end, level }) => ({ id, start, end, level }))),
+    signal,
+  });
+  return response.json(); // PeriodSummary[]
+};
+
+export function Page() {
+  return (
+    <div style={{ height: '100dvh' }}>
+      <StrataTimeline onRequestSummaries={loadSummaries} />
+    </div>
+  );
+}
+```
+
+The sections below cover [props](#props), the [data contract](#data-contract) and the [implementation guide](docs/IMPLEMENTATION-GUIDE.md) for generating and storing summaries from your own records. A coding agent can do the integration with the [agent skill](#agent-skill).
+
 ## Run the demo
 
 Requires Node 22 or later (20.19 and up also works).
@@ -91,30 +127,8 @@ Nothing in the demo calls a model or a server. A mock source stands in for a sum
 
 ## Use the component
 
-The component lives in `src/` and is imported from `src/index.ts`. It needs `react` 19 and `@radix-ui/react-popover`, and it brings its own stylesheet and font.
+The sections below describe the component's props, what it asks your code for and what it expects back. The import and the stylesheet are in [Quick start](#quick-start). In this repository the component also lives in `src/` and the demo imports it from there.
 
-```tsx
-import { StrataTimeline, type SummaryLoader } from './src';
-
-const loadSummaries: SummaryLoader = async ({ periods, signal }) => {
-  const response = await fetch('/api/summaries', {
-    method: 'POST',
-    body: JSON.stringify(periods.map(({ id, start, end, level }) => ({ id, start, end, level }))),
-    signal,
-  });
-  return response.json(); // PeriodSummary[]
-};
-
-export function Page() {
-  return (
-    <div style={{ height: '100dvh' }}>
-      <StrataTimeline onRequestSummaries={loadSummaries} />
-    </div>
-  );
-}
-```
-
-The component fills its parent, so give the parent a height.
 See the [implementation guide](docs/IMPLEMENTATION-GUIDE.md) to generate and store summaries from your own records.
 
 ### Props
@@ -138,7 +152,9 @@ See the [implementation guide](docs/IMPLEMENTATION-GUIDE.md) to generate and sto
 | `tokens` | `TimelineTokens` | Colours, including the three sentiment colours, and fonts |
 | `labels`, `locale` | | Level and sentiment names, and number and date formatting |
 
-### The request
+### Data contract
+
+#### The request
 
 ```ts
 type SummaryLoader = (
@@ -209,7 +225,7 @@ Where a summary may not have been written yet, `onRequestSummaries` says so for 
 The range as a whole follows from its periods: every period `no-data` is the empty state (with `emptyAction`); none available and some not generated is the guided start; some of each is the notice above the cards. A custom range is one period under the same rules, so it shows at once when you report it `available`.
 
 ```tsx
-import { StrataTimeline, type SummaryLoader } from './src';
+import { StrataTimeline, type SummaryLoader } from 'strata-timeline';
 
 const body = (periods: { id: string; start: string; end: string; level: string }[]) =>
   JSON.stringify(periods.map(({ id, start, end, level }) => ({ id, start, end, level })));
@@ -307,7 +323,7 @@ Things to keep on the server: who the user is and which territories, institution
 The detail of the selected period is a list of panels. The built-in ones are ordinary values, so you can reorder them, leave some out or add your own.
 
 ```tsx
-import { StrataTimeline, defaultPanels, sentimentPanel, themesPanel, type TimelinePanel } from './src';
+import { StrataTimeline, defaultPanels, sentimentPanel, themesPanel, type TimelinePanel } from 'strata-timeline';
 
 const citations: TimelinePanel = {
   id: 'citations',
@@ -351,6 +367,40 @@ Every colour reads a `--strata-*` custom property first. Set them with the `toke
 | `font`, `fontDisplay` | `--strata-font`, `--strata-font-display` | Text and controls; period titles, headlines and large figures |
 
 `?palette=cobalt` in the demo shows a palette set this way. It changes the accent and leaves the sentiment colours alone: keep the accent away from green, amber and red so the two are never confused.
+
+## Agent skill
+
+The repository includes a skill that guides a coding agent through the integration: installing the package, rendering the component, writing the summary loader, and building the pipeline that produces and stores the summaries (it points into the [implementation guide](docs/IMPLEMENTATION-GUIDE.md) rather than repeating it). It is a standard `SKILL.md` folder, `skills/strata-timeline/`, and the npm package ships it too.
+
+Copy the folder to where your agent looks for skills.
+
+**Claude Code**
+
+```sh
+# Personal skill, available in every project
+mkdir -p ~/.claude/skills
+cp -R node_modules/strata-timeline/skills/strata-timeline ~/.claude/skills/
+
+# Or for this project only, committed with it
+mkdir -p .claude/skills
+cp -R node_modules/strata-timeline/skills/strata-timeline .claude/skills/
+```
+
+Then ask for it by name (`/strata-timeline`), or describe the task and Claude picks it up.
+
+**Codex**
+
+```sh
+# For this repository
+mkdir -p .agents/skills
+cp -R node_modules/strata-timeline/skills/strata-timeline .agents/skills/
+
+# Or for every repository
+mkdir -p ~/.agents/skills
+cp -R node_modules/strata-timeline/skills/strata-timeline ~/.agents/skills/
+```
+
+Then mention `$strata-timeline` in a prompt, or describe the task. Other runtimes that read `SKILL.md` folders take the same folder in their own skills directory. Without the package installed, copy `skills/strata-timeline` from this repository instead.
 
 ## Project layout
 
