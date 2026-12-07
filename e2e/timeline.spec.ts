@@ -221,8 +221,17 @@ test.describe('cards', () => {
     await text.hover();
     await page.mouse.wheel(0, -300);
     await expect(zoomSlider(page)).toHaveValue(initialZoom);
+
+    // Chromium can still be scrolling after mouse.wheel resolves.
+    const wheelScroll = await text.evaluateHandle((element) => ({
+      finished: new Promise<void>((resolve) => {
+        element.addEventListener('scrollend', () => resolve(), { once: true });
+      }),
+    }));
     await page.mouse.wheel(0, 80);
     await expect.poll(scrollTop).toBeGreaterThan(0);
+    await wheelScroll.evaluate(({ finished }) => finished);
+    await wheelScroll.dispose();
     await expect(text).toHaveAttribute('data-more-above');
     await expect(text).toHaveAttribute('data-more-below');
 
