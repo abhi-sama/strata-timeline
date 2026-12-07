@@ -1,6 +1,6 @@
 {
   "name": "strata-timeline",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A zoomable React timeline for exploring summaries, themes, and trends across months, quarters, half-years, and years.",
   "keywords": [
     "react",
