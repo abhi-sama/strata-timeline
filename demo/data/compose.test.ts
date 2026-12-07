@@ -11,7 +11,7 @@ function wordCount(text: string): number {
 }
 
 describe('demonstration summaries', () => {
-  it('are 150 to 200 words for every period of every preset, in both datasets', () => {
+  it('are 150 to 200 words for every period of every preset, in every dataset', () => {
     for (const dataset of DATASETS) {
       for (const today of TODAYS) {
         for (const preset of PRESETS) {
@@ -82,10 +82,10 @@ describe('demonstration summaries', () => {
     }
   });
 
-  it('include a month with nothing recorded in each dataset, and say so in the periods above it', () => {
+  it('say so in the periods above any month with nothing recorded', () => {
     const today = '2026-12-06';
     const tree = buildPeriodTree({ kind: 'preset', preset: '1y' }, { today });
-    for (const dataset of DATASETS) {
+    for (const dataset of DATASETS.filter(({ quiet }) => Object.keys(quiet).length > 0)) {
       const months = tree.byLevel.month!.map((month) => composeSummary(dataset, month, isoToDay(today)));
       const empty = months.filter((summary) => summary.empty);
       expect(empty).toHaveLength(1);
@@ -101,6 +101,25 @@ describe('demonstration summaries', () => {
       // The month after compares itself with the last month that has data.
       const next = tree.byLevel.month![tree.byLevel.month!.indexOf(gap) + 1]!;
       expect(composeSummary(dataset, next, isoToDay(today)).summary).toContain('last month with data');
+    }
+  });
+
+  it('use the displayed record counts and lead measure in the domain summaries', () => {
+    const today = '2026-12-06';
+    const tree = buildPeriodTree({ kind: 'preset', preset: '2y' }, { today });
+    for (const dataset of DATASETS) {
+      const { reporting } = dataset;
+      if (!('figures' in reporting)) continue;
+      expect(tree.levels).toEqual(['month', 'quarter', 'half', 'year']);
+      for (const period of tree.byId.values()) {
+        const { summary, metrics } = composeSummary(dataset, period, isoToDay(today));
+        const [records, reach, footprint] = metrics!.stats!;
+        const [leadMeasure] = metrics!.figures![0]!.items;
+        expect(summary).toContain(
+          `${records!.value.toLocaleString('en')} ${reporting.records} covering ${reach!.value.toLocaleString('en')} ${dataset.people} across ${footprint!.value} ${dataset.places}`,
+        );
+        expect(summary).toContain(reporting.figureSummary.replace('{value}', String(leadMeasure!.value)));
+      }
     }
   });
 
@@ -173,15 +192,25 @@ describe('mock loader', () => {
   });
 
   it('answers from the dataset the reader chose', async () => {
-    const headlines = async (sourceId: string) => {
-      const seen: string[] = [];
-      await createMockLoader({ today, speed: 0 })(request(new AbortController().signal, sourceId), (summaries) => {
-        for (const summary of summaries) seen.push(summary.summary ?? '');
+    const loader = createMockLoader({ today, speed: 0 });
+    const firstSummary = async (sourceId: string) => {
+      let first: string | undefined;
+      await loader(request(new AbortController().signal, sourceId), (summaries) => {
+        first ??= summaries[0]?.summary;
       });
-      return seen;
+      return first;
     };
-    expect((await headlines('therapy'))[0]).toContain('HCPs');
-    expect((await headlines('institution'))[0]).toContain('clinicians');
+    for (const [id, marker] of [
+      ['therapy', 'HCPs'],
+      ['institution', 'clinicians'],
+      ['wealth', 'client reviews'],
+      ['research', 'analyst notes'],
+      ['support', 'closed tickets'],
+      ['retail', 'store reports'],
+    ] as const) {
+      expect(await firstSummary(id)).toContain(marker);
+    }
+    expect(await firstSummary('unknown')).toContain('HCPs');
   });
 });
 

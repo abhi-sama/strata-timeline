@@ -9,8 +9,11 @@ const provenancePanel: TimelinePanel = {
   id: 'provenance',
   title: 'About this summary',
   placement: 'below',
-  when: ({ summary }) => typeof summary.extra?.notes === 'number',
+  when: ({ summary }) => typeof summary.extra?.method === 'string' || typeof summary.extra?.notes === 'number',
   render: ({ summary }) => {
+    if (typeof summary.extra?.method === 'string') {
+      return <p className="demo-provenance">{summary.extra.method} All records are fictional.</p>;
+    }
     const { notes, authors, untagged } = summary.extra as { notes: number; authors: number; untagged: number };
     return (
       <p className="demo-provenance">

@@ -1,6 +1,5 @@
 /**
- * Demonstration data only. Everything here is invented: the compound, the
- * study, the institutions and the people do not exist.
+ * Demonstration data only. Every source describes an invented setting.
  *
  * A dataset is a small fact base (themes that rise and fall over 24 months,
  * a handful of dated events, some volume and tone curves). `composeSummary`
@@ -14,6 +13,7 @@ import {
   daysInMonth,
   formatDay,
   formatPeriod,
+  type Figure,
   fromMonthIndex,
   monthEndDay,
   monthIndex,
@@ -45,11 +45,19 @@ export interface DatasetDef {
   id: string;
   label: string;
   description: string;
-  /** "interactions with {people} across {places}" */
+  /** People, organisations or accounts represented in the records. */
   people: string;
-  /** One of the people, for "meetings per {person}". */
-  person: string;
   places: string;
+  reporting:
+    | { person: string }
+    | {
+        recorder: string;
+        records: string;
+        figureTitle: string;
+        /** Sentence about the first figure, with its formatted value inserted as `{value}`. */
+        figureSummary: string;
+        figures: MeasureDef[];
+      };
   volume: Keyframes;
   reach: Keyframes;
   footprint: Keyframes;
@@ -73,6 +81,15 @@ export interface DatasetDef {
   }[];
 }
 
+interface MeasureDef {
+  label: string;
+  /** Monthly totals are prorated by days. Means are weighted by record volume. */
+  aggregation: 'total' | 'mean';
+  curve: Keyframes;
+  unit?: string;
+  decimals?: number;
+}
+
 function interpolate(frames: Keyframes, month: number): number {
   const first = frames[0]!;
   if (month <= first[0]) return first[1];
@@ -94,6 +111,7 @@ interface SpanFacts {
   interactions: number;
   people: number;
   places: number;
+  measures: Figure[];
   tone: number;
   shares: number[];
   events: { month: number; history: number; text: string }[];
@@ -144,6 +162,8 @@ function factsFor(dataset: DatasetDef, startDay: number, endDay: number, current
   let toneSum = 0;
   let people = 0;
   let places = 0;
+  const definitions = 'figures' in dataset.reporting ? dataset.reporting.figures : [];
+  const measureSums = definitions.map(() => 0);
   const shares = dataset.topics.map(() => 0);
   const events: SpanFacts['events'] = [];
   const gaps: number[] = [];
@@ -158,6 +178,9 @@ function factsFor(dataset: DatasetDef, startDay: number, endDay: number, current
     }
     const volume = interpolate(dataset.volume, m) * (1 + wobble(m + 1) * 0.16) * part.weight;
     interactions += volume;
+    definitions.forEach(({ aggregation, curve }, index) => {
+      measureSums[index]! += interpolate(curve, m) * (aggregation === 'total' ? part.weight : volume);
+    });
     toneSum += (interpolate(dataset.tone, m) + wobble(m + 31) * 0.08) * volume;
     // Each further month reaches mostly the same people and places, plus some new ones.
     const carry = position === 0 ? 1 : 0.34;
@@ -181,6 +204,11 @@ function factsFor(dataset: DatasetDef, startDay: number, endDay: number, current
     interactions: logged,
     people: reached,
     places: clamp(Math.round(places), 1, Math.max(Math.round(reached * 0.7), 1)),
+    measures: definitions.map(({ label, aggregation, unit, decimals }, index) => {
+      const amount = measureSums[index]! / (aggregation === 'mean' ? Math.max(interactions, 1e-9) : 1);
+      const value = amount.toLocaleString('en', { maximumFractionDigits: decimals ?? 0 });
+      return { label, value: `${value}${unit ?? ''}` };
+    }),
     tone: clamp(toneSum / Math.max(interactions, 1e-9), -1, 1),
     shares: shares.map((value) => value / total),
     events,
@@ -366,7 +394,7 @@ function changeOf(now: number, before: number): number {
   return (now - before) / Math.max(before, 1);
 }
 
-function engagementFor(dataset: DatasetDef, facts: SpanFacts, before: SpanFacts | null, seed: number) {
+function engagementFor(person: string, facts: SpanFacts, before: SpanFacts | null, seed: number) {
   const perPerson = (span: SpanFacts) => span.interactions / span.people;
   const followUps = (span: SpanFacts, at: number) => Math.round(span.interactions * (0.34 + wobble(at + 3) * 0.08));
   const repeat = clamp(1 - facts.people / facts.interactions + wobble(seed + 9) * 0.03, 0.05, 0.9);
@@ -374,7 +402,7 @@ function engagementFor(dataset: DatasetDef, facts: SpanFacts, before: SpanFacts 
     title: 'Engagement',
     items: [
       {
-        label: `Meetings per ${dataset.person}`,
+        label: `Meetings per ${person}`,
         value: Math.round(perPerson(facts) * 10) / 10,
         ...(before ? { change: changeOf(perPerson(facts), perPerson(before)) } : {}),
       },
@@ -444,7 +472,12 @@ export function composeSummary(dataset: DatasetDef, period: Period, todayDay: nu
       : `${change > 0 ? 'up' : 'down'} ${Math.round(Math.abs(change) * 100)}% on the ${prior}`;
 
   const when = period.level === 'custom' ? `between ${name.replace(' – ', ' and ')}` : `in ${name}`;
-  const opener = `Field teams logged ${facts.interactions.toLocaleString('en')} interactions with ${facts.people.toLocaleString('en')} ${dataset.people} across ${facts.places} ${dataset.places} ${when}, ${changeText}.`;
+  const reporting = dataset.reporting;
+  const domain = 'records' in reporting ? reporting : null;
+  const records = domain?.records ?? 'interactions';
+  const recorder = domain?.recorder ?? 'Field teams';
+  const opener = `${recorder} logged ${facts.interactions.toLocaleString('en')} ${records} ${domain ? 'covering' : 'with'} ${facts.people.toLocaleString('en')} ${dataset.people} across ${facts.places} ${dataset.places} ${when}, ${changeText}.`;
+  const measureLine = domain?.figureSummary.replace('{value}', String(facts.measures[0]!.value));
 
   const pick = (topic: TopicDef, trend: Trend) => (trend === 'up' ? topic.rising : trend === 'down' ? topic.easing : topic.steady);
   const movement = (trend: Trend, now: number, then: number) => {
@@ -484,6 +517,7 @@ export function composeSummary(dataset: DatasetDef, period: Period, todayDay: nu
   // Sentences in reading order, each with a priority. Lower priority goes first when the text runs long.
   const parts: { text: string; keep: number }[] = [
     { text: opener, keep: 10 },
+    ...(measureLine ? [{ text: measureLine, keep: 8 }] : []),
     ...(gapLine ? [{ text: gapLine, keep: 7 }] : []),
     { text: leadLine, keep: 10 },
     { text: pick(lead.topic, lead.trend), keep: 9 },
@@ -525,7 +559,7 @@ export function composeSummary(dataset: DatasetDef, period: Period, todayDay: nu
     summary: `${first}\n\n${rest}`,
     metrics: {
       stats: [
-        { label: 'Interactions', value: facts.interactions, change, icon: 'notes' },
+        { label: capitalise(records), value: facts.interactions, change, icon: 'notes' },
         { label: capitalise(dataset.people), value: facts.people, change: changeOf(facts.people, before.people), icon: 'people' },
         { label: capitalise(dataset.places), value: facts.places, icon: 'places' },
       ],
@@ -536,11 +570,15 @@ export function composeSummary(dataset: DatasetDef, period: Period, todayDay: nu
       ...seriesFor(dataset, period, currentMonth),
       trend: trendFor(dataset, period, currentMonth),
       themes: ranked.slice(0, 4).map((entry) => ({ label: entry.topic.label, share: entry.share, trend: entry.trend })),
-      figures: [engagementFor(dataset, facts, before, period.startDay)],
+      figures: [
+        'figures' in reporting
+          ? { title: reporting.figureTitle, items: facts.measures }
+          : engagementFor(reporting.person, facts, before, period.startDay),
+      ],
       breakdowns: coverageFor(dataset, facts, period.startDay),
     },
     // For the host's own panel: what the summary was generated from.
-    extra: {
+    extra: domain ? { method: dataset.method } : {
       notes: Math.round(facts.interactions * 1.08),
       authors: clamp(Math.round(Math.sqrt(facts.interactions) * 0.9), 1, 14),
       untagged: Math.round(facts.interactions * 0.08),

@@ -9,7 +9,7 @@ export const therapy: DatasetDef = {
   label: 'Therapy insights',
   description: 'What HCPs are asking field medical about quelvotide',
   people: 'HCPs',
-  person: 'HCP',
+  reporting: { person: 'HCP' },
   places: 'institutions',
   volume: [
     [0, 62],

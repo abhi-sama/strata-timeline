@@ -764,6 +764,31 @@ test.describe('states', () => {
 });
 
 test.describe('options', () => {
+  for (const [id, name, measure] of [
+    ['wealth', 'Wealth management', 'Net flows'],
+    ['research', 'Equity research', 'Upward revisions'],
+    ['support', 'Customer support', 'Mean resolution time'],
+    ['retail', 'Retail operations', 'Footfall'],
+  ] as const) {
+    test(`opens ${name} from Options and keeps it on reload`, async ({ page }) => {
+      await open(page);
+      const figures = page.locator('.strata-measure[data-panel="figures"]');
+      await expect(figures).toContainText('Engagement');
+
+      await page.getByRole('button', { name: 'Options' }).click();
+      const source = page.getByRole('radio', { name: new RegExp(name) });
+      await source.check();
+      await expect(source).toBeChecked();
+      await expect(figures.getByText(measure, { exact: true })).toBeVisible();
+      expect(new URL(page.url()).searchParams.get('dataset')).toBe(id);
+
+      await open(page, page.url());
+      await expect(figures.getByText(measure, { exact: true })).toBeVisible();
+      await page.getByRole('button', { name: 'Options' }).click();
+      await expect(source).toBeChecked();
+    });
+  }
+
   test('switch the source, hide the measures and change the opening level', async ({ page }) => {
     await open(page);
     await expect(page.locator('.strata-measure')).not.toHaveCount(0);

@@ -48,6 +48,21 @@ export function Page() {
 
 The sections below cover [props](#props), the [data contract](#data-contract) and the [implementation guide](docs/IMPLEMENTATION-GUIDE.md) for generating and storing summaries from your own records. A coding agent can do the integration with the [agent skill](#agent-skill).
 
+## Gallery
+
+Choose a fictional source under **Options → Source**, or open it using the `dataset` parameter shown below.
+
+| Source | Light | Dark |
+| --- | --- | --- |
+| **Therapy insights** · `dataset=therapy`<br>For field medical teams tracking the questions clinicians ask about a therapy. | ![Therapy insights in light mode](docs/screenshots/gallery-therapy-light.png) | ![Therapy insights in dark mode](docs/screenshots/gallery-therapy-dark.png) |
+| **Institution insights** · `dataset=institution`<br>For field medical teams following formulary decisions, care pathways, and research at a hospital. | ![Institution insights in light mode](docs/screenshots/gallery-institution-light.png) | ![Institution insights in dark mode](docs/screenshots/gallery-institution-dark.png) |
+| **Wealth management** · `dataset=wealth`<br>For relationship managers tracking household concerns, retirement planning, and net flows. | ![Wealth management in light mode](docs/screenshots/gallery-wealth-light.png) | ![Wealth management in dark mode](docs/screenshots/gallery-wealth-dark.png) |
+| **Equity research** · `dataset=research`<br>For analysts reviewing earnings estimate revisions and coverage of the heat-cell ferry sector. | ![Equity research in light mode](docs/screenshots/gallery-research-light.png) | ![Equity research in dark mode](docs/screenshots/gallery-research-dark.png) |
+| **Customer support** · `dataset=support`<br>For support leads monitoring ticket volume, resolution time, and customer satisfaction. | ![Customer support in light mode](docs/screenshots/gallery-support-light.png) | ![Customer support in dark mode](docs/screenshots/gallery-support-dark.png) |
+| **Retail operations** · `dataset=retail`<br>For district managers reviewing footfall, basket size, staffing, and stock-outs. | ![Retail operations in light mode](docs/screenshots/gallery-retail-light.png) | ![Retail operations in dark mode](docs/screenshots/gallery-retail-dark.png) |
+
+![Customer support on an iPad-size portrait viewport](docs/screenshots/gallery-support-ipad-portrait.png)
+
 ## Run the demo
 
 Requires Node 22 or later (20.19 and up also works).
