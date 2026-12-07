@@ -1,9 +1,13 @@
 import { type Period, type PeriodSummary, type SummaryLoader, type TimelineSource, isoToDay } from '../../src';
 import { type DatasetDef, composeSummary } from './compose';
 import { institution } from './institution';
+import { research } from './research';
+import { retail } from './retail';
+import { support } from './support';
 import { therapy } from './therapy';
+import { wealth } from './wealth';
 
-export const DATASETS: DatasetDef[] = [therapy, institution];
+export const DATASETS: DatasetDef[] = [therapy, institution, wealth, research, support, retail];
 
 export const SOURCES: TimelineSource[] = DATASETS.map(({ id, label, description }) => ({ id, label, description }));
 

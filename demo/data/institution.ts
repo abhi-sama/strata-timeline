@@ -6,7 +6,7 @@ export const institution: DatasetDef = {
   label: 'Institution insights',
   description: 'What field teams hear at Northmere Teaching Hospital',
   people: 'clinicians',
-  person: 'clinician',
+  reporting: { person: 'clinician' },
   places: 'departments',
   volume: [
     [0, 14],

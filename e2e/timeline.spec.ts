@@ -295,22 +295,26 @@ test.describe('cards', () => {
     await open(page);
     const earlier = page.getByRole('button', { name: 'Earlier months' });
     const later = page.getByRole('button', { name: 'Later months' });
+    const middlePage = ['month:2026-05', 'month:2026-06', 'month:2026-07', 'month:2026-08'];
     await expect(page.getByRole('region', { name: 'Summaries by month' })).toHaveAttribute('aria-roledescription', 'carousel');
     await expect(later).toBeDisabled();
 
     await earlier.click();
+    await expect(later).toBeEnabled();
     await atRest(page);
-    expect(await shown(page)).toEqual(['month:2026-05', 'month:2026-06', 'month:2026-07', 'month:2026-08']);
+    expect(await shown(page)).toEqual(middlePage);
     // Paging moves the view, not the selection.
     await expect(selected(page)).toHaveText('December 2026');
+
     await earlier.click();
-    await earlier.click();
+    await expect(earlier).toBeDisabled();
     await atRest(page);
     expect(await shown(page)).toEqual(['month:2026-01', 'month:2026-02', 'month:2026-03', 'month:2026-04']);
-    await expect(earlier).toBeDisabled();
+
     await later.click();
+    await expect(earlier).toBeEnabled();
     await atRest(page);
-    expect(await shown(page)).toEqual(['month:2026-05', 'month:2026-06', 'month:2026-07', 'month:2026-08']);
+    expect(await shown(page)).toEqual(middlePage);
   });
 
   test('pan when dragged, and the drag does not select what it started on', async ({ page }) => {
@@ -432,23 +436,30 @@ test.describe('zoom', () => {
 
   test('merges cards into their parent and splits them back', async ({ page }) => {
     await open(page);
-    await page.getByRole('button', { name: 'Zoom out' }).click();
+    const zoomOut = page.getByRole('button', { name: 'Zoom out' });
+    await zoomOut.click();
+    await expect(zoomSlider(page)).toHaveAttribute('aria-valuetext', '5 months');
     await atRest(page);
-    await page.getByRole('button', { name: 'Zoom out' }).click();
-    // For a moment both levels are on screen: the months leaving, the quarters arriving.
-    const leaving = page.locator('.strata-layer[data-phase="leaving"]');
-    await expect(leaving).toHaveAttribute('data-level', 'month');
-    await expect(leaving).toHaveAttribute('data-motion', 'merge');
-    await expect(leaving).toHaveAttribute('inert', '');
-    await expect(page.locator('.strata-layer[data-phase="current"]')).toHaveAttribute('data-level', 'quarter');
+    const months = ['month:2026-08', 'month:2026-09', 'month:2026-10', 'month:2026-11', 'month:2026-12'];
+    expect(await shown(page)).toEqual(months);
+    await expect(card(page, 'month:2026-12')).toHaveAttribute('data-selected', 'true');
+
+    await zoomOut.click();
+    await expect(row(page)).toHaveAttribute('data-level', 'quarter');
     await atRest(page);
     expect(await shown(page)).toEqual(['quarter:2026-07', 'quarter:2026-10']);
+    await expect(card(page, 'quarter:2026-10')).toHaveAttribute('data-selected', 'true');
+    await expect(page.locator('[data-panel="built-from"] .strata-child-name')).toHaveText([
+      'October 2026',
+      'November 2026',
+      'December 2026',
+    ]);
 
     await page.getByRole('button', { name: 'Zoom in' }).click();
-    await expect(leaving).toHaveAttribute('data-level', 'quarter');
-    await expect(leaving).toHaveAttribute('data-motion', 'split');
-    await atRest(page);
     await expect(row(page)).toHaveAttribute('data-level', 'month');
+    await atRest(page);
+    expect(await shown(page)).toEqual(months);
+    await expect(card(page, 'month:2026-12')).toHaveAttribute('data-selected', 'true');
   });
 
   test('zooms with a trackpad pinch', async ({ page }) => {
@@ -764,6 +775,31 @@ test.describe('states', () => {
 });
 
 test.describe('options', () => {
+  for (const [id, name, measure] of [
+    ['wealth', 'Wealth management', 'Net flows'],
+    ['research', 'Equity research', 'Upward revisions'],
+    ['support', 'Customer support', 'Mean resolution time'],
+    ['retail', 'Retail operations', 'Footfall'],
+  ] as const) {
+    test(`opens ${name} from Options and keeps it on reload`, async ({ page }) => {
+      await open(page);
+      const figures = page.locator('.strata-measure[data-panel="figures"]');
+      await expect(figures).toContainText('Engagement');
+
+      await page.getByRole('button', { name: 'Options' }).click();
+      const source = page.getByRole('radio', { name: new RegExp(name) });
+      await source.check();
+      await expect(source).toBeChecked();
+      await expect(figures.getByText(measure, { exact: true })).toBeVisible();
+      expect(new URL(page.url()).searchParams.get('dataset')).toBe(id);
+
+      await open(page, page.url());
+      await expect(figures.getByText(measure, { exact: true })).toBeVisible();
+      await page.getByRole('button', { name: 'Options' }).click();
+      await expect(source).toBeChecked();
+    });
+  }
+
   test('switch the source, hide the measures and change the opening level', async ({ page }) => {
     await open(page);
     await expect(page.locator('.strata-measure')).not.toHaveCount(0);

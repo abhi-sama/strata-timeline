@@ -1,11 +1,13 @@
 {
   "name": "strata-timeline",
   "version": "0.1.0",
-  "description": "Zoomable hierarchical timeline of period summaries for React and TypeScript.",
+  "description": "A zoomable React timeline for exploring summaries, themes, and trends across months, quarters, half-years, and years.",
   "keywords": [
     "react",
     "timeline",
     "summaries",
+    "insights",
+    "dashboard",
     "typescript",
     "component"
   ],
