@@ -62,6 +62,15 @@ async function atRest(page: Page) {
   await still();
 }
 
+/**
+ * The demo with its mock source held (`?hold=1`): nothing is delivered or written until the test lets it through.
+ * A test stands on each state the page would otherwise only pass through.
+ */
+const held = (page: Page) => ({
+  release: (count = 1) => page.evaluate((n) => (window as unknown as { strataGate: { release(n: number): void } }).strataGate.release(n), count),
+  waiting: () => page.evaluate(() => (window as unknown as { strataGate: { waiting: number } }).strataGate.waiting),
+});
+
 /** Turns the wheel over the cards until `done` holds. Positive `deltaY` zooms out. */
 async function wheelUntil(page: Page, deltaY: number, done: () => Promise<boolean>) {
   const box = (await row(page).boundingBox())!;
@@ -752,13 +761,15 @@ test.describe('states', () => {
   });
 
   test('summaries arrive card by card while the rest are still loading', async ({ page }) => {
-    await page.goto('/?today=2026-12-06&speed=4&store=0');
+    await page.goto('/?today=2026-12-06&speed=0&store=0&hold=load');
+    // Nothing has been delivered yet.
     await expect(page.locator('.strata-pending-title')).toHaveText('Summarising December 2026');
     await expect(page.locator('.strata-detail')).toHaveAttribute('aria-busy', 'true');
     await expect(card(page, 'month:2026-12')).toHaveAttribute('data-status', 'loading');
     await expect(card(page, 'month:2026-12')).toContainText('Summarising');
     // Months come first; the year is still on its way when December is ready.
-    await expect(card(page, 'month:2026-12')).toHaveAttribute('data-status', 'ready', { timeout: 15_000 });
+    await held(page).release();
+    await expect(card(page, 'month:2026-12')).toHaveAttribute('data-status', 'ready');
     await page.locator('.strata-crumb', { hasText: /^2026$/ }).click();
     await expect(card(page, 'year:2026')).toHaveAttribute('data-status', 'loading');
   });
@@ -840,6 +851,8 @@ test.describe('options', () => {
 
 test.describe('generation', () => {
   const at = (state: string, speed: number, extra = '') => `/?today=2026-12-06&store=0&state=${state}&speed=${speed}${extra}`;
+  // The mock source writes only when the test lets it, so every state below holds still while it is asserted.
+  const hold = (state: string, extra = '') => at(state, 0, `&hold=1${extra}`);
   const stage = (page: Page) => page.locator('.strata-stage');
   const panel = (page: Page) => page.locator('.strata-generation');
   const rounds = (page: Page) => page.getByRole('list', { name: 'Rounds' }).getByRole('listitem');
@@ -853,7 +866,7 @@ test.describe('generation', () => {
   };
 
   test('a first run says what will be generated, then shows it being written to the end', async ({ page }) => {
-    await page.goto(at('first-run', 0.15));
+    await page.goto(hold('first-run'));
 
     // The guided start: what will be written, in numbers, how long it takes, and one thing to press.
     await expect(stage(page).getByRole('heading')).toHaveText('No summaries for this range yet');
@@ -884,17 +897,30 @@ test.describe('generation', () => {
     await expect(said(page)).toHaveText('Generating 19 summaries. The months come first.');
 
     // Cards fill in as their summaries arrive, while the rest are still being written.
+    await held(page).release();
     await expect(card(page, 'month:2026-12')).toHaveAttribute('data-status', 'ready');
     await expect(panel(page)).toBeVisible();
     await expect(page.locator('.strata-written li').first()).toBeVisible();
+    await expect(said(page)).toHaveText('Generating 19 summaries. The months come first.');
 
     // The quarters are not started until every month is written.
-    await expect(rounds(page).nth(1)).toHaveAttribute('aria-current', 'step');
+    await held(page).release(11);
     await expect(rounds(page).nth(0)).toContainText('12 of 12');
+    await expect(rounds(page).nth(1)).toHaveAttribute('aria-current', 'step');
     await expect(said(page)).toHaveText('The months are done. Generating 4 quarters.');
 
+    // Then the rest, a round at a time, in the order they are written.
+    await held(page).release(4);
+    await expect(rounds(page).nth(2)).toHaveAttribute('aria-current', 'step');
+    await expect(said(page)).toHaveText('The quarters are done. Generating 2 half-years.');
+    await held(page).release(2);
+    await expect(rounds(page).nth(3)).toHaveAttribute('aria-current', 'step');
+    await expect(said(page)).toHaveText('The half-years are done. Generating 1 year.');
+    await expect(panel(page)).toBeVisible();
+
     // Done: the normal view, at the most recent period.
-    await expect(panel(page)).toHaveCount(0, { timeout: 15_000 });
+    await held(page).release();
+    await expect(panel(page)).toHaveCount(0);
     await expect(selected(page)).toHaveText('December 2026');
     await expect(said(page)).toHaveText('All 19 summaries are ready.');
     await expect(dots(page)).toHaveCount(12);
@@ -905,33 +931,37 @@ test.describe('generation', () => {
   });
 
   test('cancelling keeps what arrived and offers the rest', async ({ page }) => {
-    await page.goto(at('first-run', 0.3));
+    await page.goto(hold('first-run'));
     await page.getByRole('button', { name: 'Generate summaries' }).click();
-    await expect(panel(page)).toContainText(/[3-9] of 19 written/);
+    await held(page).release(4);
+    await expect(panel(page)).toContainText('4 of 19 written');
     await panel(page).getByRole('button', { name: 'Cancel' }).click();
 
     await expect(panel(page)).toHaveCount(0);
-    await expect(said(page)).toHaveText(/^Generation cancelled\. \d+ of 19 summaries were kept\.$/);
+    await expect(said(page)).toHaveText('Generation cancelled. 4 of 19 summaries were kept.');
     await expect(card(page, 'month:2026-12')).toHaveAttribute('data-status', 'ready');
     await expect(notice(page)).toContainText('have not been generated');
     const rest = notice(page).getByRole('button', { name: 'Generate the rest' });
     await expect(rest).toBeFocused();
     // Nothing more arrives once it is cancelled.
-    const missing = await notice(page).locator('strong').textContent();
-    await page.waitForTimeout(900);
-    await expect(notice(page).locator('strong')).toHaveText(missing!);
+    await expect(notice(page)).toContainText('15 summaries have not been generated');
+    // The request was abandoned: nothing is left waiting to write.
+    await expect.poll(() => held(page).waiting()).toBe(0);
 
     await rest.click();
     await expect(panel(page)).toBeVisible();
-    await expect(panel(page)).toHaveCount(0, { timeout: 20_000 });
+    await held(page).release(15);
+    await expect(panel(page)).toHaveCount(0);
     await expect(notice(page)).toHaveCount(0);
     await expect(said(page)).toHaveText(/summaries are ready\.$/);
   });
 
   test('switching sources stops generation without bringing back the old progress panel', async ({ page }) => {
-    await page.goto(at('first-run', 0.6));
+    await page.goto(hold('first-run'));
     await page.getByRole('button', { name: 'Generate summaries' }).click();
+    await held(page).release();
     await expect(card(page, 'month:2026-12')).toHaveAttribute('data-status', 'ready');
+    await expect(panel(page)).toBeVisible();
 
     const options = page.getByRole('button', { name: 'Options' });
     await options.click();
@@ -947,7 +977,7 @@ test.describe('generation', () => {
 
   test('generation updates its counts with reduced motion enabled', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto(at('first-run', 0.4));
+    await page.goto(hold('first-run'));
     await page.getByRole('button', { name: 'Generate summaries' }).click();
     const pending = cards(page).locator('.strata-skeleton span').first();
     await expect(pending).toHaveCSS('animation-name', 'none');
@@ -955,13 +985,15 @@ test.describe('generation', () => {
 
     const progress = page.getByRole('progressbar', { name: 'Summaries written' });
     expect(await progress.evaluate((element) => getComputedStyle(element, '::-webkit-progress-value').transitionDuration)).toBe('0s');
-    await expect(progress).toHaveAttribute('value', /^[1-9]/);
+    await held(page).release();
+    await expect(progress).toHaveAttribute('value', '1');
     await panel(page).getByRole('button', { name: 'Cancel' }).click();
   });
 
   test('a failure says what was kept, and trying again writes only the rest', async ({ page }) => {
-    await page.goto(at('first-run', 0.15, '&fail=generate'));
+    await page.goto(hold('first-run', '&fail=generate'));
     await page.getByRole('button', { name: 'Generate summaries' }).click();
+    await held(page).release(6); // five are written, and the sixth fails
 
     const alert = page.getByRole('alert');
     await expect(alert).toContainText('14 summaries were not written');
@@ -976,15 +1008,17 @@ test.describe('generation', () => {
     await again.click();
     await expect(page.getByRole('alert')).toHaveCount(0);
     await expect(page.getByRole('progressbar', { name: 'Summaries written' })).toHaveAttribute('max', '14');
-    await expect(panel(page)).toHaveCount(0, { timeout: 15_000 });
+    await held(page).release(14);
+    await expect(panel(page)).toHaveCount(0);
     await expect(said(page)).toHaveText('All 14 summaries are ready.');
     await expect(selected(page)).toHaveText('December 2026');
     await expect(notice(page)).toHaveCount(0);
   });
 
   test('a failure can be put aside, leaving the range partly generated', async ({ page }) => {
-    await page.goto(at('first-run', 0.1, '&fail=generate'));
+    await page.goto(hold('first-run', '&fail=generate'));
     await page.getByRole('button', { name: 'Generate summaries' }).click();
+    await held(page).release(6);
     await page.getByRole('alert').getByRole('button', { name: 'Keep what arrived' }).click();
     await expect(panel(page)).toHaveCount(0);
     await expect(notice(page)).toContainText('14 summaries have not been generated.');
@@ -992,7 +1026,7 @@ test.describe('generation', () => {
   });
 
   test('a partly generated range says what is missing and generates the rest', async ({ page }) => {
-    await page.goto(at('partial', 0.15));
+    await page.goto(hold('partial'));
     await expect(notice(page)).toContainText('6 summaries have not been generated.');
     await expect(notice(page)).toContainText('3 months, 1 quarter, 1 half-year and 1 year are missing from this range.');
     await expect(card(page, 'month:2026-12')).toHaveAttribute('data-status', 'not-generated');
@@ -1005,9 +1039,10 @@ test.describe('generation', () => {
     await dot(page, 'month:2026-10').click();
     await atRest(page);
     await notice(page).getByRole('button', { name: 'Generate the rest' }).click();
-    await expect(rounds(page).nth(0)).toContainText(/\d of 3/);
+    await expect(rounds(page).nth(0)).toContainText('0 of 3');
     await expect(page.getByRole('progressbar', { name: 'Summaries written' })).toHaveAttribute('max', '6');
-    await expect(panel(page)).toHaveCount(0, { timeout: 15_000 });
+    await held(page).release(6);
+    await expect(panel(page)).toHaveCount(0);
     await expect(notice(page)).toHaveCount(0);
     await expect(selected(page)).toHaveText('October 2026');
     await expect(card(page, 'month:2026-10')).toHaveAttribute('data-status', 'ready');
@@ -1015,7 +1050,7 @@ test.describe('generation', () => {
   });
 
   test('a custom range is generated when asked, shown live, and can be written again', async ({ page }) => {
-    await page.goto(at('ready', 0.3));
+    await page.goto(hold('ready'));
     await chooseCustom(page, '2026-09-14', '2026-11-02');
 
     // Ready, not fetched: the exact dates on the one button.
@@ -1034,6 +1069,7 @@ test.describe('generation', () => {
     await expect(cards(page)).toHaveAttribute('data-status', 'generating');
     await expect(cards(page)).toContainText('Generating');
 
+    await held(page).release();
     await expect(selected(page)).toHaveText('14 Sep – 2 Nov 2026');
     await expect(cards(page)).toHaveAttribute('data-status', 'ready');
     await expect(page.locator('.strata-reading-text p').first()).toContainText('between 14 Sep and 2 Nov 2026');
@@ -1051,6 +1087,7 @@ test.describe('generation', () => {
 
     await regenerate.click();
     await expect(cards(page)).toHaveAttribute('data-status', 'generating');
+    await expect(panel(page)).toBeVisible();
     await panel(page).getByRole('button', { name: 'Cancel' }).click();
     // Cancelling a rewrite leaves the summary that was there.
     await expect(cards(page)).toHaveAttribute('data-status', 'ready');
@@ -1058,10 +1095,11 @@ test.describe('generation', () => {
   });
 
   test('changing the dates while a custom range is generating cancels it', async ({ page }) => {
-    await page.goto(at('ready', 0.6));
+    await page.goto(hold('ready'));
     await chooseCustom(page, '2026-09-14', '2026-11-02');
     await page.getByRole('button', { name: 'Generate summary for 14 Sep – 2 Nov 2026' }).click();
     await expect(cards(page)).toHaveAttribute('data-status', 'generating');
+    await expect.poll(() => held(page).waiting()).toBe(1);
 
     const end = page.getByRole('slider', { name: 'Range end' });
     await end.focus();
@@ -1069,8 +1107,8 @@ test.describe('generation', () => {
     await expect(panel(page)).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Generate summary for 14 Sep – 9 Nov 2026' })).toBeVisible();
 
-    // The request for the first dates was abandoned: nothing was written for them.
-    await page.waitForTimeout(2400);
+    // The request for the first dates was abandoned: nothing is left waiting to write for them.
+    await expect.poll(() => held(page).waiting()).toBe(0);
     await end.focus();
     await page.keyboard.press('Shift+ArrowLeft');
     await expect(page.getByRole('button', { name: 'Generate summary for 14 Sep – 2 Nov 2026' })).toBeVisible();

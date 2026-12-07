@@ -9,7 +9,7 @@ import {
   todayIso,
 } from '../src';
 import { Segmented } from '../src/components/Controls';
-import { type DemoState, SOURCES, createMockSource, datasetById, isDemoState } from './data/source';
+import { type DemoState, type Gate, SOURCES, createGate, createMockSource, datasetById, isDemoState } from './data/source';
 import { demoPanels } from './panels';
 
 /**
@@ -20,6 +20,8 @@ import { demoPanels } from './panels';
  *   ?today=2026-12-06      pin the current date
  *   ?state=first-run       start with nothing generated (also partial, no-data; default ready)
  *   ?speed=0               answer summary requests without the simulated delay
+ *   ?hold=1                hold every write of a generation until the page's `strataGate.release(n)` lets one through
+ *   ?hold=load             the same, and hold the loading of what exists too
  *   ?fail=1                fail the first request, to see the error state
  *   ?fail=generate         fail the first generation part-way
  *   ?theme=dark            start in a theme (system, light, dark)
@@ -57,6 +59,8 @@ function readParams() {
     dataset: datasetById(params.get('dataset') ?? undefined).id,
     today: isIsoDate(today) ? today : undefined,
     speed: Number.isFinite(speed) && speed >= 0 ? speed : 1,
+    hold: params.get('hold') === '1' || params.get('hold') === 'load',
+    holdLoads: params.get('hold') === 'load',
     failFirst: params.get('fail') === '1',
     failGeneration: params.get('fail') === 'generate',
     theme: (theme === 'light' || theme === 'dark' || theme === 'system' ? theme : undefined) as ThemeChoice | undefined,
@@ -71,6 +75,13 @@ export function App() {
   const [state, setState] = useState<DemoState>(params.state);
   const [range, setRange] = useState<RangeValue | undefined>(undefined);
   const [today] = useState(() => params.today ?? todayIso());
+  // A test's hand on the mock source: nothing is delivered or written until it is let through.
+  const [gate] = useState<Gate | undefined>(() => {
+    if (!params.hold) return undefined;
+    const held = createGate();
+    (window as unknown as { strataGate: Gate }).strataGate = held;
+    return held;
+  });
 
   // A new source for each start state: what a service has generated belongs to that state.
   const source = useMemo(
@@ -81,8 +92,10 @@ export function App() {
         state,
         failFirst: params.failFirst,
         failGeneration: params.failGeneration,
+        gate,
+        holdLoads: params.holdLoads,
       }),
-    [today, state, params.speed, params.failFirst, params.failGeneration],
+    [today, state, params.speed, params.failFirst, params.failGeneration, gate, params.holdLoads],
   );
   const defaultOptions = useMemo<Partial<TimelineOptions>>(
     () => (params.theme ? { theme: params.theme } : {}),

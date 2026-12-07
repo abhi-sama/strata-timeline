@@ -31,6 +31,55 @@ function wait(ms: number, signal: AbortSignal): Promise<void> {
 }
 
 /**
+ * Holds the mock source's writes until a test lets them through, so a test can stand
+ * on a state the page would otherwise only pass through. Each release lets one write or
+ * delivery go; releases that come before anything waits are kept for the next.
+ */
+export interface Gate {
+  /** Resolves when a release is available, or rejects when the request is abandoned. */
+  wait(signal: AbortSignal): Promise<void>;
+  release(count?: number): void;
+  /** How many writes are being held right now. */
+  readonly waiting: number;
+}
+
+export function createGate(): Gate {
+  let permits = 0;
+  const queue: (() => void)[] = [];
+  return {
+    wait(signal) {
+      return new Promise((resolve, reject) => {
+        if (signal.aborted) return reject(signal.reason);
+        if (permits > 0) {
+          permits -= 1;
+          return resolve();
+        }
+        const turn = () => {
+          signal.removeEventListener('abort', abandon);
+          resolve();
+        };
+        const abandon = () => {
+          queue.splice(queue.indexOf(turn), 1);
+          reject(signal.reason);
+        };
+        queue.push(turn);
+        signal.addEventListener('abort', abandon, { once: true });
+      });
+    },
+    release(count = 1) {
+      for (let left = count; left > 0; left -= 1) {
+        const turn = queue.shift();
+        if (turn) turn();
+        else permits += 1;
+      }
+    },
+    get waiting() {
+      return queue.length;
+    },
+  };
+}
+
+/**
  * Where the demo starts.
  *
  * - `ready`: every summary of a preset range exists, as a returning reader finds it.
@@ -56,6 +105,10 @@ export interface MockSourceOptions {
   failFirst?: boolean;
   /** Fail the first generation part-way, to show what is kept and the retry. */
   failGeneration?: boolean;
+  /** Hold every write of a generation until the gate releases it. For tests. */
+  gate?: Gate;
+  /** Hold the deliveries of what already exists too. */
+  holdLoads?: boolean;
 }
 
 export interface MockSource {
@@ -90,6 +143,8 @@ export function createMockSource({
   state = 'ready',
   failFirst = false,
   failGeneration = false,
+  gate,
+  holdLoads = false,
 }: MockSourceOptions): MockSource {
   const todayDay = isoToDay(today);
   let failLoad = failFirst;
@@ -136,6 +191,7 @@ export function createMockSource({
     const present = request.periods.filter((period) => known.has(period.id) || existed(period));
     if (absent.length > 0) {
       await wait(240 * speed, signal);
+      if (holdLoads) await gate?.wait(signal);
       deliver(absent.map((period) => ({ id: period.id, availability: 'not-generated' as const })));
     }
 
@@ -147,6 +203,7 @@ export function createMockSource({
       const queue = [...periods].reverse();
       while (queue.length > 0) {
         const batch = queue.splice(0, level === 'month' ? 3 : 2);
+        if (holdLoads) await gate?.wait(signal);
         deliver(batch.map((period) => known.get(period.id) ?? composeSummary(dataset, period, todayDay)));
         if (queue.length > 0) await wait(170 * speed, signal);
       }
@@ -167,6 +224,7 @@ export function createMockSource({
       const round = request.periods.filter((period) => period.level === level).reverse();
       for (const period of round) {
         await wait(writeSeconds(period) * 1000 * speed, signal);
+        await gate?.wait(signal);
         if (failing && written >= Math.min(FAIL_AFTER, request.periods.length - 1)) {
           failNextGeneration = false;
           throw new Error('The summary service stopped responding.');
