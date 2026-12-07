@@ -4,11 +4,9 @@ Strata Timeline is a React component for reading and comparing summaries over ti
 
 The host supplies the summaries and measures. Advisers can review client sentiment, analysts can follow estimate revisions, support teams can track ticket patterns, retailers can compare store performance, and medical affairs teams can review field insights. The recordings and screenshots below use fictional data.
 
-![A walkthrough of the timeline: zooming out a layer at a time from the months to the quarters, half-years and the year and back in, dragging the timeline, reading the summary of a period, and generating the summaries of a first run](docs/media/walkthrough.gif)
+[![The 20-second launch video, silent: zoom out and every card becomes a quarter, then a half-year, then a year; pick a period; start from nothing and one button writes all 19 summaries](docs/media/launch/brag.gif)](docs/media/launch/brag.mp4)
 
-[![The launch video: zoom out and every card becomes a quarter, then a half-year, then a year; pick a period; start from nothing and one button writes all 19 summaries](docs/media/launch/brag.jpg)](docs/media/launch/brag.mp4)
-
-The animation at the top is the demo ([MP4](docs/media/walkthrough.mp4)). Under it is the 20-second launch video, with sound: [watch it](docs/media/launch/brag.mp4).
+The animation above is the 20-second launch video ([MP4](docs/media/launch/brag.mp4)). For the longer demo, see the [walkthrough MP4](docs/media/walkthrough.mp4).
 
 ## Why the name
 
