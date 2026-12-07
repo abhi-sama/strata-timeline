@@ -5,9 +5,9 @@ import { cdnBase, rewriteImages } from './pack-readme.mjs';
 const cdn = cdnBase('1.2.3');
 
 describe('rewriteImages', () => {
-  it('points relative Markdown images at the published package files', () => {
+  it('points relative Markdown images at the repository files at the release tag', () => {
     expect(rewriteImages('![Months](docs/screenshots/a.png)', cdn)).toBe(
-      '![Months](https://cdn.jsdelivr.net/npm/strata-timeline@1.2.3/docs/screenshots/a.png)',
+      '![Months](https://raw.githubusercontent.com/abhi-sama/strata-timeline/v1.2.3/docs/screenshots/a.png)',
     );
   });
 

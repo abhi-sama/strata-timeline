@@ -39,7 +39,6 @@
   "files": [
     "dist-lib",
     "docs/IMPLEMENTATION-GUIDE.md",
-    "docs/screenshots",
     "skills"
   ],
   "scripts": {

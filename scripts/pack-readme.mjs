@@ -1,6 +1,7 @@
 // README images are relative paths so they render on GitHub. The npm page cannot resolve them,
-// so for the packed copy only, `prepack` points them at the published files on jsDelivr and
-// `postpack` puts the original back. One README, no second copy to keep in step.
+// so for the packed copy only, `prepack` points them at the repository files at the release tag
+// (`v<version>`) and `postpack` puts the original back. The screenshots stay out of the package.
+// One README, no second copy to keep in step.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import process from 'node:process';
@@ -25,7 +26,7 @@ export function rewriteImages(markdown, cdn) {
 }
 
 export function cdnBase(version) {
-  return `https://cdn.jsdelivr.net/npm/strata-timeline@${version}`;
+  return `https://raw.githubusercontent.com/abhi-sama/strata-timeline/v${version}`;
 }
 
 function restore() {
