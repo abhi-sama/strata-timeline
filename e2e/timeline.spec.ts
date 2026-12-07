@@ -65,7 +65,7 @@ async function atRest(page: Page) {
 /** Turns the wheel over the cards until `done` holds. Positive `deltaY` zooms out. */
 async function wheelUntil(page: Page, deltaY: number, done: () => Promise<boolean>) {
   const box = (await row(page).boundingBox())!;
-  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2);
+  await page.mouse.move(box.x + box.width * 0.8, box.y + 24);
   for (let turn = 0; turn < 80 && !(await done()); turn += 1) {
     await page.mouse.wheel(0, deltaY);
     await page.waitForTimeout(16);
@@ -166,7 +166,10 @@ test.describe('the page', () => {
     const linesShown = () =>
       december
         .locator('.strata-card-text > div')
-        .evaluate((text) => Math.round(text.clientHeight / parseFloat(getComputedStyle(text).lineHeight)));
+        .evaluate((text) => {
+          const visibleHeight = Math.min(text.clientHeight, text.parentElement!.clientHeight);
+          return Math.round(visibleHeight / parseFloat(getComputedStyle(text).lineHeight));
+        });
     const themesShown = () =>
       december.locator('.strata-chips').evaluate((list) => {
         const box = list.getBoundingClientRect();
@@ -196,50 +199,41 @@ test.describe('the page', () => {
 });
 
 test.describe('cards', () => {
-  test('reads to the end of a full summary in its card and collapses it again', async ({ page }) => {
-    await page.setViewportSize({ width: 1024, height: 650 });
+  test('scrolls only the selected card summary and resets when selection changes', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
     await open(page);
-    await page.getByRole('button', { name: 'Hide the full summary' }).click();
     const december = card(page, 'month:2026-12');
-    const toggle = december.getByRole('button', { name: /Read full summary|Show less/ });
-    await december.getByRole('button', { name: /^Dec 2026/ }).focus();
-    await page.keyboard.press('Tab');
-    await expect(toggle).toBeFocused();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await page.keyboard.press('Enter');
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('.strata-detail-body')).toHaveCount(0);
-
+    const november = card(page, 'month:2026-11');
     const text = december.getByRole('group', { name: 'Summary for Dec 2026' });
+    const scrollTop = () => text.evaluate((element) => element.scrollTop);
+    const initialZoom = await zoomSlider(page).inputValue();
+
+    await december.getByRole('button', { name: /^Dec 2026/ }).focus();
     await page.keyboard.press('Tab');
     await expect(text).toBeFocused();
     await text.hover();
-    await page.mouse.wheel(0, 1600);
-    await expect.poll(() => text.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    await page.mouse.wheel(0, -300);
+    await expect(zoomSlider(page)).toHaveValue(initialZoom);
+    await page.mouse.wheel(0, 80);
+    await expect.poll(scrollTop).toBeGreaterThan(0);
+
     await page.keyboard.press('End');
     await expect.poll(() => text.evaluate((element) => {
       const bounds = element.getBoundingClientRect();
       const last = element.querySelector('p:last-child')!.getBoundingClientRect();
       return last.bottom <= bounds.bottom + 1 && window.scrollY === 0;
     })).toBe(true);
+    await page.mouse.wheel(0, 300);
+    await expect(zoomSlider(page)).toHaveValue(initialZoom);
+    await expect(row(page)).toHaveAttribute('data-level', 'month');
 
-    await page.keyboard.press('Shift+Tab');
-    await expect(toggle).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await november.locator('.strata-card-text').click();
+    await expect(november.locator('.strata-card-text')).toHaveAttribute('data-card-scroll', 'true');
     await expect(text).toHaveCount(0);
-    await expect(page.locator('.strata-detail-body')).toHaveCount(0);
-  });
+    await december.getByRole('button', { name: /^Dec 2026/ }).click();
+    await expect.poll(scrollTop).toBe(0);
 
-  test('remembers the full-card preference independently of the detail panel', async ({ page }) => {
-    await open(page, '/?today=2026-12-06&speed=0');
-    await page.getByRole('button', { name: 'Hide the full summary' }).click();
-    await page.getByRole('button', { name: 'Options' }).click();
-    await page.getByRole('switch', { name: /Full summaries in cards/ }).check();
-    await page.reload();
-    const december = card(page, 'month:2026-12');
-    await expect(december.getByRole('button', { name: /Show less/ })).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('.strata-detail-body')).toHaveCount(0);
+    await wheelUntil(page, 90, levelIs(page, 'quarter'));
   });
 
   test('say each sentiment in a word and a figure, in one colour throughout', async ({ page }) => {
@@ -439,8 +433,7 @@ test.describe('zoom', () => {
 
   test('zooms with a trackpad pinch', async ({ page }) => {
     await open(page);
-    const box = (await row(page).boundingBox())!;
-    await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2);
+    await card(page, 'month:2026-12').locator('[data-card-scroll]').hover();
     // A trackpad pinch arrives as a wheel event with the control key down.
     await page.keyboard.down('Control');
     for (let turn = 0; turn < 40 && !(await levelIs(page, 'quarter')()); turn += 1) await page.mouse.wheel(0, 12);
@@ -458,7 +451,7 @@ test.describe('zoom', () => {
     expect(await shown(page)).toEqual(['quarter:2026-07', 'quarter:2026-10']);
 
     const box = (await row(page).boundingBox())!;
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.move(box.x + box.width / 2, box.y + 24);
     for (let turn = 0; turn < 20; turn += 1) await page.mouse.wheel(0, 120);
     await atRest(page);
     // Zooming all the way out only fits every quarter. The level never moved.
@@ -564,10 +557,9 @@ test.describe('the timeline', () => {
 test.describe('touch', () => {
   test.use({ hasTouch: true, viewport: { width: 1024, height: 768 } });
 
-  test('swipes through an expanded card summary without moving the row', async ({ page }) => {
+  test('swipes through the selected card summary without moving the row', async ({ page }) => {
     await open(page);
     const december = card(page, 'month:2026-12');
-    await december.getByRole('button', { name: /^Read full summary/ }).tap();
     const text = december.getByRole('group', { name: 'Summary for Dec 2026' });
     const box = (await text.boundingBox())!;
     const x = box.x + box.width / 2;

@@ -41,7 +41,7 @@ export function useZoomGestures(
     const element = ref.current;
     if (!element) return;
 
-    const pointers = new Map<number, { x: number; y: number }>();
+    const pointers = new Map<number, { x: number; y: number; scrollsSummary: boolean }>();
     let dragging = false;
     let suppressClick = false;
     let startX = 0;
@@ -68,13 +68,14 @@ export function useZoomGestures(
 
     const onPointerDown = (event: PointerEvent) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
-      if ((event.target as Element).closest('[data-card-scroll]')) {
+      const scrollsSummary = Boolean((event.target as Element).closest('[data-card-scroll]'));
+      if (scrollsSummary && event.pointerType !== 'touch') {
         suppressClick = false;
         return;
       }
       if (!drag) return;
       latest.current.onGestureStart();
-      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY, scrollsSummary });
       if (pointers.size === 1) {
         dragging = false;
         suppressClick = false;
@@ -98,6 +99,8 @@ export function useZoomGestures(
 
       if (pointers.size === 1) {
         if (!dragging) {
+          // A single finger can scroll the selected summary natively. A pair still pinches the row.
+          if (pointer.scrollsSummary) return;
           // A small movement is still a click or a tap.
           if (Math.abs(event.clientX - startX) < 5) return;
           beginDrag();
@@ -156,8 +159,7 @@ export function useZoomGestures(
     };
 
     const onWheel = (event: WheelEvent) => {
-      if (!event.ctrlKey && !event.shiftKey && Math.abs(event.deltaY) >= Math.abs(event.deltaX) &&
-          (event.target as Element).closest('[data-card-scroll]')) return;
+      if (!event.ctrlKey && (event.target as Element).closest('[data-card-scroll]')) return;
       event.preventDefault();
       if (wheelTimer === null) latest.current.onGestureStart();
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientWidth : 1;

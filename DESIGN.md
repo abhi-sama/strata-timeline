@@ -199,7 +199,7 @@ The component is a one-column (`minmax(0, 1fr)`), three-row grid that fills its 
 ### Named Rules
 **The Own-Width Rule.** Size with container queries and `cqi`/`cqb`, not viewport units or width media queries. Media queries are for input and preference only (pointer, hover, reduced motion, forced colours).
 
-**The Tighten By Height Rule.** A preview gives up lines as the card gets shorter. Under 540px the "Key themes" title is visually hidden and the chips hold one row. Under 440px the gaps tighten, the counts lose their hairline, the sparkline is 28px and, on a card 280px wide or more, the distribution key runs on one line as swatch, name, share. Under 300px the headline is one line and the sparkline 20px. In the preview, themes go under 250px, counts under 215px, and the measures and sparkline under 180px. In the expanded view, the full text scrolls in the card. Below 350px, the card body can also scroll to its supporting measures.
+**The Tighten By Height Rule.** A preview gives up lines as the card gets shorter. Under 540px the "Key themes" title is visually hidden and the chips hold one row. Under 440px the gaps tighten, the counts lose their hairline, the sparkline is 28px and, on a card 280px wide or more, the distribution key runs on one line as swatch, name, share. Under 300px the headline is one line and the sparkline 20px. Themes go under 250px, counts under 215px, and the measures and sparkline under 180px. The selected card’s summary text scrolls within the space available to it.
 
 **The Fixed Share Rule.** The detail panel's height depends on the space, never on its content. Longer content scrolls inside it.
 
@@ -245,7 +245,7 @@ A native range input between a minus and a plus icon button, 112px wide. The tra
 
 ### Period card
 A white sheet with a hairline, 16px corners, the card shadow and `--card-pad` on three sides; the sparkline runs flush along the bottom edge. The title is the card's control and its target is the whole card.
-- **Ready:** title, tone pill, headline, summary, distribution, counts, themes and sparkline, tightened by height as described in Layout. A preview that runs long fades its last line and offers *Read full summary*. *Show less* returns to the preview. As the card widens, its own width determines the split between text and measures. The reading area gains space and the sparkline spans the card.
+- **Ready:** title, tone pill, headline, summary, distribution, counts, themes and sparkline, tightened by height as described in Layout. An unselected preview that runs long fades its last line. The selected card’s text scrolls in place. As the card widens, its own width determines the split between text and measures. The reading area gains space and the sparkline spans the card.
 - **Loading:** the title, the word "Summarising…" and skeleton bars (9px, `--line`) that pulse to 45% opacity over 1.4s.
 - **Empty:** a dashed strong-line border, no fill, no shadow, a small run of marks with one missing, and "Nothing recorded" in second ink.
 - **Failed:** a headline and a default "Try again" button.

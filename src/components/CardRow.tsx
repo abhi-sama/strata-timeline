@@ -29,7 +29,6 @@ interface CardRowProps extends ZoomGestureHandlers {
   selected: Period;
   summaries: Summaries;
   showMeasures: boolean;
-  showFullCardSummaries: boolean;
   reducedMotion: boolean;
   /** The row has just come on screen for a generation: its cards come up one after another. */
   entrance: boolean;
@@ -72,7 +71,6 @@ interface LayerProps {
   selected: Period;
   summaries: Summaries;
   showMeasures: boolean;
-  showFullCardSummaries: boolean;
   labels: TimelineLabels;
   locale: string | undefined;
   onSelect(period: Period): void;
@@ -89,7 +87,6 @@ function Layer({
   selected,
   summaries,
   showMeasures,
-  showFullCardSummaries,
   labels,
   locale,
   onSelect,
@@ -137,7 +134,6 @@ function Layer({
           selected={!leaving && period.id === selected.id}
           tabbable={!leaving && index === tabbableAt}
           showMeasures={showMeasures}
-          showFullCardSummaries={showFullCardSummaries}
           labels={labels}
           locale={locale}
           onSelect={onSelect}
@@ -258,7 +254,6 @@ export function CardRow(props: CardRowProps) {
     selected,
     summaries,
     showMeasures: props.showMeasures,
-    showFullCardSummaries: props.showFullCardSummaries,
     labels,
     locale,
     onSelect: props.onSelect,

@@ -972,7 +972,8 @@ a.strata-button {
 
 .strata-card[data-selected] {
   border-color: var(--accent);
-  background: color-mix(in oklab, var(--accent-wash) 55%, var(--surface));
+  --selected-card-surface: color-mix(in oklab, var(--accent-wash) 55%, var(--surface));
+  background: var(--selected-card-surface);
   box-shadow:
     0 0 0 1px var(--accent),
     var(--shadow-card);
@@ -1160,46 +1161,14 @@ a.strata-button {
   text-indent: 1.25em;
 }
 
-.strata-card-copy .strata-card-text {
+.strata-card-words .strata-card-text {
   overflow-wrap: anywhere;
 }
 
-.strata-card-copy .strata-card-text > div > div {
+.strata-card-words .strata-card-text > div > div {
   max-inline-size: 146ch;
   columns: 56ch 2;
   column-gap: clamp(12px, 2cqi, 24px);
-}
-
-.strata-card-copy {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  min-block-size: 0;
-}
-
-.strata-card-summary-toggle {
-  position: relative;
-  z-index: 1;
-  flex: none;
-  align-self: start;
-  min-block-size: 24px;
-  padding: 0 4px;
-  margin-inline-start: -4px;
-  border: 0;
-  border-radius: 4px;
-  background: none;
-  color: var(--accent-ink);
-  font-size: 0.8125rem;
-  font-weight: 620;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-@media (pointer: coarse) {
-  .strata-card-summary-toggle {
-    min-block-size: var(--target);
-  }
 }
 
 .strata-card-text[data-card-scroll] {
@@ -1211,6 +1180,13 @@ a.strata-button {
   user-select: text;
   cursor: auto;
   scrollbar-color: var(--line-strong) transparent;
+  /* The local covers move with the text and hide each shadow at its scroll limit. */
+  background:
+    linear-gradient(var(--selected-card-surface) 30%, transparent) top / 100% 1.5rem no-repeat local,
+    linear-gradient(transparent, var(--selected-card-surface) 70%) bottom / 100% 1.5rem no-repeat local,
+    radial-gradient(farthest-side at 50% 0, var(--line-strong), transparent) top / 100% 0.5rem no-repeat,
+    radial-gradient(farthest-side at 50% 100%, var(--line-strong), transparent) bottom / 100% 0.5rem no-repeat,
+    var(--selected-card-surface);
 }
 
 .strata-card-text[data-card-scroll]:focus-visible {
@@ -1489,41 +1465,11 @@ a.strata-button {
   }
 }
 
-.strata-card[data-summary-expanded] .strata-chips {
-  max-block-size: none;
-}
-
-/* In a short card the reader can also scroll down to the supporting measures. */
-@container card (block-size < 350px) {
-  .strata-card-body[data-card-scroll] {
-    position: relative;
-    z-index: 1;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    touch-action: pan-y;
-    grid-template-rows: minmax(7rem, 1fr);
-  }
-
-  .strata-card-body[data-card-scroll] .strata-card-words {
-    min-block-size: 7rem;
-  }
-
-  .strata-card-body[data-card-scroll] .strata-card-measures,
-  .strata-card-body[data-card-scroll] .strata-counts {
-    display: grid;
-  }
-
-  .strata-card-body[data-card-scroll] .strata-card-themes,
-  .strata-card[data-summary-expanded] .strata-spark {
-    display: block;
-  }
-}
-
 .strata-card-words .strata-card-headline {
   font-size: clamp(0.9375rem, calc(0.7rem + 0.65cqi), 1.125rem);
 }
 
-.strata-main[data-detail='closed'] .strata-card-copy .strata-card-text {
+.strata-main[data-detail='closed'] .strata-card-words .strata-card-text {
   font-size: clamp(var(--card-text), calc(0.625rem + 0.9cqi), var(--read-size));
   line-height: clamp(1.5em, calc(1.42em + 0.35cqi), 1.6em);
 }
